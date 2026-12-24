@@ -69,3 +69,45 @@ test("a missing archive exhausts the bounded verification window", async () => {
 	await expect(check).rejects.toThrow("must all be available");
 	expect(downloads).toBe(36);
 });
+
+test("permanent HTTP failures and invalid tarball URLs stop immediately", async () => {
+	for (const [index, reason] of [
+		[new Response(null, { status: 401 }), "HTTP 401"],
+		[metadata(), "HTTP 403"],
+		[metadata({ tarball: "not-a-url" }), "Invalid npm tarball URL"],
+	] as const) {
+		let retries = 0;
+		const check = waitForRegistryRelease(
+			version,
+			integrity,
+			async (url) => (url === tarball ? new Response(null, { status: 403 }) : index),
+			async () => {
+				retries++;
+			},
+		);
+		await expect(check).rejects.toThrow(reason);
+		expect(retries).toBe(0);
+	}
+});
+
+test("retries a failed download stream before comparing the digest of a complete response", async () => {
+	let downloads = 0;
+	const result = await waitForRegistryRelease(
+		version,
+		integrity,
+		async (url) => {
+			if (url !== tarball) return metadata();
+			if (++downloads > 1) return new Response("archive");
+			return new Response(
+				new ReadableStream({
+					start(controller) {
+						controller.error(new Error("stream closed"));
+					},
+				}),
+			);
+		},
+		noDelay,
+	);
+	expect(result).toBe(provenance);
+	expect(downloads).toBe(2);
+});
