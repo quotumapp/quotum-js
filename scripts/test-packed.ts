@@ -7,13 +7,15 @@ import { fileURLToPath } from "node:url";
 import { Miniflare } from "miniflare";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const tarball = resolve(process.argv[2] ?? "quotum-sdk-0.1.0-dev.1.tgz");
-const work = await mkdtemp(join(tmpdir(), "quotum-packed-"));
+const { version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+const packagePath = process.argv.slice(2).find((arg) => arg !== "--node-lts");
+const tarball = resolve(packagePath ?? `quotum-sdk-${version}.tgz`);
 const report: Record<string, unknown> = {
 	sha256: createHash("sha256")
 		.update(await readFile(tarball))
 		.digest("hex"),
 };
+const work = await mkdtemp(join(tmpdir(), "quotum-packed-"));
 const run = (bin: string, args: string[]) =>
 	execFileSync(bin, args, {
 		cwd: work,

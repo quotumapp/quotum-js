@@ -33,13 +33,13 @@ const failure = (status: number, code: string, headers: HeadersInit = {}) =>
 		{ success: false, error: { code, message: "Request failed" } },
 		{ status, headers },
 	);
-const lookup = () =>
+const lookup = (outcome: ConsumeResult = result) =>
 	ok({
 		operation: "consume",
 		operationId: "job/1",
 		status: "completed",
 		completedAt: result.recordedAt,
-		outcome: result,
+		outcome,
 	});
 const input = { featureId: "tokens", value: 1, operationId: "job/1" };
 const client = (fetch: Fetch, extra: object = {}) =>
@@ -130,6 +130,26 @@ describe("public handles and validation", () => {
 			"bad",
 		])
 			expect(() => createQuotum({ baseUrl: url, apiKey: "test" })).toThrow(QuotumError);
+	});
+	it("rejects operation IDs that would lose their path segment before any I/O", async () => {
+		let calls = 0;
+		const account = client(async () => {
+			calls++;
+			return ok({});
+		}).account("payer");
+		for (const operationId of [".", ".."]) {
+			const usage = { ...input, operationId };
+			const hold = { reservationId: "hold", operationId };
+			for (const call of [
+				() => account.consume(usage),
+				() => account.reserve(usage),
+				() => account.confirm({ ...hold, value: 1 }),
+				() => account.release(hold),
+				() => account.getOperation({ operation: "consume", operationId }),
+			])
+				await expect(call()).rejects.toMatchObject({ code: "INVALID_REQUEST" });
+		}
+		expect(calls).toBe(0);
 	});
 	it("returns business denials as data and rejects malformed successful results", async () => {
 		const denied: ConsumeResult = {
@@ -321,6 +341,53 @@ describe("transport and recovery", () => {
 		).account("payer");
 		expect(await account.consume(input)).toEqual(result);
 		expect(calls).toBe(2);
+	});
+	it("never accepts a different usage quantity after an in-progress response", async () => {
+		const account = client(async (_, init) =>
+			init.method === "POST" ? failure(409, "OPERATION_IN_PROGRESS") : lookup(),
+		).account("payer");
+		await expect(account.consume({ ...input, value: 10 })).rejects.toMatchObject({
+			code: "AMBIGUOUS_OPERATION",
+			operation: "consume",
+			operationId: input.operationId,
+			latestState: "unknown",
+		});
+	});
+	it("checks the exact meter and decimal on both the response and lookup", async () => {
+		for (const usage of [
+			{ ...context.usage, value: "9999999999999999999.000000002" },
+			{ ...context.usage, value: "9999999999999999999.000000001", featureId: "other" },
+		]) {
+			const mismatch = { ...result, usage };
+			const account = client(async (_, init) =>
+				init.method === "POST" ? ok(mismatch) : lookup(mismatch),
+			).account("payer");
+			await expect(
+				account.consume({ ...input, value: "9999999999999999999.000000001" }),
+			).rejects.toBeInstanceOf(QuotumAmbiguousOperationError);
+		}
+	});
+	it("preserves a retry's idempotency conflict even after a lost response", async () => {
+		const calls: Array<string | undefined> = [];
+		const account = client(
+			async (_, init) => {
+				calls.push(init.method);
+				if (calls.length === 1) throw new Error("response lost");
+				if (init.method === "GET") return lookup();
+				return failure(409, "IDEMPOTENCY_CONFLICT", { "x-request-id": "retry" });
+			},
+			{ maxRetries: 2 },
+		).account("payer");
+		// Different timestamps can conflict even when the quantities in a lookup match.
+		await expect(
+			account.consume({ ...input, occurredAt: "2026-10-02T11:59:59.000Z" }),
+		).rejects.toMatchObject({
+			code: "IDEMPOTENCY_CONFLICT",
+			status: 409,
+			requestId: "retry",
+			retryable: false,
+		});
+		expect(calls).toEqual(["POST", "POST"]);
 	});
 	it("does not retry auth, configuration, validation or idempotency conflicts", async () => {
 		for (const [status, code] of [

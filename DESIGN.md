@@ -23,6 +23,7 @@ generated request/response schema is enumerated in `contracts/v1/coverage.json` 
 | --- | --- |
 | `quotum.catalog` | Published catalog and provider sale catalogs |
 | `quotum.providers` | Capability declarations and available connected-provider actions |
+| `quotum.affiliates` | Revenue summary and attributed customers by affiliate key |
 | `quotum.account(id)` | Explicit account, entitlements, billing summary, available actions |
 | Account and entity usage | `check`, `consume`, `reserve`, `confirm`, `release`, policy-permitted `track`, operation lookup, receipts and paginated deductions |
 | `account.entity(id)` | Entity create/get, listing through the account, scoped usage and licensing |
@@ -30,15 +31,17 @@ generated request/response schema is enumerated in `contracts/v1/coverage.json` 
 | Account purchases and subscriptions | Provider verification/linking, purchase and subscription reads and supported lifecycle operations |
 | Account policies | Controls, usage alerts, automatic top-ups and license assignments |
 | Account grants and promotions | Trial eligibility/lifecycle, promotion validation/redemption and account redemptions |
+| `account.referrals` | Get or create a referral code, redeem a code and list account referrals |
 | Account insights | Usage events, series and balance allocation provenance |
 
 The target operator factory is separate:
 `createQuotumOperator({ baseUrl, apiKey, operatorKey, actor, fetch?, timeoutMs?, maxRetries? })`.
 It groups catalog preview/publish, contracts and migrations, grants/debits, promotion
-administration and operator jobs. Application credentials retain the project-authorized support
-reads and usage corrections declared by OpenAPI. Audited mutations require an explicit actor
-and refuse before dispatch if it is absent. The coverage manifest classifies operations by OpenAPI security, not `/admin`
-path prefixes. Project-authenticated catalog reads remain application operations.
+administration, referral programs and operator jobs. Application credentials retain the
+project-authorized support reads and usage corrections declared by OpenAPI. Audited mutations
+require an explicit actor and refuse before dispatch if it is absent. The coverage manifest uses
+OpenAPI security to classify operations. Project-authenticated catalog reads remain application
+operations.
 
 The preview exports reservation methods on both account and entity handles. Operator and
 commercial factories remain later work.
@@ -73,8 +76,8 @@ aliases are added to check/consume/reserve/confirm. Corrections retain their exi
 
 A release candidate requires the public API commit containing this contract, `api:check-release`,
 the exact packed JS/TS runtime matrix, real HTTP conformance, tarball checksum and test evidence.
-`0.1.0-rc.0` is the first candidate version; npm publication is a later action. A dirty contract uses
-`0.1.0-dev.1` and must not be presented as a completed release candidate.
+Candidate versions increment `0.1.0-rc.N` independently of the API. A working-tree contract is
+for development only. npm publication is a separate step.
 
 Before 1.0, complete all trusted operation families, reserve/confirm/release and checkout/subscription
 journeys, deployed-server conformance, and adoption of all three workflow families. A package build

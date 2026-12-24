@@ -65,6 +65,11 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | quotum.providers.capabilities | application | planned | `GET /v1/admin/providers/capabilities` |
 | quotum.support.purchases.list | application | planned | `GET /v1/admin/purchases` |
 | operator.reconciliation.runSubscriptions | operator | planned | `POST /v1/admin/reconciliation/subscriptions/run` |
+| operator.referralPrograms.list | operator | planned | `GET /v1/admin/referral-programs` |
+| operator.referralPrograms.create | operator | planned | `POST /v1/admin/referral-programs` |
+| operator.referralPrograms.get | operator | planned | `GET /v1/admin/referral-programs/{programKey}` |
+| operator.referralPrograms.archive | operator | planned | `POST /v1/admin/referral-programs/{programKey}/archive` |
+| operator.referralPrograms.listReferrals | operator | planned | `GET /v1/admin/referral-programs/{programKey}/referrals` |
 | quotum.support.stats | application | planned | `GET /v1/admin/stats/summary` |
 | quotum.support.storeEvents.list | application | planned | `GET /v1/admin/store-events` |
 | quotum.support.storeEvents.get | application | planned | `GET /v1/admin/store-events/{eventId}` |
@@ -85,6 +90,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.webhookEndpoints.rotateSecret | operator | planned | `POST /v1/admin/webhook-endpoints/{endpointId}/rotate-secret` |
 | operator.webhookEndpoints.test | operator | planned | `POST /v1/admin/webhook-endpoints/{endpointId}/test` |
 | operator.webhookEndpoints.eventTypes | operator | planned | `GET /v1/admin/webhook-event-types` |
+| quotum.affiliates.customers | application | planned | `GET /v1/affiliates/{affiliateKey}/customers` |
+| quotum.affiliates.summary | application | planned | `GET /v1/affiliates/{affiliateKey}/summary` |
 | account.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}` |
 | account.create | application | preview | `PUT /v1/billing-accounts/{billingAccountId}` |
 | account.autoTopup.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/auto-topup` |
@@ -122,6 +129,9 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.stripe.getCheckout | application | planned | `GET /v1/billing-accounts/{billingAccountId}/providers/stripe/checkout-sessions/{sessionId}` |
 | account.stripe.expireCheckout | application | planned | `POST /v1/billing-accounts/{billingAccountId}/providers/stripe/checkout-sessions/{sessionId}/expire` |
 | account.stripe.createPortal | application | planned | `POST /v1/billing-accounts/{billingAccountId}/providers/stripe/portal-sessions` |
+| account.referrals.code | application | planned | `PUT /v1/billing-accounts/{billingAccountId}/referral-codes/{programKey}` |
+| account.referrals.redeem | application | planned | `POST /v1/billing-accounts/{billingAccountId}/referral-redemptions` |
+| account.referrals.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/referrals` |
 | account.refunds.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/refunds` |
 | account.subscriptions.change | application | planned | `POST /v1/billing-accounts/{billingAccountId}/subscriptions/{subscriptionId}/changes` |
 | account.trials.eligibility | application | planned | `GET /v1/billing-accounts/{billingAccountId}/trial-eligibility` |

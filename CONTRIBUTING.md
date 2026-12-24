@@ -10,8 +10,8 @@ unreleasable local snapshot. Commit generated HTTP types, coverage, surface and 
 `contracts/v1/methods.json` names every trusted operation; new endpoints require an explicit
 surface decision. Feature-catalog generation belongs to the separate CLI, not this HTTP generator.
 
-Before a release candidate, pin the publicly readable API commit, set the first candidate version
-to `0.1.0-rc.0`, run `bun run api:check-release` and `bun run quality`, then `bun run pack:rc`.
+Before a release candidate, pin the publicly readable API commit, set the next `0.1.0-rc.N`
+version, run `bun run api:check-release` and `bun run quality`, then `bun run pack:rc`.
 Run `bun run test:packed <tarball> --node-lts` with Node, Bun and Deno installed, and
 `bun run test:http <matching-api-checkout> <tarball>` with Docker. Record the tarball SHA-256 and
 reports for that exact API/SDK pair. The HTTP test creates a disposable database through the API's
@@ -28,7 +28,7 @@ An anonymous registry 404 may also indicate a private package: the scope owner f
 while authenticated. If the package is new, use a separately reviewed, functional SDK bootstrap
 artifact at `0.0.0-bootstrap.0` to create it once. The bootstrap changes only candidate package
 metadata and README, must pass packed/runtime and real-HTTP conformance, and is published by the
-owner interactively under `bootstrap`. Keep `0.1.0-rc.0` unused for the OIDC workflow:
+owner interactively under `bootstrap`. Reserve release candidate versions for the OIDC workflow.
 
 ```sh
 npm login
@@ -51,8 +51,8 @@ release workflow identity and `GITHUB_SHA`. Unknown provenance formats fail clos
 visibility or verification fails after publication, rerun failed jobs to retry verification without
 publishing that immutable version again. Metadata visibility is retried 36 times at ten-second
 intervals, with bounded request timeouts.
-An ownership/setup failure leaves a tested candidate; it is not a published release. Keep a development
-snapshot at `0.1.0-dev.1` until the public source pin and candidate gates are satisfied.
+An ownership or setup failure leaves a tested candidate unpublished. Use a development version
+for working-tree snapshots until the public source pin and candidate gates are satisfied.
 
 Do not log API keys or include `.env` files, real credentials or private server imports in artifacts.
 An uncertain consume preserves its operation identity: do not retry with a replacement key or

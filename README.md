@@ -4,14 +4,24 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-This is a pre-1.0 preview. `contracts/v1/source.json` records the matching API revision; a
-`workingTree` snapshot is development-only and cannot be published. The reservation increment
-adds unknown-cost AI workflows to the existing consumption preview. Run it against the API revision
-recorded in that file or a compatible later revision. Install a tested local or CI tarball:
+This is a pre-1.0 preview for known-cost usage and AI reservations. Version `0.1.0-rc.1` targets
+[Quotum v0.43.0](https://github.com/quotumapp/quotum/releases/tag/v0.43.0).
+[`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
+The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
+remain [planned](SURFACE.md). Install a tested local or CI tarball with the following command.
 
 ```sh
-npm install /path/to/quotum-sdk-0.1.0-rc.0.tgz
+npm install /path/to/quotum-sdk-0.1.0-rc.1.tgz
 ```
+
+## Upgrading from rc.0
+
+The account and entity method signatures are unchanged. If you use `HttpOperations` or
+`HttpPaths` directly, review the [API upgrade notes](https://github.com/quotumapp/quotum/blob/v0.43.0/docs/upgrade-transitions.md#canonical-only-catalogs).
+Catalog writes now require canonical fields such as `expiry` for top-ups. Operator calls such as
+subscription reconciliation now require `X-Billing-Actor`.
+
+## Known-cost usage
 
 ```js
 import { createQuotum, QuotumAmbiguousOperationError } from '@quotum/sdk';
@@ -81,8 +91,9 @@ destructured methods. `create()` performs network I/O.
 Every network method takes optional `{ signal, timeoutMs, maxRetries, requestId }` as its last
 argument. All preview operations use project API keys; read-only keys can call reads and checks.
 Accounts and entities must exist before usage. Identifiers are case-sensitive and reject surrounding
-whitespace. Dot-only path segments and control characters are not addressable through this client.
-Operation IDs are 1–200 printable ASCII characters and travel unchanged in `Idempotency-Key`.
+whitespace and control characters. Operation IDs are 1–200 printable ASCII characters and travel
+unchanged in `Idempotency-Key`. The client rejects `.` and `..` before dispatch because recovery
+uses the ID as a URL path segment.
 
 Values accept positive `bigint`, safe-integer `number`, or decimal strings. Fractions require strings;
 scientific notation, whitespace, zero and negative usage are rejected. Redundant leading and trailing
@@ -103,6 +114,12 @@ respect `Retry-After`. Usage mutation retries retain the exact canonical body an
 uncertain outcome triggers one final lookup within the same deadline, including when retries are zero.
 An in-progress response moves directly to lookup. Lookup absence does not establish rollback.
 
+Keep the original input with each operation ID, including any `occurredAt` or `expiresInSeconds`.
+A lookup does not echo those fields. A retry that returns `409 IDEMPOTENCY_CONFLICT` stops recovery
+and surfaces the conflict. For consume, reserve and confirm, the SDK checks the returned
+`usage.value` against the requested quantity. A lookup with a different quantity leaves the
+operation ambiguous. Reconcile it before running work or recording another charge.
+
 Pre-dispatch cancellation throws `REQUEST_ABORTED`. If a dispatched usage mutation may have committed,
 abort, deadline expiry or unresolved recovery throws `QuotumAmbiguousOperationError` with account,
 entity, operation ID, last request ID and latest known state. No background retries continue after
@@ -112,7 +129,7 @@ cancellation. Account creation is safely retryable; arbitrary entity upserts are
 
 The runnable [reference app](examples/ai-reservations.mjs) uses real Quotum HTTP and a deterministic
 job, so it needs no AI provider account. Complete steps 1–8 of the
-[API quickstart](https://github.com/quotumapp/quotum/blob/main/docs/quickstart.md), including
+[API quickstart](https://github.com/quotumapp/quotum/blob/v0.43.0/docs/quickstart.md), including
 publication of the plan examples, and keep its server running. The example defaults to the
 quickstart's `api_calls` feature, rated at one `ai_credits` credit per unit. A fresh account receives
 100 monthly credits from the free plan when the example creates it.
@@ -170,8 +187,8 @@ bun run quality
 bun run build
 bun run api:check                         # committed contract and generated files
 bun run pack:preview
-bun scripts/test-packed.ts ./quotum-sdk-0.1.0-rc.0.tgz --node-lts
-bun scripts/test-http.ts /path/to/quotum-api ./quotum-sdk-0.1.0-rc.0.tgz
+bun run test:packed ./quotum-sdk-0.1.0-rc.1.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotum-sdk-0.1.0-rc.1.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

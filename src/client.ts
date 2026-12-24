@@ -144,7 +144,7 @@ export function createQuotum(options: QuotumOptions): Quotum {
 							operationId: id,
 							featureId: body.featureId,
 						},
-						validate: (value) => consumeResult(value, id, entityId, body.featureId),
+						validate: (value) => consumeResult(value, id, entityId, body),
 					},
 					request,
 				);

@@ -1,4 +1,20 @@
-import type { CheckResult, ConsumeResult, Quotum } from "../src/index.js";
+import type { CheckResult, ConsumeResult, HttpOperations, Quotum } from "../src/index.js";
+
+export function plannedHttpTypes(
+	quotum: Quotum,
+	summary: HttpOperations["getV1AffiliatesByAffiliateKeySummary"]["responses"][200],
+	redemption: HttpOperations["postV1BillingAccountsReferralRedemptions"]["requestBody"],
+	reconcile: HttpOperations["postV1AdminReconciliationSubscriptionsRun"]["parameters"],
+) {
+	const customers: number = summary.content["application/json"].data.customers;
+	const channel: "web" | "ios" | "android" = redemption.content["application/json"].channel;
+	const actor: string = reconcile.header["X-Billing-Actor"];
+	// @ts-expect-error Affiliate HTTP types are available ahead of runtime methods.
+	quotum.affiliates.summary("partner");
+	// @ts-expect-error Account referral methods are still planned.
+	quotum.account("payer").referrals.list();
+	return { customers, channel, actor };
+}
 
 export function typeAssertions(quotum: Quotum, result: ConsumeResult, check: CheckResult) {
 	quotum.account("payer").consume({ featureId: "credits", value: "0.125", operationId: "job" });
