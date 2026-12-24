@@ -18,7 +18,7 @@ let published:
 	| undefined;
 for (let attempt = 0; attempt < 36; attempt++) {
 	try {
-		const response = await fetch("https://registry.npmjs.org/@quotum%2Fsdk", {
+		const response = await fetch("https://registry.npmjs.org/@quotumapp%2Fsdk", {
 			redirect: "error",
 			signal: AbortSignal.timeout(10_000),
 			headers: { "cache-control": "no-cache" },
@@ -65,7 +65,7 @@ try {
 			"--no-audit",
 			"--no-fund",
 			"--registry=https://registry.npmjs.org",
-			`@quotum/sdk@${pkg.version}`,
+			`@quotumapp/sdk@${pkg.version}`,
 		],
 		{ cwd: work, stdio: "inherit" },
 	);
@@ -87,7 +87,7 @@ try {
 	});
 	await writeFile(
 		join(work, "smoke.mjs"),
-		`import { createQuotum } from '@quotum/sdk';
+		`import { createQuotum } from '@quotumapp/sdk';
 const account = createQuotum({ baseUrl: 'https://example.test', apiKey: 'installation-smoke-only' }).account('smoke');
 for (const method of ['consume', 'reserve', 'confirm', 'release', 'getReservation', 'getOperation']) {
  if (typeof account[method] !== 'function') throw new Error('Missing method: ' + method);

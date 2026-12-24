@@ -35,9 +35,9 @@ jobs:
         run: |
           bun run pack:rc
           mkdir release
-          mv quotum-sdk-*.tgz release/
+          mv quotumapp-sdk-*.tgz release/
           cd release
-          sha256sum quotum-sdk-*.tgz > checksums.txt
+          sha256sum quotumapp-sdk-*.tgz > checksums.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sdk-candidate
@@ -69,7 +69,7 @@ jobs:
       - run: sha256sum -c checksums.txt
         working-directory: release
       - run: bun install --frozen-lockfile
-      - run: bun run test:packed ./release/quotum-sdk-*.tgz
+      - run: bun run test:packed ./release/quotumapp-sdk-*.tgz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sdk-runtime-node-${{ matrix.node }}
@@ -110,7 +110,7 @@ jobs:
         working-directory: server
       - run: bun run openapi:check
         working-directory: server
-      - run: bun run test:http ./server ./release/quotum-sdk-*.tgz
+      - run: bun run test:http ./server ./release/quotumapp-sdk-*.tgz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sdk-http-conformance
@@ -139,7 +139,7 @@ jobs:
         working-directory: release
       - run: npm install --global npm@11.19.1 --ignore-scripts --no-audit --no-fund
       - name: Publish the tested artifact with npm OIDC
-        run: npm publish ./release/quotum-sdk-*.tgz --access public --tag next --ignore-scripts
+        run: npm publish ./release/quotumapp-sdk-*.tgz --access public --tag next --ignore-scripts
   verify:
     needs: publish
     runs-on: ubuntu-latest
@@ -161,7 +161,7 @@ jobs:
       - run: sha256sum -c checksums.txt
         working-directory: release
       - name: Verify registry integrity, provenance and installation
-        run: bun scripts/verify-release.ts ./release/quotum-sdk-*.tgz
+        run: bun scripts/verify-release.ts ./release/quotumapp-sdk-*.tgz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sdk-publication

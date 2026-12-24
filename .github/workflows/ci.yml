@@ -34,12 +34,12 @@ jobs:
             bun run api:check
           fi
       - run: bun run pack:preview
-      - run: bun run test:packed ./quotum-sdk-*.tgz
+      - run: bun run test:packed ./quotumapp-sdk-*.tgz
       - uses: actions/upload-artifact@v4
         with:
           name: packed-sdk-node-${{ matrix.node }}
           path: |
-            quotum-sdk-*.tgz
+            quotumapp-sdk-*.tgz
             artifacts/packed-report.json
   http:
     runs-on: ubuntu-latest
@@ -74,7 +74,7 @@ jobs:
           bun install --frozen-lockfile
           bun run openapi:check
           cd ..
-          bun run test:http ./server ./quotum-sdk-*.tgz
+          bun run test:http ./server ./quotumapp-sdk-*.tgz
 
       - uses: actions/upload-artifact@v4
         if: steps.source.outputs.immutable == 'true'

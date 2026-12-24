@@ -9,7 +9,7 @@ import { Miniflare } from "miniflare";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const { version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
 const packagePath = process.argv.slice(2).find((arg) => arg !== "--node-lts");
-const tarball = resolve(packagePath ?? `quotum-sdk-${version}.tgz`);
+const tarball = resolve(packagePath ?? `quotumapp-sdk-${version}.tgz`);
 const report: Record<string, unknown> = {
 	sha256: createHash("sha256")
 		.update(await readFile(tarball))
@@ -30,7 +30,7 @@ const run = (bin: string, args: string[]) =>
 try {
 	await writeFile(join(work, "package.json"), JSON.stringify({ private: true, type: "module" }));
 	run("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", tarball]);
-	const installed = join(work, "node_modules/@quotum/sdk");
+	const installed = join(work, "node_modules/@quotumapp/sdk");
 	const pkg = JSON.parse(await readFile(join(installed, "package.json"), "utf8"));
 	if (
 		Object.keys(pkg.dependencies ?? {}).length ||
@@ -48,7 +48,7 @@ try {
 	await cp(join(root, "tests/packed-scenarios.mjs"), join(work, "scenarios.mjs"));
 	await writeFile(
 		join(work, "run.mjs"),
-		`import { createQuotum, QuotumAmbiguousOperationError } from '@quotum/sdk';\nimport { exercise } from './scenarios.mjs';\nconsole.log(JSON.stringify(await exercise(createQuotum, QuotumAmbiguousOperationError)));\n`,
+		`import { createQuotum, QuotumAmbiguousOperationError } from '@quotumapp/sdk';\nimport { exercise } from './scenarios.mjs';\nconsole.log(JSON.stringify(await exercise(createQuotum, QuotumAmbiguousOperationError)));\n`,
 	);
 	report.node = {
 		version: run("node", ["--version"]),
@@ -72,7 +72,7 @@ try {
 	};
 	const declarations = (await readFile(join(root, "tests/types.ts"), "utf8")).replace(
 		"../src/index.js",
-		"@quotum/sdk",
+		"@quotumapp/sdk",
 	);
 	await writeFile(join(work, "types.ts"), declarations);
 	await writeFile(
@@ -93,7 +93,7 @@ try {
 	report.typescript = "passed packed declarations and negative type assertions";
 	await writeFile(
 		join(work, "worker.mjs"),
-		`import { createQuotum, QuotumAmbiguousOperationError } from '@quotum/sdk';\nimport { exercise } from './scenarios.mjs';\nexport default { async fetch() { return Response.json(await exercise(createQuotum, QuotumAmbiguousOperationError)); } };\n`,
+		`import { createQuotum, QuotumAmbiguousOperationError } from '@quotumapp/sdk';\nimport { exercise } from './scenarios.mjs';\nexport default { async fetch() { return Response.json(await exercise(createQuotum, QuotumAmbiguousOperationError)); } };\n`,
 	);
 	const build = await Bun.build({
 		entrypoints: [join(work, "worker.mjs")],
