@@ -4,14 +4,37 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-This is a pre-1.0 preview. `contracts/v1/source.json` records the matching API revision; a
-`workingTree` snapshot is development-only and cannot be published. The reservation increment
-adds unknown-cost AI workflows to the existing consumption preview. Run it against the API revision
-recorded in that file or a compatible later revision. Install a tested local or CI tarball:
+This is a pre-1.0 preview for known-cost usage and AI reservations. Version `0.1.0-rc.1` targets
+[Quotum v0.43.0](https://github.com/quotumapp/quotum/releases/tag/v0.43.0).
+[`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
+The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
+remain [planned](SURFACE.md).
+
+## Installation
+
+Install the tested tarball from this repository's
+[release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml).
+Download the `sdk-candidate` artifact for `v0.1.0-rc.1`, extract it and check the archive
+against `checksums.txt`. A Git tag alone does not confirm npm publication. Only use the
+registry package after the workflow's `verify` job has confirmed the `next` tag and provenance.
 
 ```sh
-npm install /path/to/quotum-sdk-0.1.0-rc.0.tgz
+npm install /path/to/quotum-sdk-0.1.0-rc.1.tgz
 ```
+
+## Upgrading from rc.0
+
+The account and entity method signatures are unchanged. If you use `HttpOperations` or
+`HttpPaths` directly, review the [API upgrade notes](https://github.com/quotumapp/quotum/blob/v0.43.0/docs/upgrade-transitions.md#canonical-only-catalogs).
+Catalog writes now require canonical fields such as `expiry` for top-ups. Operator calls such as
+subscription reconciliation now require `X-Billing-Actor`.
+
+Before upgrading, reconcile any outstanding rc.0 operations whose ID is exactly `.` or `..`.
+Use the original client and API with the same operation ID and identical input for any replay.
+These IDs cannot be looked up by URL, and rc.1 rejects them before dispatch. A replacement ID
+can charge for the same work twice.
+
+## Known-cost usage
 
 ```js
 import { createQuotum, QuotumAmbiguousOperationError } from '@quotum/sdk';
@@ -23,12 +46,9 @@ await account.create();
 const workspace = account.entity('workspace-456');
 await workspace.create({ kind: 'workspace' });
 
+const input = { featureId: 'api_calls', value: '3', operationId: job.id };
 try {
-  const result = await workspace.consume({
-    featureId: 'api_calls',
-    value: '3',
-    operationId: job.id,
-  });
+  const result = await workspace.consume(input);
   if (result.allowed) {
     await performKnownCostWork();
     const receipt = await workspace.getReceipt(result.receiptId);
@@ -44,7 +64,8 @@ try {
       operation: error.operation,
       operationId: error.operationId,
     });
-    reconcileJob(state);
+    // Compare the completed outcome with the original input before accepting it.
+    reconcileJob(state, input);
   } else {
     throw error;
   }
@@ -81,8 +102,9 @@ destructured methods. `create()` performs network I/O.
 Every network method takes optional `{ signal, timeoutMs, maxRetries, requestId }` as its last
 argument. All preview operations use project API keys; read-only keys can call reads and checks.
 Accounts and entities must exist before usage. Identifiers are case-sensitive and reject surrounding
-whitespace. Dot-only path segments and control characters are not addressable through this client.
-Operation IDs are 1–200 printable ASCII characters and travel unchanged in `Idempotency-Key`.
+whitespace and control characters. Operation IDs are 1–200 printable ASCII characters and travel
+unchanged in `Idempotency-Key`. The client rejects `.` and `..` before dispatch because recovery
+uses the ID as a URL path segment.
 
 Values accept positive `bigint`, safe-integer `number`, or decimal strings. Fractions require strings;
 scientific notation, whitespace, zero and negative usage are rejected. Redundant leading and trailing
@@ -103,6 +125,16 @@ respect `Retry-After`. Usage mutation retries retain the exact canonical body an
 uncertain outcome triggers one final lookup within the same deadline, including when retries are zero.
 An in-progress response moves directly to lookup. Lookup absence does not establish rollback.
 
+Keep the original input with each operation ID, including any `occurredAt` or `expiresInSeconds`.
+A lookup does not echo those fields. A retry that returns `409 IDEMPOTENCY_CONFLICT` stops recovery
+and surfaces the conflict. During consume, reserve and confirm, including automatic recovery,
+the SDK checks the returned `usage.value` against the requested quantity. A mismatch during
+recovery leaves the operation ambiguous.
+
+Manual `getOperation` calls have no original input to compare against. Before accepting a completed
+outcome, compare its feature, quantity and reservation ID where applicable with your saved request.
+If you cannot establish a match, reconcile the operation before running work or recording another charge.
+
 Pre-dispatch cancellation throws `REQUEST_ABORTED`. If a dispatched usage mutation may have committed,
 abort, deadline expiry or unresolved recovery throws `QuotumAmbiguousOperationError` with account,
 entity, operation ID, last request ID and latest known state. No background retries continue after
@@ -112,7 +144,7 @@ cancellation. Account creation is safely retryable; arbitrary entity upserts are
 
 The runnable [reference app](examples/ai-reservations.mjs) uses real Quotum HTTP and a deterministic
 job, so it needs no AI provider account. Complete steps 1–8 of the
-[API quickstart](https://github.com/quotumapp/quotum/blob/main/docs/quickstart.md), including
+[API quickstart](https://github.com/quotumapp/quotum/blob/v0.43.0/docs/quickstart.md), including
 publication of the plan examples, and keep its server running. The example defaults to the
 quickstart's `api_calls` feature, rated at one `ai_credits` credit per unit. A fresh account receives
 100 monthly credits from the free plan when the example creates it.
@@ -170,8 +202,8 @@ bun run quality
 bun run build
 bun run api:check                         # committed contract and generated files
 bun run pack:preview
-bun scripts/test-packed.ts ./quotum-sdk-0.1.0-rc.0.tgz --node-lts
-bun scripts/test-http.ts /path/to/quotum-api ./quotum-sdk-0.1.0-rc.0.tgz
+bun run test:packed ./quotum-sdk-0.1.0-rc.1.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotum-sdk-0.1.0-rc.1.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

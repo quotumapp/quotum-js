@@ -31,6 +31,8 @@ export function operationIdentifier(value: unknown): string {
 	const id = identifier(value, "operationId");
 	if (!/^[\x20-\x7e]+$/u.test(id))
 		invalid("operationId must contain printable ASCII for the Idempotency-Key header");
+	// Recovery must also be able to address this header value as a path segment.
+	segment(id);
 	return id;
 }
 
@@ -72,19 +74,18 @@ export function usageOutcome<K extends UsageOperation>(
 	value: unknown,
 	operationId: string,
 	entityId: string | null,
-	featureId?: string,
-	reservationId?: string,
+	expected: { featureId?: string; reservationId?: string; value?: string } = {},
 ): UsageOutcomes[K] {
 	if (operation === "consume")
-		return consumeResult(value, operationId, entityId, featureId) as UsageOutcomes[K];
+		return consumeResult(value, operationId, entityId, expected) as UsageOutcomes[K];
 	if (
 		!object(value) ||
 		value.operation !== operation ||
 		value.operationId !== operationId ||
 		value.entityId !== entityId ||
 		!string(value.featureId) ||
-		(featureId !== undefined && value.featureId !== featureId) ||
-		(reservationId !== undefined && value.reservationId !== reservationId)
+		(expected.featureId !== undefined && value.featureId !== expected.featureId) ||
+		(expected.reservationId !== undefined && value.reservationId !== expected.reservationId)
 	)
 		protocol();
 	if (operation === "release") {
@@ -96,7 +97,7 @@ export function usageOutcome<K extends UsageOperation>(
 		)
 			protocol();
 	} else {
-		if (!metered(value)) protocol();
+		if (!metered(value, expected.value)) protocol();
 		if (operation === "reserve") {
 			if (
 				!verdict(value) ||
@@ -142,7 +143,7 @@ export function reservationMethods(
 	const finalize = <K extends "confirm" | "release">(
 		operation: K,
 		input: ReleaseInput,
-		body: object,
+		body: { value?: string },
 		request?: RequestOptions,
 	) => {
 		const reservationId = identifier(input.reservationId, "reservationId");
@@ -164,7 +165,7 @@ export function reservationMethods(
 					},
 				},
 				validate: (value) =>
-					usageOutcome(operation, value, operationId, entityId, undefined, reservationId),
+					usageOutcome(operation, value, operationId, entityId, { reservationId, ...body }),
 			},
 			request,
 		);
@@ -195,7 +196,8 @@ export function reservationMethods(
 							: { expiresInSeconds: input.expiresInSeconds }),
 					},
 					operation: { billingAccountId, entityId, operation: "reserve", operationId, featureId },
-					validate: (result) => usageOutcome("reserve", result, operationId, entityId, featureId),
+					validate: (result) =>
+						usageOutcome("reserve", result, operationId, entityId, { featureId, value }),
 				},
 				request,
 			);

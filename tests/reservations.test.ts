@@ -161,6 +161,32 @@ describe("reservations and recovery", () => {
 		});
 	}
 
+	for (const operation of ["reserve", "confirm"] as const) {
+		it(`keeps a recovered ${operation} ambiguous when its quantity differs`, async () => {
+			const account = client(async (url, init) => {
+				if (init.method === "POST") throw new Error("response lost");
+				if (!url.includes("/operations/")) return ok(state);
+				return ok({
+					operation,
+					operationId: "job",
+					status: "completed",
+					outcome: outcomes[operation],
+					completedAt: time,
+				});
+			});
+			const pending =
+				operation === "reserve"
+					? account.reserve({ ...reserve, value: 60 })
+					: account.confirm({ ...finalize, value: 60 });
+			await expect(pending).rejects.toMatchObject({
+				code: "AMBIGUOUS_OPERATION",
+				operation,
+				operationId: "job",
+				latestState: "unknown",
+			});
+		});
+	}
+
 	it("returns expected denial, expiry and terminal release outcomes without conflating errors", async () => {
 		expect(
 			await client(async () =>

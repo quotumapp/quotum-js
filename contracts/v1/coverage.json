@@ -417,6 +417,46 @@
   },
   {
     "method": "GET",
+    "path": "/v1/admin/referral-programs",
+    "operationId": "getV1AdminReferralPrograms",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.referralPrograms.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/referral-programs",
+    "operationId": "postV1AdminReferralPrograms",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.referralPrograms.create"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/referral-programs/{programKey}",
+    "operationId": "getV1AdminReferralProgramsByProgramKey",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.referralPrograms.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/referral-programs/{programKey}/archive",
+    "operationId": "postV1AdminReferralProgramsByProgramKeyArchive",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.referralPrograms.archive"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/referral-programs/{programKey}/referrals",
+    "operationId": "getV1AdminReferralProgramsByProgramKeyReferrals",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.referralPrograms.listReferrals"
+  },
+  {
+    "method": "GET",
     "path": "/v1/admin/stats/summary",
     "operationId": "getV1AdminStatsSummary",
     "client": "application",
@@ -574,6 +614,22 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.webhookEndpoints.eventTypes"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/affiliates/{affiliateKey}/customers",
+    "operationId": "getV1AffiliatesByAffiliateKeyCustomers",
+    "client": "application",
+    "status": "planned",
+    "methodName": "quotum.affiliates.customers"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/affiliates/{affiliateKey}/summary",
+    "operationId": "getV1AffiliatesByAffiliateKeySummary",
+    "client": "application",
+    "status": "planned",
+    "methodName": "quotum.affiliates.summary"
   },
   {
     "method": "GET",
@@ -870,6 +926,30 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.stripe.createPortal"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/billing-accounts/{billingAccountId}/referral-codes/{programKey}",
+    "operationId": "putV1BillingAccountsReferralCodes",
+    "client": "application",
+    "status": "planned",
+    "methodName": "account.referrals.code"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/referral-redemptions",
+    "operationId": "postV1BillingAccountsReferralRedemptions",
+    "client": "application",
+    "status": "planned",
+    "methodName": "account.referrals.redeem"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/referrals",
+    "operationId": "getV1BillingAccountsReferrals",
+    "client": "application",
+    "status": "planned",
+    "methodName": "account.referrals.list"
   },
   {
     "method": "GET",

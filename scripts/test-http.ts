@@ -226,6 +226,34 @@ lane("packed SDK after the API quickstart", () => {
   const [count] = await context.sql\x60SELECT count(*)::int AS events FROM usage_events WHERE project_id = \${integrationProjectContext().projectInstanceId} AND reservation_id = \${job.reservationId}\x60;
   expect(count.events).toBe(1);
  });
+ it("never authorizes a changed quantity when the first conflict response is lost", async () => {
+  const accountId = "quickstart-conflict";
+  const account = quotum.account(accountId);
+  await account.create();
+  const input = {featureId: "api_calls", value: 1, operationId: "conflicting/job"};
+  const original = await account.consume(input);
+  expect(original).toMatchObject({allowed: true, usage: {value: "1"}, balance: {available: "99"}});
+  for (const maxRetries of [0, 1]) {
+   const responses = [];
+   const retrying = createQuotum({baseUrl: server.url.origin, apiKey: credential, maxRetries,
+    fetch: async (url, init) => {
+     const response = await fetch(url, init);
+     responses.push([init.method, response.status]);
+     if (responses.length === 1) {
+      await response.text();
+      throw new Error("Lost conflict response");
+     }
+     return response;
+    }
+   }).account(accountId);
+   await expect(retrying.consume({...input, value: 10})).rejects.toMatchObject(
+    maxRetries === 0 ? {code: "AMBIGUOUS_OPERATION", operationId: input.operationId}
+     : {code: "IDEMPOTENCY_CONFLICT", status: 409, retryable: false});
+   expect(responses).toEqual([["POST", 409], maxRetries === 0 ? ["GET", 200] : ["POST", 409]]);
+  }
+  expect(await account.consume(input)).toEqual(original);
+  expect(await account.check({featureId: input.featureId, value: 1})).toMatchObject({balance: {available: "99"}});
+ });
  it("preserves measured jobs and refuses changed features and legacy identities before usage mutations", async () => {
   const accountId = "quickstart-identity";
   const args = ["--job", "guarded-job"];
@@ -276,6 +304,7 @@ lane("packed SDK after the API quickstart", () => {
 					.digest("hex"),
 				scenarios: [
 					"consume recovery",
+					"lost idempotency conflict with and without a retry",
 					"reservation recovery",
 					"confirmation recovery",
 					"release recovery",

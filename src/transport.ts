@@ -276,6 +276,12 @@ export class Transport {
 						error instanceof QuotumError
 							? error
 							: new QuotumError("PROTOCOL_ERROR", "Quotum returned an invalid response");
+					// The server matched this key to different input. A lookup would return that
+					// other operation's outcome, even if a previous attempt lost its response.
+					if (failure.status === 409 && failure.code === "IDEMPOTENCY_CONFLICT") {
+						uncertain = false;
+						throw failure;
+					}
 					if (
 						spec.operation &&
 						([
@@ -323,7 +329,7 @@ export class Transport {
 						if (!timestamp(value.completedAt)) protocol();
 						const result = spec.validate(value.outcome);
 						uncertain = false;
-						return spec.validate(result);
+						return result;
 					}
 					if (value.status !== "processing" || value.outcome !== null || value.completedAt !== null)
 						protocol();

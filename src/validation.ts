@@ -84,11 +84,13 @@ function balance(value: unknown): boolean {
 		!Object.hasOwn(value, "breakdown")
 	);
 }
-export function metered(value: Record<string, unknown>): boolean {
+export function metered(value: Record<string, unknown>, expectedValue?: string): boolean {
 	return (
 		string(value.featureId) &&
 		nullableString(value.entityId) &&
 		quantity(value.usage) &&
+		value.usage.featureId === value.featureId &&
+		(expectedValue === undefined || value.usage.value === expectedValue) &&
 		quantity(value.rated) &&
 		balance(value.balance) &&
 		!["deductions", "rateCard", "eligiblePurchaseActions"].some((key) => Object.hasOwn(value, key))
@@ -119,16 +121,16 @@ export function consumeResult(
 	value: unknown,
 	operationId: string,
 	entityId: string | null,
-	featureId?: string,
+	expected: { featureId?: string; value?: string } = {},
 ): ConsumeResult {
 	if (
 		!object(value) ||
-		!metered(value) ||
+		!metered(value, expected.value) ||
 		!verdict(value) ||
 		value.operation !== "consume" ||
 		value.operationId !== operationId ||
 		value.entityId !== entityId ||
-		(featureId !== undefined && value.featureId !== featureId)
+		(expected.featureId !== undefined && value.featureId !== expected.featureId)
 	)
 		protocol();
 	if (

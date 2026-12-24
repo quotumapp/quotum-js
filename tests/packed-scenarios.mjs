@@ -79,6 +79,14 @@ export async function exercise(createQuotum, QuotumAmbiguousOperationError) {
 			assert(error.code === "INVALID_REQUEST", "unsafe number refused");
 		}
 	}
+	for (const operationId of [".", ".."]) {
+		try {
+			await consume({ featureId: "credits", value: 1, operationId });
+			throw new Error("expected invalid operation ID");
+		} catch (error) {
+			assert(error.code === "INVALID_REQUEST", "unrecoverable operation ID refused");
+		}
+	}
 	assert(calls.length === before, "invalid input dispatches nothing");
 	const controller = new AbortController();
 	controller.abort();
@@ -112,6 +120,34 @@ export async function exercise(createQuotum, QuotumAmbiguousOperationError) {
 		assert(
 			error instanceof QuotumAmbiguousOperationError && error.latestState === "not_found",
 			"absence is not rollback",
+		);
+	}
+	const conflicting = createQuotum({
+		baseUrl: "https://example.test",
+		apiKey: "fake-test-key",
+		maxRetries: 0,
+		fetch: async (_, init) => {
+			if (init.method === "POST") throw new Error("lost");
+			return ok({
+				operation: outcome.operation,
+				operationId: outcome.operationId,
+				status: "completed",
+				completedAt: outcome.recordedAt,
+				outcome,
+			});
+		},
+	});
+	try {
+		await conflicting.account("payer/a").entity("child").consume({
+			featureId: outcome.featureId,
+			value: 10,
+			operationId: outcome.operationId,
+		});
+		throw new Error("expected ambiguous quantity");
+	} catch (error) {
+		assert(
+			error instanceof QuotumAmbiguousOperationError && error.operationId === outcome.operationId,
+			"a recovered one-unit receipt cannot authorize ten units",
 		);
 	}
 	const timed = createQuotum({
