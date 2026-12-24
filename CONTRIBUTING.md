@@ -49,8 +49,8 @@ It runs `npm audit signatures --json --include-attestations` to verify Sigstore 
 then checks the verified npm GitHub Actions SLSA v1 bundle against the exact tarball digest,
 release workflow identity and `GITHUB_SHA`. Unknown provenance formats fail closed. If registry
 visibility or verification fails after publication, rerun failed jobs to retry verification without
-publishing that immutable version again. Metadata visibility is retried 36 times at ten-second
-intervals, with bounded request timeouts.
+publishing that immutable version again. Verification checks the npm index and downloadable
+archive together for up to 36 attempts at ten-second intervals. A different digest fails immediately.
 An ownership or setup failure leaves a tested candidate unpublished. Use a development version
 for working-tree snapshots until the public source pin and candidate gates are satisfied.
 
