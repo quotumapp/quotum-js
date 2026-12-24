@@ -8,7 +8,17 @@ This is a pre-1.0 preview for known-cost usage and AI reservations. Version `0.1
 [Quotum v0.43.0](https://github.com/quotumapp/quotum/releases/tag/v0.43.0).
 [`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
-remain [planned](SURFACE.md). Install a tested local or CI tarball with the following command.
+remain [planned](SURFACE.md).
+
+## Installation
+
+The npm preview uses the `next` tag. To pin this candidate once published, run
+
+```sh
+npm install --save-exact @quotum/sdk@0.1.0-rc.1
+```
+
+For local development or pre-publication testing, install the tested tarball directly.
 
 ```sh
 npm install /path/to/quotum-sdk-0.1.0-rc.1.tgz
