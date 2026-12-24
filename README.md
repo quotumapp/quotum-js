@@ -12,13 +12,11 @@ remain [planned](SURFACE.md).
 
 ## Installation
 
-The npm preview uses the `next` tag. To pin this candidate once published, run
-
-```sh
-npm install --save-exact @quotum/sdk@0.1.0-rc.1
-```
-
-For local development or pre-publication testing, install the tested tarball directly.
+Install the tested tarball from this repository's
+[release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml).
+Download the `sdk-candidate` artifact for `v0.1.0-rc.1`, extract it and check the archive
+against `checksums.txt`. A Git tag alone does not confirm npm publication. Only use the
+registry package after the workflow's `verify` job has confirmed the `next` tag and provenance.
 
 ```sh
 npm install /path/to/quotum-sdk-0.1.0-rc.1.tgz
@@ -30,6 +28,11 @@ The account and entity method signatures are unchanged. If you use `HttpOperatio
 `HttpPaths` directly, review the [API upgrade notes](https://github.com/quotumapp/quotum/blob/v0.43.0/docs/upgrade-transitions.md#canonical-only-catalogs).
 Catalog writes now require canonical fields such as `expiry` for top-ups. Operator calls such as
 subscription reconciliation now require `X-Billing-Actor`.
+
+Before upgrading, reconcile any outstanding rc.0 operations whose ID is exactly `.` or `..`.
+Use the original client and API with the same operation ID and identical input for any replay.
+These IDs cannot be looked up by URL, and rc.1 rejects them before dispatch. A replacement ID
+can charge for the same work twice.
 
 ## Known-cost usage
 
@@ -43,12 +46,9 @@ await account.create();
 const workspace = account.entity('workspace-456');
 await workspace.create({ kind: 'workspace' });
 
+const input = { featureId: 'api_calls', value: '3', operationId: job.id };
 try {
-  const result = await workspace.consume({
-    featureId: 'api_calls',
-    value: '3',
-    operationId: job.id,
-  });
+  const result = await workspace.consume(input);
   if (result.allowed) {
     await performKnownCostWork();
     const receipt = await workspace.getReceipt(result.receiptId);
@@ -64,7 +64,8 @@ try {
       operation: error.operation,
       operationId: error.operationId,
     });
-    reconcileJob(state);
+    // Compare the completed outcome with the original input before accepting it.
+    reconcileJob(state, input);
   } else {
     throw error;
   }
@@ -126,9 +127,13 @@ An in-progress response moves directly to lookup. Lookup absence does not establ
 
 Keep the original input with each operation ID, including any `occurredAt` or `expiresInSeconds`.
 A lookup does not echo those fields. A retry that returns `409 IDEMPOTENCY_CONFLICT` stops recovery
-and surfaces the conflict. For consume, reserve and confirm, the SDK checks the returned
-`usage.value` against the requested quantity. A lookup with a different quantity leaves the
-operation ambiguous. Reconcile it before running work or recording another charge.
+and surfaces the conflict. During consume, reserve and confirm, including automatic recovery,
+the SDK checks the returned `usage.value` against the requested quantity. A mismatch during
+recovery leaves the operation ambiguous.
+
+Manual `getOperation` calls have no original input to compare against. Before accepting a completed
+outcome, compare its feature, quantity and reservation ID where applicable with your saved request.
+If you cannot establish a match, reconcile the operation before running work or recording another charge.
 
 Pre-dispatch cancellation throws `REQUEST_ABORTED`. If a dispatched usage mutation may have committed,
 abort, deadline expiry or unresolved recovery throws `QuotumAmbiguousOperationError` with account,
