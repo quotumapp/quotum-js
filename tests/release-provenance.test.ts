@@ -16,7 +16,7 @@ function fixture() {
 		_type: "https://in-toto.io/Statement/v1",
 		predicateType: "https://slsa.dev/provenance/v1",
 		subject: [
-			{ name: `pkg:npm/%40quotum/sdk@${expected.version}`, digest: { sha512: expected.sha512 } },
+			{ name: `pkg:npm/%40quotumapp/sdk@${expected.version}`, digest: { sha512: expected.sha512 } },
 		],
 		predicate: {
 			buildDefinition: {
@@ -43,7 +43,7 @@ function fixture() {
 		missing: [] as unknown[],
 		verified: [
 			{
-				name: "@quotum/sdk",
+				name: "@quotumapp/sdk",
 				version: expected.version,
 				attestationBundles: [{ predicateType: statement.predicateType, bundle }],
 			},
@@ -58,6 +58,19 @@ test("binds npm-verified provenance to the tested package and release source", (
 		revision: expected.revision,
 		identity: `${repository}/.github/workflows/release.yml@${ref}`,
 	});
+});
+
+test("rejects a signature or subject for the previous npm scope", () => {
+	const { report, bundle, statement } = fixture();
+	const entry = report.verified[0];
+	const subject = statement.subject[0];
+	if (!entry || !subject) throw new Error("Missing provenance fixture");
+	entry.name = "@quotum/sdk";
+	expect(() => verifyAuditedProvenance(report, expected)).toThrow("verified SLSA");
+	entry.name = "@quotumapp/sdk";
+	subject.name = `pkg:npm/%40quotum/sdk@${expected.version}`;
+	bundle.dsseEnvelope.payload = Buffer.from(JSON.stringify(statement)).toString("base64");
+	expect(() => verifyAuditedProvenance(report, expected)).toThrow("does not match");
 });
 
 test("rejects failed, missing or unsupported npm trust evidence", () => {

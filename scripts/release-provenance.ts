@@ -40,7 +40,7 @@ export function verifyAuditedProvenance(
 	if (!/^[a-f0-9]{40}$/.test(expected.revision))
 		throw new Error("An immutable release commit is required");
 	const verified = audit.verified.find(
-		(item) => item.name === "@quotum/sdk" && item.version === expected.version,
+		(item) => item.name === "@quotumapp/sdk" && item.version === expected.version,
 	);
 	const attestations = verified?.attestationBundles?.filter((item) => item.predicateType === slsa);
 	if (attestations?.length !== 1) throw new Error("One verified SLSA v1 provenance is required");
@@ -75,7 +75,7 @@ export function verifyAuditedProvenance(
 		statement._type !== "https://in-toto.io/Statement/v1" ||
 		statement.predicateType !== slsa ||
 		statement.subject?.length !== 1 ||
-		statement.subject[0]?.name !== `pkg:npm/%40quotum/sdk@${expected.version}` ||
+		statement.subject[0]?.name !== `pkg:npm/%40quotumapp/sdk@${expected.version}` ||
 		statement.subject[0]?.digest?.sha512 !== expected.sha512 ||
 		definition?.buildType !== buildType ||
 		workflow?.repository !== repository ||

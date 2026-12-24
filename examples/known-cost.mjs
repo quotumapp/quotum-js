@@ -1,6 +1,6 @@
 import { createQuotum } from "../dist/index.js";
 
-// In an application, import from '@quotum/sdk' after installing the packed package.
+// In an application, import from '@quotumapp/sdk' after installing the packed package.
 export function knownCostBilling(config) {
 	const quotum = createQuotum(config);
 	return {

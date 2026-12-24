@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { createQuotum } from "@quotum/sdk";
+import { createQuotum } from "@quotumapp/sdk";
 
 const { values } = parseArgs({
 	options: {

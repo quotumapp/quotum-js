@@ -1,10 +1,10 @@
 # Quotum JavaScript and TypeScript SDK
 
-`@quotum/sdk` is the backend client for [Quotum](https://github.com/quotumapp/quotum).
+`@quotumapp/sdk` is the backend client for [Quotum](https://github.com/quotumapp/quotum).
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-This is a pre-1.0 preview for known-cost usage and AI reservations. Version `0.1.0-rc.1` targets
+This is a pre-1.0 preview for known-cost usage and AI reservations. Version `0.1.0-rc.2` targets
 [Quotum v0.43.0](https://github.com/quotumapp/quotum/releases/tag/v0.43.0).
 [`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
@@ -12,17 +12,28 @@ remain [planned](SURFACE.md).
 
 ## Installation
 
-Install the tested tarball from this repository's
-[release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml).
-Download the `sdk-candidate` artifact for `v0.1.0-rc.1`, extract it and check the archive
-against `checksums.txt`. A Git tag alone does not confirm npm publication. Only use the
-registry package after the workflow's `verify` job has confirmed the `next` tag and provenance.
+The npm preview uses the `next` tag. To pin this candidate after the
+[release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml)
+verifies its publication and provenance, run
 
 ```sh
-npm install /path/to/quotum-sdk-0.1.0-rc.1.tgz
+npm install --save-exact @quotumapp/sdk@0.1.0-rc.2
 ```
 
-## Upgrading from rc.0
+For pre-publication testing, download the workflow's `sdk-candidate` artifact for
+`v0.1.0-rc.2`, extract it and check the archive against `checksums.txt`.
+
+```sh
+npm install /path/to/quotumapp-sdk-0.1.0-rc.2.tgz
+```
+
+## Upgrading from rc.0 or rc.1
+
+The earlier GitHub tarballs used `@quotum/sdk`. Replace that dependency and its imports with
+`@quotumapp/sdk`. The two npm scopes belong to different projects. The runtime API is unchanged
+from rc.1.
+
+### Additional changes since rc.0
 
 The account and entity method signatures are unchanged. If you use `HttpOperations` or
 `HttpPaths` directly, review the [API upgrade notes](https://github.com/quotumapp/quotum/blob/v0.43.0/docs/upgrade-transitions.md#canonical-only-catalogs).
@@ -31,13 +42,13 @@ subscription reconciliation now require `X-Billing-Actor`.
 
 Before upgrading, reconcile any outstanding rc.0 operations whose ID is exactly `.` or `..`.
 Use the original client and API with the same operation ID and identical input for any replay.
-These IDs cannot be looked up by URL, and rc.1 rejects them before dispatch. A replacement ID
+These IDs cannot be looked up by URL, and rc.1 and later reject them before dispatch. A replacement ID
 can charge for the same work twice.
 
 ## Known-cost usage
 
 ```js
-import { createQuotum, QuotumAmbiguousOperationError } from '@quotum/sdk';
+import { createQuotum, QuotumAmbiguousOperationError } from '@quotumapp/sdk';
 
 // Supply configuration explicitly from your backend's secret store.
 const quotum = createQuotum({ baseUrl, apiKey });
@@ -202,8 +213,8 @@ bun run quality
 bun run build
 bun run api:check                         # committed contract and generated files
 bun run pack:preview
-bun run test:packed ./quotum-sdk-0.1.0-rc.1.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotum-sdk-0.1.0-rc.1.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.2.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.2.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

@@ -21,9 +21,9 @@ try {
 			env: { ...process.env, npm_config_cache: join(work, "npm-cache") },
 		},
 	);
-	const sdk = JSON.stringify(join(work, "node_modules/@quotum/sdk/dist/index.js"));
+	const sdk = JSON.stringify(join(work, "node_modules/@quotumapp/sdk/dist/index.js"));
 	const contract = JSON.parse(
-		await readFile(join(work, "node_modules/@quotum/sdk/contracts/v1/source.json"), "utf8"),
+		await readFile(join(work, "node_modules/@quotumapp/sdk/contracts/v1/source.json"), "utf8"),
 	);
 	const spec = await readFile(join(api, "contracts/v1/openapi.json"));
 	if (createHash("sha256").update(spec).digest("hex") !== contract.sha256)

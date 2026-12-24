@@ -32,15 +32,15 @@ owner interactively under `bootstrap`. Reserve release candidate versions for th
 
 ```sh
 npm login
-npm publish /path/to/quotum-sdk-0.0.0-bootstrap.0.tgz --access public --tag bootstrap --ignore-scripts
+npm publish /path/to/quotumapp-sdk-0.0.0-bootstrap.0.tgz --access public --tag bootstrap --ignore-scripts
 ```
 
 The bootstrap is a proposed one-time owner action, not an automated release or provenance evidence.
 Once the package exists, the npm scope owner configures:
 
 ```sh
-npm trust github @quotum/sdk --repo quotumapp/quotum-js --file release.yml --environment npm --allow-publish
-npm trust list @quotum/sdk
+npm trust github @quotumapp/sdk --repo quotumapp/quotum-js --file release.yml --environment npm --allow-publish
+npm trust list @quotumapp/sdk
 ```
 
 Do not add an npm write token to CI. `v0.1.0-rc.0` is the first tag; later RCs increment `rc.N`.
