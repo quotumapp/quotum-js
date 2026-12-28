@@ -27,6 +27,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.catalog.listBindings | operator | planned | `GET /v1/admin/catalog/bindings` |
 | operator.catalog.adoptBindings | operator | planned | `POST /v1/admin/catalog/bindings/adopt` |
 | operator.catalog.preview | operator | planned | `POST /v1/admin/catalog/preview` |
+| operator.pricing.execute | operator | preview | `POST /v1/admin/catalog/pricing/execute` |
+| operator.pricing.preview | operator | preview | `POST /v1/admin/catalog/pricing/preview` |
 | operator.catalog.listProducts | operator | planned | `GET /v1/admin/catalog/products` |
 | operator.catalog.publish | operator | planned | `POST /v1/admin/catalog/publish` |
 | operator.catalog.listStoreProducts | operator | planned | `GET /v1/admin/catalog/store-products` |
@@ -110,8 +112,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.balances.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/balances/{featureKey}` |
 | account.stripe.getBillingAccount | application | planned | `GET /v1/billing-accounts/{billingAccountId}/billing-account` |
 | account.billingSummary | application | planned | `GET /v1/billing-accounts/{billingAccountId}/billing-summary` |
-| account.commercial.execute | application | planned | `POST /v1/billing-accounts/{billingAccountId}/commercial-actions` |
-| account.commercial.preview | application | planned | `POST /v1/billing-accounts/{billingAccountId}/commercial-actions/preview` |
+| account.commercial.execute | application | preview | `POST /v1/billing-accounts/{billingAccountId}/commercial-actions` |
+| account.commercial.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/commercial-actions/preview` |
 | account.controls.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/controls` |
 | account.controls.set | application | planned | `PUT /v1/billing-accounts/{billingAccountId}/controls` |
 | account.listEntities | application | preview | `GET /v1/billing-accounts/{billingAccountId}/entities` |
@@ -166,7 +168,9 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.confirm / entity.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/reservations/{reservationId}/confirm` |
 | account.release / entity.release | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/reservations/{reservationId}/release` |
 | account.usage.series | application | planned | `GET /v1/billing-accounts/{billingAccountId}/usage/series` |
-| quotum.catalog.list | application | planned | `GET /v1/catalog` |
+| quotum.catalog.list | application | preview | `GET /v1/catalog` |
+| quotum.pricing.get | application | preview | `GET /v1/pricing` |
+| quotum.pricing.simulate | application | preview | `POST /v1/pricing/simulate` |
 | Webhook ingress | excluded_ingress | excluded | `POST /v1/projects/{projectKey}/connections/{versionId}/webhooks/{provider}` |
 | Webhook ingress | excluded_ingress | excluded | `POST /v1/projects/{projectKey}/webhooks/apple` |
 | Webhook ingress | excluded_ingress | excluded | `POST /v1/projects/{projectKey}/webhooks/google` |

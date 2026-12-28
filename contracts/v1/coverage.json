@@ -112,6 +112,22 @@
     "methodName": "operator.catalog.preview"
   },
   {
+    "method": "POST",
+    "path": "/v1/admin/catalog/pricing/execute",
+    "operationId": "executePricing",
+    "client": "operator",
+    "status": "preview",
+    "methodName": "operator.pricing.execute"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/pricing/preview",
+    "operationId": "previewPricing",
+    "client": "operator",
+    "status": "preview",
+    "methodName": "operator.pricing.preview"
+  },
+  {
     "method": "GET",
     "path": "/v1/admin/catalog/products",
     "operationId": "getV1AdminCatalogProducts",
@@ -780,7 +796,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/commercial-actions",
     "operationId": "postV1BillingAccountsByBillingAccountIdCommercialActions",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.commercial.execute"
   },
   {
@@ -788,7 +804,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/commercial-actions/preview",
     "operationId": "postV1BillingAccountsByBillingAccountIdCommercialActionsPreview",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.commercial.preview"
   },
   {
@@ -1228,8 +1244,24 @@
     "path": "/v1/catalog",
     "operationId": "getV1Catalog",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "quotum.catalog.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/pricing",
+    "operationId": "getPricing",
+    "client": "application",
+    "status": "preview",
+    "methodName": "quotum.pricing.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/pricing/simulate",
+    "operationId": "simulatePricing",
+    "client": "application",
+    "status": "preview",
+    "methodName": "quotum.pricing.simulate"
   },
   {
     "method": "POST",

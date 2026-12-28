@@ -62,12 +62,12 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createQuotum } from ${sdk};
+import { createOperator, createQuotum } from ${sdk};
 import { parseCatalogImports } from ${source("catalog/import-config.ts")};
 import { syncConfiguredCatalog } from ${source("catalog/provision.ts")};
 import { createLocalPostgresContext, describeLocalPostgres, integrationProjectContext } from ${helper("local-postgres.ts")};
 import { resetAndSeedIntegrationData } from ${helper("catalog-fixtures.ts")};
-import { publishAiCreditsCatalog } from ${helper("metering-catalog.ts")};
+import { aiCreditsCatalog, publishAiCreditsCatalog } from ${helper("metering-catalog.ts")};
 import { createIntegrationApp } from ${helper("app-fixture.ts")};
 const lane = describeLocalPostgres(describe, describe.skip);
 async function runReferenceApp({baseUrl, apiKey, accountId, stateDirectory, featureId}, ...args) {
@@ -104,6 +104,22 @@ lane("packed public SDK over real HTTP", () => {
   entity = account.entity("workspace/packed");
  });
  afterAll(async () => { server?.stop(true); await context?.sql.close(); });
+ it("simulates typed rates, reads the price book and activates through the packed operator client",async()=>{
+ const catalog=structuredClone(aiCreditsCatalog);
+ catalog.features[1].dimensions=[{key:"gpu",type:"string",values:["A100","H100"]},{key:"spot",type:"boolean",values:[false,true],fallback:false}];
+ catalog.rateCards[0].rates=[{key:"h100",when:{gpu:"H100"},ratePerUnit:"20"}];
+ catalog.rateCards[0].multipliers=[{key:"spot",when:{spot:true},factor:"0.3"}];
+ const input={catalog,featureKey:"model_tokens",quantity:"10",dimensions:{gpu:"H100",spot:true}};
+ expect(await quotum.pricing.simulate(input)).toMatchObject({walletQuantity:"60",pricing:{rule:"h100"}});
+ expect(await quotum.pricing.simulate({...input,dimensions:{gpu:"H100"}})).toMatchObject({walletQuantity:"200"});
+ expect((await quotum.catalog.list({provider:"stripe",channel:"web"})).plans).toBeArray();
+ const operator=createOperator({baseUrl:server.url.origin,apiKey:credential,operatorKey:context.env.operatorApiKey,actor:"pricing@example.org"});
+ const review=await operator.pricing.preview();
+ expect(review.enabled).toBe(false);
+ const activate={reviewHash:review.reviewHash};
+ expect((await operator.pricing.execute(activate,"activate-sdk")).enabled).toBe(true);
+ expect((await quotum.pricing.get()).enabled).toBe(true);
+ });
  it("manages a profile and archives and restores the same entity via the packed SDK",async()=>{
  const customer=quotum.account("packed-contact");
  await customer.createWithProfile({name:"Packed Example",email:"owner@example.org",metadata:{team:"sales"}});

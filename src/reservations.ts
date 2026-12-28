@@ -13,6 +13,7 @@ import type {
 import {
 	consumeResult,
 	decimal,
+	dimensionBody,
 	identifier,
 	knownKeys,
 	metered,
@@ -172,7 +173,7 @@ export function reservationMethods(
 	};
 	return {
 		reserve: async (input: ReserveInput, request?: RequestOptions) => {
-			knownKeys(input, ["featureId", "value", "operationId", "expiresInSeconds"]);
+			knownKeys(input, ["featureId", "value", "operationId", "dimensions", "expiresInSeconds"]);
 			const featureId = identifier(input.featureId, "featureId", 120);
 			const value = decimal(input.value);
 			const operationId = operationIdentifier(input.operationId);
@@ -190,6 +191,7 @@ export function reservationMethods(
 					body: {
 						featureId,
 						value,
+						...dimensionBody(input.dimensions),
 						...(entityId === null ? {} : { entityId }),
 						...(input.expiresInSeconds === undefined
 							? {}

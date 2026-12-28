@@ -952,6 +952,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/catalog/pricing/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /api/billing/admin/catalog/pricing/execute
+         * @description Requires catalog.publish.sandbox in sandbox and catalog.publish.production in production. Production requires an action-bound step-up grant.
+         */
+        post: operations["merchantExecutePricing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/catalog/pricing/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /api/billing/admin/catalog/pricing/preview
+         * @description Requires catalog.author in sandbox and catalog.author in production.
+         */
+        post: operations["merchantPreviewPricing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/admin/catalog/products": {
         parameters: {
             query?: never;
@@ -1906,6 +1946,46 @@ export interface paths {
         get: operations["merchantGetV1Catalog"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/pricing
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetPricing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/pricing/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /api/billing/pricing/simulate
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        post: operations["merchantSimulatePricing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3232,6 +3312,40 @@ export interface paths {
         put?: never;
         /** POST /v1/admin/catalog/preview */
         post: operations["postV1AdminCatalogPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/pricing/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/catalog/pricing/execute */
+        post: operations["executePricing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/pricing/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/catalog/pricing/preview */
+        post: operations["previewPricing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5376,6 +5490,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/pricing */
+        get: operations["getPricing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pricing/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/pricing/simulate */
+        post: operations["simulatePricing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{projectKey}/connections/{versionId}/webhooks/{provider}": {
         parameters: {
             query?: never;
@@ -5820,6 +5968,13 @@ export interface components {
                     };
                     features: {
                         creditScale: number;
+                        dimensions?: {
+                            fallback?: string | number | boolean;
+                            key: string;
+                            /** @enum {string} */
+                            type: "string" | "integer" | "boolean";
+                            values: (string | number | boolean)[];
+                        }[];
                         filterDimensions: string[];
                         key: string;
                         /** @enum {string} */
@@ -5852,6 +6007,31 @@ export interface components {
                             key: string;
                             maximumQuantity: null | number;
                             minimumQuantity: number;
+                            multipliers?: {
+                                factor: string;
+                                key: string;
+                                when: {
+                                    [key: string]: string | number | boolean;
+                                };
+                            }[];
+                            priceBook?: {
+                                currency: string;
+                                providerBindings: {
+                                    /** @enum {string} */
+                                    channel: "web";
+                                    productKey: string;
+                                    /** @enum {string} */
+                                    provider: "stripe" | "paddle";
+                                }[];
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
+                                tiers?: {
+                                    flatAmountMinor?: number;
+                                    unitAmountMinor: number;
+                                }[];
+                                unitAmountMinor: number;
+                            }[];
                             /** @enum {string} */
                             pricingModel: "flat" | "graduated" | "volume";
                             providerBindings: {
@@ -5950,6 +6130,31 @@ export interface components {
                                     key: string;
                                     maximumQuantity: null | number;
                                     minimumQuantity: number;
+                                    multipliers?: {
+                                        factor: string;
+                                        key: string;
+                                        when: {
+                                            [key: string]: string | number | boolean;
+                                        };
+                                    }[];
+                                    priceBook?: {
+                                        currency: string;
+                                        providerBindings: {
+                                            /** @enum {string} */
+                                            channel: "web";
+                                            productKey: string;
+                                            /** @enum {string} */
+                                            provider: "stripe" | "paddle";
+                                        }[];
+                                        thresholdBilling?: {
+                                            amountMinor: number;
+                                        };
+                                        tiers?: {
+                                            flatAmountMinor?: number;
+                                            unitAmountMinor: number;
+                                        }[];
+                                        unitAmountMinor: number;
+                                    }[];
                                     /** @enum {string} */
                                     pricingModel: "flat" | "graduated" | "volume";
                                     providerBindings: {
@@ -5993,6 +6198,31 @@ export interface components {
                                 key: string;
                                 maximumQuantity: null | number;
                                 minimumQuantity: number;
+                                multipliers?: {
+                                    factor: string;
+                                    key: string;
+                                    when: {
+                                        [key: string]: string | number | boolean;
+                                    };
+                                }[];
+                                priceBook?: {
+                                    currency: string;
+                                    providerBindings: {
+                                        /** @enum {string} */
+                                        channel: "web";
+                                        productKey: string;
+                                        /** @enum {string} */
+                                        provider: "stripe" | "paddle";
+                                    }[];
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
+                                    tiers?: {
+                                        flatAmountMinor?: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    unitAmountMinor: number;
+                                }[];
                                 /** @enum {string} */
                                 pricingModel: "flat" | "graduated" | "volume";
                                 providerBindings: {
@@ -6049,9 +6279,23 @@ export interface components {
                     }[];
                     rateCards: {
                         meterFeatureKey: string;
+                        multipliers?: {
+                            factor: string;
+                            key: string;
+                            when: {
+                                [key: string]: string | number | boolean;
+                            };
+                        }[];
                         /** @enum {string} */
-                        pricingModel: "flat" | "graduated";
+                        pricingModel: "flat" | "graduated" | "volume";
                         ratePerUnit: string;
+                        rates?: {
+                            key: string;
+                            ratePerUnit: string;
+                            when: {
+                                [key: string]: string | number | boolean;
+                            };
+                        }[];
                         tiers: {
                             ratePerUnit: string;
                             upToQuantity: null | string;
@@ -6079,6 +6323,24 @@ export interface components {
                         };
                         featureKey: string;
                         key: string;
+                        priceBook?: {
+                            currency: string;
+                            providerBindings: {
+                                /** @enum {string} */
+                                channel: "web";
+                                productKey: string;
+                                /** @enum {string} */
+                                provider: "stripe" | "paddle";
+                            }[];
+                            thresholdBilling?: {
+                                amountMinor: number;
+                            };
+                            tiers?: {
+                                flatAmountMinor?: number;
+                                unitAmountMinor: number;
+                            }[];
+                            unitAmountMinor: number;
+                        }[];
                         providerBindings: {
                             /** @enum {string} */
                             channel: "ios" | "android" | "web";
@@ -7894,6 +8156,20 @@ export interface components {
                     /** @enum {string} */
                     operation: "consume";
                     operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
                     rated: {
                         featureId: string;
                         unit: string;
@@ -7941,6 +8217,20 @@ export interface components {
                     /** @enum {string} */
                     operation: "consume";
                     operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
                     rated: {
                         featureId: string;
                         unit: string;
@@ -7975,6 +8265,20 @@ export interface components {
                     /** @enum {string} */
                     operation: "confirm";
                     operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
                     rated: {
                         featureId: string;
                         unit: string;
@@ -8025,6 +8329,20 @@ export interface components {
                     /** @enum {string} */
                     operation: "confirm";
                     operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
                     rated: {
                         featureId: string;
                         unit: string;
@@ -8062,6 +8380,20 @@ export interface components {
                     /** @enum {string} */
                     operation: "confirm";
                     operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
                     rated: {
                         featureId: string;
                         unit: string;
@@ -8100,6 +8432,20 @@ export interface components {
                     /** @enum {string} */
                     operation: "reserve";
                     operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
                     rated: {
                         featureId: string;
                         unit: string;
@@ -8147,6 +8493,20 @@ export interface components {
                     /** @enum {string} */
                     operation: "reserve";
                     operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
                     rated: {
                         featureId: string;
                         unit: string;
@@ -8240,6 +8600,14 @@ export interface components {
                         kind: "base" | "licensed" | "metered_overage";
                         maximumQuantity: null | number;
                         minimumQuantity: number;
+                        priceBook?: {
+                            currency: string;
+                            tiers: {
+                                flatAmountMinor?: number;
+                                unitAmountMinor: number;
+                            }[];
+                            unitAmountMinor: number;
+                        }[];
                         /** @enum {string} */
                         pricingModel: "flat" | "graduated" | "volume";
                         /** @enum {string} */
@@ -9954,6 +10322,20 @@ export interface components {
                 featureId: string;
                 /** @enum {string} */
                 kind: "metered";
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -9998,6 +10380,20 @@ export interface components {
                 featureId: string;
                 /** @enum {string} */
                 kind: "metered";
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -10037,6 +10433,20 @@ export interface components {
                 /** @enum {string} */
                 operation: "consume";
                 operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -10084,6 +10494,20 @@ export interface components {
                 /** @enum {string} */
                 operation: "consume";
                 operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -10175,6 +10599,20 @@ export interface components {
                 /** @enum {string} */
                 operation: "confirm";
                 operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -10225,6 +10663,20 @@ export interface components {
                 /** @enum {string} */
                 operation: "confirm";
                 operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -10262,6 +10714,20 @@ export interface components {
                 /** @enum {string} */
                 operation: "confirm";
                 operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -10320,6 +10786,20 @@ export interface components {
                 /** @enum {string} */
                 operation: "reserve";
                 operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -10367,6 +10847,20 @@ export interface components {
                 /** @enum {string} */
                 operation: "reserve";
                 operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
                 rated: {
                     featureId: string;
                     unit: string;
@@ -11033,6 +11527,13 @@ export interface components {
                         } | null;
                         features: {
                             creditScale: number;
+                            dimensions?: {
+                                fallback?: string | number | boolean;
+                                key: string;
+                                /** @enum {string} */
+                                type: "string" | "integer" | "boolean";
+                                values: (string | number | boolean)[];
+                            }[];
                             filterDimensions: string[];
                             key: string;
                             /** @enum {string} */
@@ -11066,6 +11567,31 @@ export interface components {
                                 key: string;
                                 maximumQuantity: number | null;
                                 minimumQuantity: number;
+                                multipliers?: {
+                                    factor: string;
+                                    key: string;
+                                    when: {
+                                        [key: string]: string | number | boolean;
+                                    };
+                                }[];
+                                priceBook?: {
+                                    currency: string;
+                                    providerBindings: {
+                                        /** @enum {string} */
+                                        channel: "web";
+                                        productKey: string;
+                                        /** @enum {string} */
+                                        provider: "stripe" | "paddle";
+                                    }[];
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
+                                    tiers?: {
+                                        flatAmountMinor?: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    unitAmountMinor: number;
+                                }[];
                                 /** @enum {string} */
                                 pricingModel?: "flat" | "graduated" | "volume";
                                 providerBindings: {
@@ -11164,6 +11690,31 @@ export interface components {
                                         key: string;
                                         maximumQuantity: number | null;
                                         minimumQuantity: number;
+                                        multipliers?: {
+                                            factor: string;
+                                            key: string;
+                                            when: {
+                                                [key: string]: string | number | boolean;
+                                            };
+                                        }[];
+                                        priceBook?: {
+                                            currency: string;
+                                            providerBindings: {
+                                                /** @enum {string} */
+                                                channel: "web";
+                                                productKey: string;
+                                                /** @enum {string} */
+                                                provider: "stripe" | "paddle";
+                                            }[];
+                                            thresholdBilling?: {
+                                                amountMinor: number;
+                                            };
+                                            tiers?: {
+                                                flatAmountMinor?: number;
+                                                unitAmountMinor: number;
+                                            }[];
+                                            unitAmountMinor: number;
+                                        }[];
                                         /** @enum {string} */
                                         pricingModel?: "flat" | "graduated" | "volume";
                                         providerBindings: {
@@ -11207,6 +11758,31 @@ export interface components {
                                     key: string;
                                     maximumQuantity: number | null;
                                     minimumQuantity: number;
+                                    multipliers?: {
+                                        factor: string;
+                                        key: string;
+                                        when: {
+                                            [key: string]: string | number | boolean;
+                                        };
+                                    }[];
+                                    priceBook?: {
+                                        currency: string;
+                                        providerBindings: {
+                                            /** @enum {string} */
+                                            channel: "web";
+                                            productKey: string;
+                                            /** @enum {string} */
+                                            provider: "stripe" | "paddle";
+                                        }[];
+                                        thresholdBilling?: {
+                                            amountMinor: number;
+                                        };
+                                        tiers?: {
+                                            flatAmountMinor?: number;
+                                            unitAmountMinor: number;
+                                        }[];
+                                        unitAmountMinor: number;
+                                    }[];
                                     /** @enum {string} */
                                     pricingModel?: "flat" | "graduated" | "volume";
                                     providerBindings: {
@@ -11263,9 +11839,23 @@ export interface components {
                         }[];
                         rateCards: {
                             meterFeatureKey: string;
+                            multipliers?: {
+                                factor: string;
+                                key: string;
+                                when: {
+                                    [key: string]: string | number | boolean;
+                                };
+                            }[];
                             /** @enum {string} */
-                            pricingModel?: "flat" | "graduated";
+                            pricingModel?: "flat" | "graduated" | "volume";
                             ratePerUnit: string;
+                            rates?: {
+                                key: string;
+                                ratePerUnit: string;
+                                when: {
+                                    [key: string]: string | number | boolean;
+                                };
+                            }[];
                             tiers?: {
                                 ratePerUnit: string;
                                 upToQuantity: string | null;
@@ -11293,6 +11883,24 @@ export interface components {
                             };
                             featureKey: string;
                             key: string;
+                            priceBook?: {
+                                currency: string;
+                                providerBindings: {
+                                    /** @enum {string} */
+                                    channel: "web";
+                                    productKey: string;
+                                    /** @enum {string} */
+                                    provider: "stripe" | "paddle";
+                                }[];
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
+                                tiers?: {
+                                    flatAmountMinor?: number;
+                                    unitAmountMinor: number;
+                                }[];
+                                unitAmountMinor: number;
+                            }[];
                             providerBindings: {
                                 /** @enum {string} */
                                 channel: "ios" | "android" | "web";
@@ -11317,6 +11925,13 @@ export interface components {
                         } | null;
                         features: {
                             creditScale: number;
+                            dimensions?: {
+                                fallback?: string | number | boolean;
+                                key: string;
+                                /** @enum {string} */
+                                type: "string" | "integer" | "boolean";
+                                values: (string | number | boolean)[];
+                            }[];
                             filterDimensions: string[];
                             key: string;
                             /** @enum {string} */
@@ -11350,6 +11965,31 @@ export interface components {
                                 key: string;
                                 maximumQuantity: number | null;
                                 minimumQuantity: number;
+                                multipliers?: {
+                                    factor: string;
+                                    key: string;
+                                    when: {
+                                        [key: string]: string | number | boolean;
+                                    };
+                                }[];
+                                priceBook?: {
+                                    currency: string;
+                                    providerBindings: {
+                                        /** @enum {string} */
+                                        channel: "web";
+                                        productKey: string;
+                                        /** @enum {string} */
+                                        provider: "stripe" | "paddle";
+                                    }[];
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
+                                    tiers?: {
+                                        flatAmountMinor?: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    unitAmountMinor: number;
+                                }[];
                                 /** @enum {string} */
                                 pricingModel?: "flat" | "graduated" | "volume";
                                 providerBindings: {
@@ -11448,6 +12088,31 @@ export interface components {
                                         key: string;
                                         maximumQuantity: number | null;
                                         minimumQuantity: number;
+                                        multipliers?: {
+                                            factor: string;
+                                            key: string;
+                                            when: {
+                                                [key: string]: string | number | boolean;
+                                            };
+                                        }[];
+                                        priceBook?: {
+                                            currency: string;
+                                            providerBindings: {
+                                                /** @enum {string} */
+                                                channel: "web";
+                                                productKey: string;
+                                                /** @enum {string} */
+                                                provider: "stripe" | "paddle";
+                                            }[];
+                                            thresholdBilling?: {
+                                                amountMinor: number;
+                                            };
+                                            tiers?: {
+                                                flatAmountMinor?: number;
+                                                unitAmountMinor: number;
+                                            }[];
+                                            unitAmountMinor: number;
+                                        }[];
                                         /** @enum {string} */
                                         pricingModel?: "flat" | "graduated" | "volume";
                                         providerBindings: {
@@ -11491,6 +12156,31 @@ export interface components {
                                     key: string;
                                     maximumQuantity: number | null;
                                     minimumQuantity: number;
+                                    multipliers?: {
+                                        factor: string;
+                                        key: string;
+                                        when: {
+                                            [key: string]: string | number | boolean;
+                                        };
+                                    }[];
+                                    priceBook?: {
+                                        currency: string;
+                                        providerBindings: {
+                                            /** @enum {string} */
+                                            channel: "web";
+                                            productKey: string;
+                                            /** @enum {string} */
+                                            provider: "stripe" | "paddle";
+                                        }[];
+                                        thresholdBilling?: {
+                                            amountMinor: number;
+                                        };
+                                        tiers?: {
+                                            flatAmountMinor?: number;
+                                            unitAmountMinor: number;
+                                        }[];
+                                        unitAmountMinor: number;
+                                    }[];
                                     /** @enum {string} */
                                     pricingModel?: "flat" | "graduated" | "volume";
                                     providerBindings: {
@@ -11547,9 +12237,23 @@ export interface components {
                         }[];
                         rateCards: {
                             meterFeatureKey: string;
+                            multipliers?: {
+                                factor: string;
+                                key: string;
+                                when: {
+                                    [key: string]: string | number | boolean;
+                                };
+                            }[];
                             /** @enum {string} */
-                            pricingModel?: "flat" | "graduated";
+                            pricingModel?: "flat" | "graduated" | "volume";
                             ratePerUnit: string;
+                            rates?: {
+                                key: string;
+                                ratePerUnit: string;
+                                when: {
+                                    [key: string]: string | number | boolean;
+                                };
+                            }[];
                             tiers?: {
                                 ratePerUnit: string;
                                 upToQuantity: string | null;
@@ -11577,6 +12281,24 @@ export interface components {
                             };
                             featureKey: string;
                             key: string;
+                            priceBook?: {
+                                currency: string;
+                                providerBindings: {
+                                    /** @enum {string} */
+                                    channel: "web";
+                                    productKey: string;
+                                    /** @enum {string} */
+                                    provider: "stripe" | "paddle";
+                                }[];
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
+                                tiers?: {
+                                    flatAmountMinor?: number;
+                                    unitAmountMinor: number;
+                                }[];
+                                unitAmountMinor: number;
+                            }[];
                             providerBindings: {
                                 /** @enum {string} */
                                 channel: "ios" | "android" | "web";
@@ -11743,6 +12465,7 @@ export interface components {
                             rateId: string;
                         };
                     } | {
+                        currency?: string;
                         durationDays?: number;
                         invoiceTemplateId?: string;
                         /** @enum {string} */
@@ -11772,6 +12495,7 @@ export interface components {
                                 start: number;
                             };
                         }[];
+                        currency?: string;
                         customLineItems?: {
                             amountMinor: number;
                             description: string;
@@ -11813,6 +12537,7 @@ export interface components {
                                 start: number;
                             };
                         }[];
+                        currency?: string;
                         customLineItems?: {
                             amountMinor: number;
                             description: string;
@@ -12046,6 +12771,7 @@ export interface components {
                             rateId: string;
                         };
                     } | {
+                        currency?: string;
                         durationDays?: number;
                         invoiceTemplateId?: string;
                         /** @enum {string} */
@@ -12075,6 +12801,7 @@ export interface components {
                                 start: number;
                             };
                         }[];
+                        currency?: string;
                         customLineItems?: {
                             amountMinor: number;
                             description: string;
@@ -12116,6 +12843,7 @@ export interface components {
                                 start: number;
                             };
                         }[];
+                        currency?: string;
                         customLineItems?: {
                             amountMinor: number;
                             description: string;
@@ -12470,6 +13198,7 @@ export interface components {
                         allowPromotionCodes?: boolean;
                         /** Format: uri */
                         cancelUrl?: string | null;
+                        currency?: string;
                         email?: string | null;
                         expiresAt?: number;
                         /** @enum {string} */
@@ -12488,6 +13217,7 @@ export interface components {
                         allowPromotionCodes?: boolean;
                         /** Format: uri */
                         cancelUrl?: string | null;
+                        currency?: string;
                         email?: string | null;
                         expiresAt?: number;
                         /** @enum {string} */
@@ -12503,6 +13233,7 @@ export interface components {
                             balances?: string[];
                             usages?: string[];
                         };
+                        currency?: string;
                         /** @enum {string} */
                         effectiveMode?: "immediate" | "period_end";
                         externalSubscriptionId: string;
@@ -12562,6 +13293,410 @@ export interface components {
                     };
                     /** @enum {string} */
                     provider?: "stripe" | "paddle";
+                };
+            };
+        };
+        simulatePricingRequest: {
+            content: {
+                "application/json": {
+                    catalog: {
+                        defaultPlan?: {
+                            entitlementKeys?: string[];
+                            planKey: string;
+                        } | null;
+                        features: {
+                            creditScale: number;
+                            dimensions?: {
+                                fallback?: string | number | boolean;
+                                key: string;
+                                /** @enum {string} */
+                                type: "string" | "integer" | "boolean";
+                                values: (string | number | boolean)[];
+                            }[];
+                            filterDimensions: string[];
+                            key: string;
+                            /** @enum {string} */
+                            kind: "boolean" | "metered";
+                            /** @enum {string|null} */
+                            meterKind: "consumable" | "non_consumable" | null;
+                            name: string;
+                            unit: string;
+                        }[];
+                        gifts?: {
+                            codeCount?: number;
+                            codeValidDays: number;
+                            key: string;
+                            name: string;
+                            promotionKey: string;
+                            providerBindings: {
+                                /** @enum {string} */
+                                channel: "ios" | "android" | "web";
+                                productKey: string;
+                                /** @enum {string} */
+                                provider: "apple" | "google" | "stripe" | "paddle";
+                            }[];
+                        }[];
+                        plans: {
+                            basePrice?: {
+                                /** @enum {string} */
+                                billingInterval: "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                billingIntervalCount?: number;
+                                billingUnits: string;
+                                currency: string;
+                                key: string;
+                                maximumQuantity: number | null;
+                                minimumQuantity: number;
+                                multipliers?: {
+                                    factor: string;
+                                    key: string;
+                                    when: {
+                                        [key: string]: string | number | boolean;
+                                    };
+                                }[];
+                                priceBook?: {
+                                    currency: string;
+                                    providerBindings: {
+                                        /** @enum {string} */
+                                        channel: "web";
+                                        productKey: string;
+                                        /** @enum {string} */
+                                        provider: "stripe" | "paddle";
+                                    }[];
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
+                                    tiers?: {
+                                        flatAmountMinor?: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    unitAmountMinor: number;
+                                }[];
+                                /** @enum {string} */
+                                pricingModel?: "flat" | "graduated" | "volume";
+                                providerBindings: {
+                                    /** @enum {string} */
+                                    channel: "ios" | "android" | "web";
+                                    productKey: string;
+                                    /** @enum {string} */
+                                    provider: "apple" | "google" | "stripe" | "paddle";
+                                }[];
+                                /** @enum {string} */
+                                taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
+                                tiers?: {
+                                    flatAmountMinor?: number;
+                                    unitAmountMinor: number;
+                                    upToQuantity: string | null;
+                                }[];
+                                unitAmountMinor: number;
+                            } | null;
+                            controls?: {
+                                /** @enum {string} */
+                                controlKind: "spend_limit" | "usage_limit";
+                                currency: string | null;
+                                featureKey: string | null;
+                                /** @enum {string} */
+                                interval: "hour" | "day" | "week" | "month" | "quarter" | "semi_annual" | "year" | "lifetime";
+                                intervalCount?: number | null;
+                                limitValue: string;
+                            }[];
+                            customerBillingAccountId?: string | null;
+                            /** @enum {string} */
+                            downgradeProrationBehavior?: "always_invoice" | "create_prorations" | "none";
+                            items: ({
+                                featureKey: string;
+                                /** @enum {string} */
+                                itemKind: "access";
+                            } | {
+                                /** @enum {string} */
+                                allocationScope?: "account" | "entity";
+                                expiry?: {
+                                    /** @enum {string} */
+                                    mode: "forever";
+                                } | {
+                                    /** @enum {string} */
+                                    interval: "hour" | "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                    intervalCount: number;
+                                    /** @enum {string} */
+                                    mode: "after";
+                                } | {
+                                    /** @enum {string} */
+                                    mode: "after_seconds";
+                                    seconds: number;
+                                };
+                                featureKey: string;
+                                /** @enum {string} */
+                                itemKind: "allocation";
+                                quantity: string;
+                                reset?: {
+                                    /** @enum {string} */
+                                    interval: "hour" | "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                    intervalCount: number;
+                                } | null;
+                                rollover?: {
+                                    expiry: {
+                                        /** @enum {string} */
+                                        mode: "forever";
+                                    } | {
+                                        /** @enum {string} */
+                                        interval: "hour" | "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                        intervalCount: number;
+                                        /** @enum {string} */
+                                        mode: "after";
+                                    };
+                                    maxQuantity: string | null;
+                                } | null;
+                            } | {
+                                /** @enum {string} */
+                                allocationScope?: "account" | "entity";
+                                featureKey: string;
+                                /** @enum {string} */
+                                itemKind: "meter_limit";
+                                overage?: {
+                                    /** @enum {string} */
+                                    policy: "blocked";
+                                } | {
+                                    /** @enum {string} */
+                                    policy: "allowed";
+                                    price: {
+                                        /** @enum {string} */
+                                        billingInterval: "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                        billingIntervalCount?: number;
+                                        billingUnits: string;
+                                        currency: string;
+                                        key: string;
+                                        maximumQuantity: number | null;
+                                        minimumQuantity: number;
+                                        multipliers?: {
+                                            factor: string;
+                                            key: string;
+                                            when: {
+                                                [key: string]: string | number | boolean;
+                                            };
+                                        }[];
+                                        priceBook?: {
+                                            currency: string;
+                                            providerBindings: {
+                                                /** @enum {string} */
+                                                channel: "web";
+                                                productKey: string;
+                                                /** @enum {string} */
+                                                provider: "stripe" | "paddle";
+                                            }[];
+                                            thresholdBilling?: {
+                                                amountMinor: number;
+                                            };
+                                            tiers?: {
+                                                flatAmountMinor?: number;
+                                                unitAmountMinor: number;
+                                            }[];
+                                            unitAmountMinor: number;
+                                        }[];
+                                        /** @enum {string} */
+                                        pricingModel?: "flat" | "graduated" | "volume";
+                                        providerBindings: {
+                                            /** @enum {string} */
+                                            channel: "ios" | "android" | "web";
+                                            productKey: string;
+                                            /** @enum {string} */
+                                            provider: "apple" | "google" | "stripe" | "paddle";
+                                        }[];
+                                        /** @enum {string} */
+                                        taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                        thresholdBilling?: {
+                                            amountMinor: number;
+                                        };
+                                        tiers?: {
+                                            flatAmountMinor?: number;
+                                            unitAmountMinor: number;
+                                            upToQuantity: string | null;
+                                        }[];
+                                        unitAmountMinor: number;
+                                    };
+                                };
+                                quantity: string;
+                                reset: {
+                                    /** @enum {string} */
+                                    interval: "hour" | "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                    intervalCount: number;
+                                };
+                            } | {
+                                /** @enum {string} */
+                                allocationScope?: "account" | "license_pool";
+                                featureKey: string;
+                                /** @enum {string} */
+                                itemKind: "licensed_quantity";
+                                price: {
+                                    /** @enum {string} */
+                                    billingInterval: "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                    billingIntervalCount?: number;
+                                    billingUnits: string;
+                                    currency: string;
+                                    key: string;
+                                    maximumQuantity: number | null;
+                                    minimumQuantity: number;
+                                    multipliers?: {
+                                        factor: string;
+                                        key: string;
+                                        when: {
+                                            [key: string]: string | number | boolean;
+                                        };
+                                    }[];
+                                    priceBook?: {
+                                        currency: string;
+                                        providerBindings: {
+                                            /** @enum {string} */
+                                            channel: "web";
+                                            productKey: string;
+                                            /** @enum {string} */
+                                            provider: "stripe" | "paddle";
+                                        }[];
+                                        thresholdBilling?: {
+                                            amountMinor: number;
+                                        };
+                                        tiers?: {
+                                            flatAmountMinor?: number;
+                                            unitAmountMinor: number;
+                                        }[];
+                                        unitAmountMinor: number;
+                                    }[];
+                                    /** @enum {string} */
+                                    pricingModel?: "flat" | "graduated" | "volume";
+                                    providerBindings: {
+                                        /** @enum {string} */
+                                        channel: "ios" | "android" | "web";
+                                        productKey: string;
+                                        /** @enum {string} */
+                                        provider: "apple" | "google" | "stripe" | "paddle";
+                                    }[];
+                                    /** @enum {string} */
+                                    taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
+                                    tiers?: {
+                                        flatAmountMinor?: number;
+                                        unitAmountMinor: number;
+                                        upToQuantity: string | null;
+                                    }[];
+                                    unitAmountMinor: number;
+                                };
+                                quantity: string;
+                            } | {
+                                featureKey: string;
+                                /** @enum {string} */
+                                itemKind: "unlimited_usage";
+                            })[];
+                            key: string;
+                            /** @enum {string} */
+                            kind?: "base" | "addon";
+                            name: string;
+                            providerPriced?: {
+                                /** @enum {string} */
+                                billingInterval: "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                billingIntervalCount?: number;
+                                providerBindings: {
+                                    /** @enum {string} */
+                                    channel: "ios" | "android" | "web";
+                                    productKey: string;
+                                    /** @enum {string} */
+                                    provider: "apple" | "google" | "stripe" | "paddle";
+                                }[];
+                            } | null;
+                            tierRank?: number;
+                            trialDays?: number | null;
+                            /** @enum {string} */
+                            trialEndBehavior?: "cancel" | "pause";
+                            trialRequiresPaymentMethod?: boolean;
+                            /** @enum {string} */
+                            upgradeProrationBehavior?: "always_invoice" | "create_prorations" | "none";
+                            version: number;
+                            /** @enum {string} */
+                            visibility?: "public" | "customer_specific";
+                        }[];
+                        rateCards: {
+                            meterFeatureKey: string;
+                            multipliers?: {
+                                factor: string;
+                                key: string;
+                                when: {
+                                    [key: string]: string | number | boolean;
+                                };
+                            }[];
+                            /** @enum {string} */
+                            pricingModel?: "flat" | "graduated" | "volume";
+                            ratePerUnit: string;
+                            rates?: {
+                                key: string;
+                                ratePerUnit: string;
+                                when: {
+                                    [key: string]: string | number | boolean;
+                                };
+                            }[];
+                            tiers?: {
+                                ratePerUnit: string;
+                                upToQuantity: string | null;
+                            }[];
+                            walletFeatureKey: string;
+                        }[];
+                        retiredFeatureKeys?: string[];
+                        retiredGiftKeys?: string[];
+                        retiredPlanKeys?: string[];
+                        retiredTopupKeys?: string[];
+                        topups: {
+                            expiry?: {
+                                /** @enum {string} */
+                                mode: "forever";
+                            } | {
+                                /** @enum {string} */
+                                interval: "hour" | "day" | "week" | "month" | "quarter" | "semi_annual" | "year";
+                                intervalCount: number;
+                                /** @enum {string} */
+                                mode: "after";
+                            } | {
+                                /** @enum {string} */
+                                mode: "after_seconds";
+                                seconds: number;
+                            };
+                            featureKey: string;
+                            key: string;
+                            priceBook?: {
+                                currency: string;
+                                providerBindings: {
+                                    /** @enum {string} */
+                                    channel: "web";
+                                    productKey: string;
+                                    /** @enum {string} */
+                                    provider: "stripe" | "paddle";
+                                }[];
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
+                                tiers?: {
+                                    flatAmountMinor?: number;
+                                    unitAmountMinor: number;
+                                }[];
+                                unitAmountMinor: number;
+                            }[];
+                            providerBindings: {
+                                /** @enum {string} */
+                                channel: "ios" | "android" | "web";
+                                productKey: string;
+                                /** @enum {string} */
+                                provider: "apple" | "google" | "stripe" | "paddle";
+                            }[];
+                            quantity: string;
+                        }[];
+                    };
+                    currency?: string;
+                    dimensions?: {
+                        [key: string]: string | number | boolean;
+                    };
+                    featureKey: string;
+                    planKey?: string;
+                    quantity: string;
                 };
             };
         };
@@ -17133,6 +18268,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    dimensions?: {
+                        [key: string]: string | number | boolean;
+                    };
                     entityId?: string;
                     featureId: string;
                     /** Format: date-time */
@@ -17554,6 +18692,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["postV1AdminCatalogPreviewResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantExecutePricing: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    billingAccountId?: string;
+                    currency?: string;
+                    previewToken: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            conflicts: number;
+                            enabled: boolean;
+                            history: string[];
+                            locked: string | null;
+                            missingBindings: number;
+                            missingCaps: number;
+                            obligations: string[];
+                            paidAccounts: number;
+                            pending: string[];
+                            pendingAccounts: number;
+                            reviewHash: string;
+                            reviewRequired: boolean;
+                            revision: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantPreviewPricing: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    billingAccountId?: string;
+                    currency?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            conflicts: number;
+                            enabled: boolean;
+                            history: string[];
+                            locked: string | null;
+                            missingBindings: number;
+                            missingCaps: number;
+                            obligations: string[];
+                            paidAccounts: number;
+                            pending: string[];
+                            pendingAccounts: number;
+                            previewToken: string;
+                            reviewHash: string;
+                            reviewRequired: boolean;
+                            revision: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];
@@ -20339,6 +21617,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["getV1CatalogResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantGetPricing: {
+        parameters: {
+            query?: {
+                billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
+            };
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            conflicts: number;
+                            enabled: boolean;
+                            history: string[];
+                            locked: string | null;
+                            missingBindings: number;
+                            missingCaps: number;
+                            obligations: string[];
+                            paidAccounts: number;
+                            pending: string[];
+                            pendingAccounts: number;
+                            reviewHash: string;
+                            reviewRequired: boolean;
+                            revision: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantSimulatePricing: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["simulatePricingRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            amountMinor?: string;
+                            billableQuantity?: string;
+                            currency?: string;
+                            pricing?: {
+                                amountMinor?: string;
+                                currency?: string;
+                                dimensions: {
+                                    [key: string]: string | number | boolean;
+                                };
+                                multipliers: {
+                                    factor: string;
+                                    key: string;
+                                }[];
+                                ratePerUnit: string;
+                                revision: number | null;
+                                rule: string | null;
+                            };
+                            walletFeatureKey?: string;
+                            walletQuantity?: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];
@@ -24869,6 +26276,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["postV1AdminCatalogPreviewResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    executePricing: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    billingAccountId?: string;
+                    currency?: string;
+                    reviewHash: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            conflicts: number;
+                            enabled: boolean;
+                            history: string[];
+                            locked: string | null;
+                            missingBindings: number;
+                            missingCaps: number;
+                            obligations: string[];
+                            paidAccounts: number;
+                            pending: string[];
+                            pendingAccounts: number;
+                            reviewHash: string;
+                            reviewRequired: boolean;
+                            revision: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    previewPricing: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    billingAccountId?: string;
+                    currency?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            conflicts: number;
+                            enabled: boolean;
+                            history: string[];
+                            locked: string | null;
+                            missingBindings: number;
+                            missingCaps: number;
+                            obligations: string[];
+                            paidAccounts: number;
+                            pending: string[];
+                            pendingAccounts: number;
+                            reviewHash: string;
+                            reviewRequired: boolean;
+                            revision: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];
@@ -30904,6 +32447,7 @@ export interface operations {
                     affiliateKey?: string;
                     /** Format: uri */
                     cancelUrl?: string | null;
+                    currency?: string;
                     email?: string | null;
                     expiresAt?: number;
                     planKey?: string;
@@ -31358,6 +32902,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    currency?: string;
                     /** @enum {string} */
                     effectiveMode?: "immediate" | "period_end";
                     /** @enum {string} */
@@ -31931,6 +33476,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    dimensions?: {
+                        [key: string]: string | number | boolean;
+                    };
                     entityId?: string;
                     featureId: string;
                     /** Format: date-time */
@@ -31985,6 +33533,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    dimensions?: {
+                        [key: string]: string | number | boolean;
+                    };
                     entityId?: string;
                     featureId: string;
                     /** Format: date-time */
@@ -32231,6 +33782,20 @@ export interface operations {
                             /** @enum {string} */
                             operation: "consume" | "confirm";
                             operationId: string;
+                            pricing?: {
+                                amountMinor?: string;
+                                currency?: string;
+                                dimensions: {
+                                    [key: string]: string | number | boolean;
+                                };
+                                multipliers: {
+                                    factor: string;
+                                    key: string;
+                                }[];
+                                ratePerUnit: string;
+                                revision: number | null;
+                                rule: string | null;
+                            };
                             rated: {
                                 featureId: string;
                                 unit: string;
@@ -32345,6 +33910,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    dimensions?: {
+                        [key: string]: string | number | boolean;
+                    };
                     entityId?: string;
                     expiresInSeconds?: number;
                     featureId: string;
@@ -32417,6 +33985,20 @@ export interface operations {
                             expiresAt: string;
                             featureId: string;
                             finalizedAt: string | null;
+                            pricing?: {
+                                amountMinor?: string;
+                                currency?: string;
+                                dimensions: {
+                                    [key: string]: string | number | boolean;
+                                };
+                                multipliers: {
+                                    factor: string;
+                                    key: string;
+                                }[];
+                                ratePerUnit: string;
+                                revision: number | null;
+                                rule: string | null;
+                            };
                             receiptId: string | null;
                             reservationId: string;
                             /** @enum {string} */
@@ -32616,6 +34198,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["getV1CatalogResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getPricing: {
+        parameters: {
+            query?: {
+                billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            conflicts: number;
+                            enabled: boolean;
+                            history: string[];
+                            locked: string | null;
+                            missingBindings: number;
+                            missingCaps: number;
+                            obligations: string[];
+                            paidAccounts: number;
+                            pending: string[];
+                            pendingAccounts: number;
+                            reviewHash: string;
+                            reviewRequired: boolean;
+                            revision: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    simulatePricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["simulatePricingRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            amountMinor?: string;
+                            billableQuantity?: string;
+                            currency?: string;
+                            pricing?: {
+                                amountMinor?: string;
+                                currency?: string;
+                                dimensions: {
+                                    [key: string]: string | number | boolean;
+                                };
+                                multipliers: {
+                                    factor: string;
+                                    key: string;
+                                }[];
+                                ratePerUnit: string;
+                                revision: number | null;
+                                rule: string | null;
+                            };
+                            walletFeatureKey?: string;
+                            walletQuantity?: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];

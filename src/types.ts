@@ -69,7 +69,30 @@ export interface QuotumOptions {
 	timeoutMs?: number;
 	maxRetries?: number;
 }
+type Body<K extends keyof operations> = operations[K] extends {
+	requestBody: { content: { "application/json": infer B } };
+}
+	? B
+	: never;
+export type PricingStatus = Data<operations["getPricing"]>;
+export type SimulationInput = Body<"simulatePricing">;
+export type Dimensions = NonNullable<SimulationInput["dimensions"]>;
+export type Simulation = Data<operations["simulatePricing"]>;
+export type PricingReview = Body<"previewPricing">;
+export type PricingExecution = Body<"executePricing">;
+export type Catalog = Data<operations["getV1Catalog"]>;
+export type CatalogFilters = NonNullable<operations["getV1Catalog"]["parameters"]["query"]>;
+export type CommercialInput =
+	Body<"postV1BillingAccountsByBillingAccountIdCommercialActionsPreview">;
+export type CommercialPreview = Data<
+	operations["postV1BillingAccountsByBillingAccountIdCommercialActionsPreview"]
+>;
+export type CommercialExecution = Body<"postV1BillingAccountsByBillingAccountIdCommercialActions">;
+type ExecuteResponses =
+	operations["postV1BillingAccountsByBillingAccountIdCommercialActions"]["responses"];
+export type CommercialResult = ExecuteResponses[200 | 202]["content"]["application/json"]["data"];
 export interface CheckInput {
+	dimensions?: Dimensions;
 	featureId: string;
 	value?: Value;
 	occurredAt?: string;
@@ -79,6 +102,7 @@ export interface ConsumeInput extends CheckInput {
 	operationId: string;
 }
 export interface ReserveInput {
+	dimensions?: Dimensions;
 	featureId: string;
 	value: Value;
 	operationId: string;
@@ -128,6 +152,14 @@ export interface EntityHandle extends UsageHandle {
 	get(options?: RequestOptions): Promise<Entity>;
 }
 export interface AccountHandle extends UsageHandle {
+	readonly commercial: {
+		preview(input: CommercialInput, options?: RequestOptions): Promise<CommercialPreview>;
+		execute(
+			input: CommercialExecution,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<CommercialResult>;
+	};
 	createWithProfile(input: CustomerDetails, options?: RequestOptions): Promise<BillingAccount>;
 	getProfile(options?: RequestOptions): Promise<CustomerProfile>;
 	update(input: CustomerUpdate, options?: RequestOptions): Promise<CustomerProfile>;
@@ -136,7 +168,26 @@ export interface AccountHandle extends UsageHandle {
 	get(options?: RequestOptions): Promise<BillingAccount>;
 	entity(entityId: string): EntityHandle;
 }
+export interface OperatorOptions extends QuotumOptions {
+	operatorKey: string;
+	actor: string;
+}
+export interface Operator {
+	readonly pricing: {
+		preview(input?: PricingReview, options?: RequestOptions): Promise<PricingStatus>;
+		execute(
+			input: PricingExecution,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<PricingStatus>;
+	};
+}
 export interface Quotum {
+	readonly catalog: { list(input?: CatalogFilters, options?: RequestOptions): Promise<Catalog> };
+	readonly pricing: {
+		get(input?: { billingAccountId?: string }, options?: RequestOptions): Promise<PricingStatus>;
+		simulate(input: SimulationInput, options?: RequestOptions): Promise<Simulation>;
+	};
 	readonly support: {
 		readonly customers: {
 			list(input?: CustomerFilters, options?: RequestOptions): Promise<CustomerDirectory>;

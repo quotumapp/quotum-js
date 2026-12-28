@@ -108,3 +108,23 @@ export async function reservationTypes(quotum: Quotum) {
 		entityId: "other",
 	});
 }
+
+export async function pricingAssertions(quotum: Quotum) {
+	const account = quotum.account("payer");
+	const dimensions = { gpu: "H100", spot: true, region: 3 };
+	const meter = { featureId: "gpu_hours", value: "10", dimensions };
+	const checked = await account.check(meter);
+	if (checked.kind === "metered") checked.pricing?.multipliers.map((rule) => rule.factor);
+	await account.entity("workspace").consume({ ...meter, operationId: "consumption" });
+	await account.reserve({ ...meter, operationId: "reserve" });
+	// @ts-expect-error Confirmations use the saved selection.
+	await account.confirm({ reservationId: "hold", operationId: "confirm", value: 1, dimensions });
+	// @ts-expect-error Values must be typed scalars.
+	await account.check({ ...meter, dimensions: { gpu: ["H100"] } });
+	// @ts-expect-error The regular project client has no operator approval method.
+	await quotum.pricing.execute({ reviewHash: "review" }, "key");
+	const preview = await account.commercial.preview({
+		intent: { kind: "checkout_plan", planKey: "pro", currency: "EUR" },
+	});
+	await account.commercial.execute({ previewToken: preview.previewToken }, "purchase");
+}

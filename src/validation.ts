@@ -14,6 +14,31 @@ export function identifier(value: unknown, name: string, max = 200): string {
 		);
 	return value;
 }
+export function dimensionBody(input: unknown) {
+	if (input === undefined) return {};
+	if (
+		!object(input) ||
+		![Object.prototype, null].includes(Object.getPrototypeOf(input)) ||
+		Object.keys(input).length > 8
+	)
+		invalid("Expected up to eight dimensions");
+	const dimensions: Record<string, string | boolean | number> = {};
+	for (const [key, value] of Object.entries(input)) {
+		if (
+			!/^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$/u.test(key) ||
+			key === "constructor" ||
+			key === "prototype" ||
+			!(
+				typeof value === "boolean" ||
+				(typeof value === "string" && value.length > 0 && value.length <= 120) ||
+				(typeof value === "number" && Number.isSafeInteger(value))
+			)
+		)
+			invalid("Invalid dimension name or value");
+		dimensions[key] = value;
+	}
+	return { dimensions };
+}
 export function segment(value: string): string {
 	// URL parsing normalizes these even when percent encoded. Never address a different resource.
 	if (value === "." || value === "..") invalid("A path identifier cannot be a dot segment");

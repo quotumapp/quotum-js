@@ -11,6 +11,8 @@ interface RequestSpec<T> {
 	method?: "GET" | "POST" | "PUT" | "PATCH";
 	path: string;
 	body?: object;
+	operator?: { key: string; actor: string };
+	idempotencyKey?: string;
 	validate: (value: unknown) => T;
 	operation?: OperationIdentity & { featureId?: string };
 	preflight?: { path: string; validate: (value: unknown) => void };
@@ -131,6 +133,11 @@ export class Transport {
 				invalid("requestId accepts letters, digits, dots, underscores, colons and hyphens");
 			headers.set("x-request-id", id);
 		}
+		if (spec.operator) {
+			headers.set("x-billing-operator-key", spec.operator.key);
+			headers.set("x-billing-actor", spec.operator.actor);
+		}
+		if (spec.idempotencyKey) headers.set("idempotency-key", spec.idempotencyKey);
 		if (spec.operation) headers.set("idempotency-key", spec.operation.operationId);
 		let body: string | undefined;
 		try {
@@ -230,7 +237,9 @@ export class Transport {
 						: "HTTP_ERROR";
 				const message =
 					typeof envelope.message === "string"
-						? envelope.message.slice(0, 1000).split(this.apiKey).join("[redacted]")
+						? [this.apiKey, ...(spec.operator ? [spec.operator.key] : [])]
+								.reduce((msg, key) => msg.split(key).join("[redacted]"), envelope.message)
+								.slice(0, 1000)
 						: `Quotum returned HTTP ${response.status}`;
 				requestId = typeof envelope.requestId === "string" ? envelope.requestId : requestId;
 				const delay = retryDelay(response);
