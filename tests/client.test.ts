@@ -49,28 +49,67 @@ afterEach(() => {
 });
 
 describe("customer management", () => {
+	const profile = {
+		id: "abc",
+		billingAccountId: "payer/a",
+		name: "Example",
+		email: null,
+		metadata: {},
+		createdAt: result.recordedAt,
+		updatedAt: result.recordedAt,
+		version: 1,
+	};
+	const row = {
+		id: "1",
+		externalId: "team/b",
+		kind: "unit",
+		createdAt: result.recordedAt,
+		updatedAt: result.recordedAt,
+		metadata: {},
+		version: 2,
+		archivedAt: null,
+	};
+	it("uses the 200-character removal limit on both PATCH endpoints", async () => {
+		const requests: RequestInit[] = [];
+		const account = client(async (_url, init) => {
+			requests.push(init);
+			return ok(requests.length === 1 ? { ...profile, version: 2 } : { ...row, version: 3 });
+		}).account("payer/a");
+		const entity = account.entity("team/b");
+		const removeMetadata = ["a".repeat(121), "b".repeat(200)];
+		await account.update({ version: 1, removeMetadata });
+		await entity.update({ version: 2, removeMetadata });
+		for (const request of requests)
+			expect(JSON.parse(String(request.body)).removeMetadata).toEqual(removeMetadata);
+		for (const invalid of [["x".repeat(201)], Array(101).fill("x")]) {
+			await expect(account.update({ version: 2, removeMetadata: invalid })).rejects.toMatchObject({
+				code: "INVALID_REQUEST",
+			});
+			await expect(entity.update({ version: 3, removeMetadata: invalid })).rejects.toMatchObject({
+				code: "INVALID_REQUEST",
+			});
+		}
+		expect(requests).toHaveLength(2);
+	});
+	it("validates entity responses against the options sent with the request", async () => {
+		const archived = { ...row, archivedAt: result.recordedAt };
+		const account = client(async (_url, init) =>
+			ok(init.method === "PATCH" ? archived : [archived]),
+		).account("payer/a");
+		const filter = { includeArchived: true };
+		const list = account.listEntities(filter);
+		filter.includeArchived = false;
+		expect(await list).toEqual([archived]);
+		const activeOnly = account.listEntities(filter);
+		filter.includeArchived = true;
+		await expect(activeOnly).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+		const edit = { version: 1 };
+		const archive = account.entity("team/b").archive(edit);
+		edit.version = 2;
+		expect(await archive).toEqual(archived);
+	});
 	it("scopes reads and versioned writes and keeps contact data out of query strings", async () => {
 		const requests: Array<[string, RequestInit]> = [];
-		const profile = {
-			id: "abc",
-			billingAccountId: "payer/a",
-			name: "Example",
-			email: null,
-			metadata: {},
-			createdAt: result.recordedAt,
-			updatedAt: result.recordedAt,
-			version: 1,
-		};
-		const row = {
-			id: "1",
-			externalId: "team/b",
-			kind: "unit",
-			createdAt: result.recordedAt,
-			updatedAt: result.recordedAt,
-			metadata: {},
-			version: 2,
-			archivedAt: null,
-		};
 		const data: unknown[] = [
 			{ id: "payer/a", createdAt: profile.createdAt },
 			profile,

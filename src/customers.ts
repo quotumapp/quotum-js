@@ -35,8 +35,9 @@ function checkEdit(input: CustomerUpdate) {
 	if (input.replaceMetadata !== undefined && typeof input.replaceMetadata !== "boolean")
 		invalid("replaceMetadata must be boolean");
 	if (input.removeMetadata !== undefined) {
-		if (!Array.isArray(input.removeMetadata)) invalid("removeMetadata must be an array");
-		for (const key of input.removeMetadata) identifier(key, "metadata key", 120);
+		if (!Array.isArray(input.removeMetadata) || input.removeMetadata.length > 100)
+			invalid("removeMetadata must be an array of at most 100 keys");
+		for (const key of input.removeMetadata) identifier(key, "metadata key");
 	}
 	metadata(input);
 }
@@ -150,15 +151,16 @@ export function entityMethods(
 		knownKeys(input, action === "update" ? [...editFields, "kind", "metadata"] : ["version"]);
 		checkEdit(input);
 		if (input.kind !== undefined) identifier(input.kind, "kind", 120);
+		const body = { ...input, action };
 		return transport.send(
 			{
 				path,
 				method: "PATCH",
-				body: { ...input, action },
+				body,
 				validate: (value) => {
 					const row = parse(value);
 					if (
-						row.version !== input.version + 1 ||
+						row.version !== body.version + 1 ||
 						(action === "archive" ? !timestamp(row.archivedAt) : row.archivedAt !== null)
 					)
 						protocol();

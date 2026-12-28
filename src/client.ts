@@ -284,11 +284,12 @@ export function createQuotum(options: QuotumOptions): Quotum {
 					request?: RequestOptions,
 				) => {
 					knownKeys(input, ["includeArchived"]);
-					if (input.includeArchived !== undefined && typeof input.includeArchived !== "boolean")
+					const { includeArchived } = input;
+					if (includeArchived !== undefined && typeof includeArchived !== "boolean")
 						invalid("includeArchived must be boolean");
 					return transport.send(
 						{
-							path: `${path}/entities${input.includeArchived ? "?includeArchived=true" : ""}`,
+							path: `${path}/entities${includeArchived ? "?includeArchived=true" : ""}`,
 							validate: (value) => {
 								if (!Array.isArray(value)) protocol();
 								return value.map((row: unknown) => {
@@ -296,10 +297,7 @@ export function createQuotum(options: QuotumOptions): Quotum {
 										!object(row) ||
 										!string(row.externalId) ||
 										!Number.isInteger(row.version) ||
-										!(
-											row.archivedAt === null ||
-											(input.includeArchived && timestamp(row.archivedAt))
-										)
+										!(row.archivedAt === null || (includeArchived && timestamp(row.archivedAt)))
 									)
 										protocol();
 									return entityResult(row, row.externalId);
