@@ -8,6 +8,16 @@ type Data<T> = T extends {
 		? D
 		: never;
 
+export type CustomerDirectory = Data<operations["getV1AdminCustomers"]>;
+export type CustomerFilters = NonNullable<operations["getV1AdminCustomers"]["parameters"]["query"]>;
+export type CustomerProfile = Data<operations["getV1CustomerProfile"]>;
+export type CustomerUpdate =
+	operations["patchV1CustomerProfile"]["requestBody"]["content"]["application/json"];
+export type CustomerDetails = Pick<CustomerUpdate, "name" | "email" | "metadata">;
+export type EntityEdit =
+	operations["patchV1CustomerEntity"]["requestBody"]["content"]["application/json"];
+export type EntityUpdate = Omit<Extract<EntityEdit, { action: "update" }>, "action">;
+export type EntityVersion = { version: number };
 export type BillingAccount = Data<operations["getV1BillingAccountsByBillingAccountId"]>;
 export type Entity = Data<operations["getV1BillingAccountsByBillingAccountIdEntitiesByEntityId"]>;
 export type CheckResult = Data<operations["postV1BillingAccountsByBillingAccountIdUsageCheck"]>;
@@ -108,6 +118,9 @@ export interface UsageHandle {
 	): Promise<ReceiptDeductionPage>;
 }
 export interface EntityHandle extends UsageHandle {
+	update(input: EntityUpdate, options?: RequestOptions): Promise<Entity>;
+	archive(input: EntityVersion, options?: RequestOptions): Promise<Entity>;
+	restore(input: EntityVersion, options?: RequestOptions): Promise<Entity>;
 	create(
 		input: { kind: string; metadata?: Record<string, unknown> },
 		options?: RequestOptions,
@@ -115,10 +128,19 @@ export interface EntityHandle extends UsageHandle {
 	get(options?: RequestOptions): Promise<Entity>;
 }
 export interface AccountHandle extends UsageHandle {
+	createWithProfile(input: CustomerDetails, options?: RequestOptions): Promise<BillingAccount>;
+	getProfile(options?: RequestOptions): Promise<CustomerProfile>;
+	update(input: CustomerUpdate, options?: RequestOptions): Promise<CustomerProfile>;
+	listEntities(input?: { includeArchived?: boolean }, options?: RequestOptions): Promise<Entity[]>;
 	create(options?: RequestOptions): Promise<BillingAccount>;
 	get(options?: RequestOptions): Promise<BillingAccount>;
 	entity(entityId: string): EntityHandle;
 }
 export interface Quotum {
+	readonly support: {
+		readonly customers: {
+			list(input?: CustomerFilters, options?: RequestOptions): Promise<CustomerDirectory>;
+		};
+	};
 	account(billingAccountId: string): AccountHandle;
 }

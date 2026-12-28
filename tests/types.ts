@@ -16,6 +16,24 @@ export function plannedHttpTypes(
 	return { customers, channel, actor };
 }
 
+export async function customerAssertions(quotum: Quotum) {
+	const page = await quotum.support.customers.list({
+		provider: "stripe",
+		status: "active",
+		limit: 10,
+	});
+	for (const row of page.items) {
+		const account = quotum.account(row.billingAccountId);
+		const profile = await account.getProfile();
+		await account.update({ version: profile.version, name: null, removeMetadata: ["obsolete"] });
+		// @ts-expect-error Updates need a version.
+		await account.update({ email: "test@example.org" });
+		// @ts-expect-error The bound account ID cannot change.
+		await account.update({ version: 1, billingAccountId: "other" });
+		// @ts-expect-error Entity IDs remain stable too.
+		await account.entity("seat").update({ version: 1, externalId: "other" });
+	}
+}
 export function typeAssertions(quotum: Quotum, result: ConsumeResult, check: CheckResult) {
 	quotum.account("payer").consume({ featureId: "credits", value: "0.125", operationId: "job" });
 	quotum.account("payer").consume({ featureId: "credits", value: 1n, operationId: "job" });

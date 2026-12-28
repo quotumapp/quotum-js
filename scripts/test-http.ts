@@ -104,6 +104,23 @@ lane("packed public SDK over real HTTP", () => {
   entity = account.entity("workspace/packed");
  });
  afterAll(async () => { server?.stop(true); await context?.sql.close(); });
+ it("manages a profile and archives and restores the same entity via the packed SDK",async()=>{
+ const customer=quotum.account("packed-contact");
+ await customer.createWithProfile({name:"Packed Example",email:"owner@example.org",metadata:{team:"sales"}});
+ const page=await quotum.support.customers.list({q:"Packed Example",limit:1});
+ expect(page.items[0].billingAccountId).toBe("packed-contact");
+ const profile=await customer.getProfile();
+ const update=await customer.update({version:profile.version,name:"Updated",removeMetadata:["team"]});
+ expect(update).toMatchObject({name:"Updated",metadata:{},version:2});
+ await expect(customer.update({version:profile.version,name:"Stale"})).rejects.toMatchObject({code:"CUSTOMER_VERSION_CONFLICT"});
+ const unit=customer.entity("room/a");
+ const created=await unit.create({kind:"team"});
+ const edited=await unit.update({version:created.version,kind:"workspace"});
+ const archived=await unit.archive({version:edited.version});
+ expect(await customer.listEntities()).toHaveLength(0);
+ expect((await customer.listEntities({includeArchived:true}))[0].externalId).toBe("room/a");
+ expect((await unit.restore({version:archived.version})).id).toBe(created.id);
+ });
  it("creates an account and entity, consumes, recovers a lost response and reads exactly one receipt", async () => {
   expect(await account.create()).toMatchObject({id: "packed-payer"});
   expect(await account.get()).toMatchObject({id: "packed-payer"});

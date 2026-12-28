@@ -1,3 +1,4 @@
+import { contactBody, directory, editBody, entityMethods, profileResult } from "./customers.js";
 import { invalid } from "./errors.js";
 import {
 	operationIdentifier as operationId,
@@ -11,6 +12,8 @@ import type {
 	CheckInput,
 	CheckResult,
 	ConsumeInput,
+	CustomerDetails,
+	CustomerUpdate,
 	Entity,
 	EntityHandle,
 	GetOperationInput,
@@ -245,11 +248,67 @@ export function createQuotum(options: QuotumOptions): Quotum {
 		};
 	};
 	return Object.freeze({
+		support: Object.freeze({ customers: directory(transport) }),
 		account: (billingAccountId: string): AccountHandle => {
 			const id = identifier(billingAccountId, "billingAccountId");
 			const path = `/v1/billing-accounts/${segment(id)}`;
 			return Object.freeze({
 				...usage(id, null),
+				createWithProfile: async (input: CustomerDetails, request?: RequestOptions) =>
+					transport.send(
+						{
+							path,
+							method: "PUT",
+							body: contactBody(input),
+							validate: (value) => accountResult(value, id),
+						},
+						request,
+					),
+				getProfile: (request?: RequestOptions) =>
+					transport.send(
+						{ path: `${path}/profile`, validate: (value) => profileResult(value, id) },
+						request,
+					),
+				update: async (input: CustomerUpdate, request?: RequestOptions) =>
+					transport.send(
+						{
+							path,
+							method: "PATCH",
+							body: editBody(input),
+							validate: (value) => profileResult(value, id),
+						},
+						{ ...request, maxRetries: 0 },
+					),
+				listEntities: async (
+					input: { includeArchived?: boolean } = {},
+					request?: RequestOptions,
+				) => {
+					knownKeys(input, ["includeArchived"]);
+					if (input.includeArchived !== undefined && typeof input.includeArchived !== "boolean")
+						invalid("includeArchived must be boolean");
+					return transport.send(
+						{
+							path: `${path}/entities${input.includeArchived ? "?includeArchived=true" : ""}`,
+							validate: (value) => {
+								if (!Array.isArray(value)) protocol();
+								return value.map((row: unknown) => {
+									if (
+										!object(row) ||
+										!string(row.externalId) ||
+										!Number.isInteger(row.version) ||
+										!(
+											row.archivedAt === null ||
+											(input.includeArchived && timestamp(row.archivedAt))
+										)
+									)
+										protocol();
+									return entityResult(row, row.externalId);
+								});
+							},
+						},
+						request,
+					);
+				},
 				create: (request?: RequestOptions) =>
 					transport.send(
 						{ path, method: "PUT", body: {}, validate: (value) => accountResult(value, id) },
@@ -262,6 +321,7 @@ export function createQuotum(options: QuotumOptions): Quotum {
 					const entityPath = `${path}/entities/${segment(externalId)}`;
 					return Object.freeze({
 						...usage(id, externalId),
+						...entityMethods(transport, entityPath, (value) => entityResult(value, externalId)),
 						create: async (
 							input: { kind: string; metadata?: Record<string, unknown> },
 							request?: RequestOptions,
