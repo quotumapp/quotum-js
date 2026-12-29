@@ -73,6 +73,7 @@ const implemented = new Map([
 	["postV1BillingAccountsByBillingAccountIdEntities", "account.entity.create"],
 	["getV1BillingAccountsByBillingAccountIdEntitiesByEntityId", "account.entity.get"],
 	["postV1BillingAccountsByBillingAccountIdUsageCheck", "account.check / entity.check"],
+	["postV1BillingAccountsByBillingAccountIdUsageTrack", "account.track / entity.track"],
 	["postV1BillingAccountsByBillingAccountIdUsageConsume", "account.consume / entity.consume"],
 	[
 		"getV1BillingAccountsByBillingAccountIdUsageOperationsByOperationByOperationId",

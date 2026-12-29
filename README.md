@@ -4,10 +4,12 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-Use SDK `0.1.0-rc.4` with [Quotum v0.48.0](https://github.com/quotumapp/quotum/releases/tag/v0.48.0)
-for customer usage analytics. This preview also supports subscription schedules, composite
-changes, dimensional pricing, multi-currency price books, customer management, known-cost usage
-and AI reservations.
+Use SDK `0.1.0-rc.5` with [Quotum v0.49.0](https://github.com/quotumapp/quotum/releases/tag/v0.49.0)
+for [tracking completed work](#record-completed-work). Upgrade readers to handle the
+`track` operation before sending reports. Older versions can reject a page that contains
+a tracked event. The SDK also supports customer usage analytics, subscription schedules,
+composite changes, dimensional pricing, multi-currency price books, customer management,
+known-cost usage and AI reservations.
 Use the matching API and worker release for scheduling and operator recovery.
 [`contracts/v1/source.json`](contracts/v1/source.json) records the API revision and digest. A `workingTree` entry identifies a local preview.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
@@ -83,7 +85,7 @@ for end dates, release, cancellation and recovery.
 
 ## Pricing preview
 
-Send the same typed dimensions to check, consume and reserve. Confirm a reservation by
+Send the same typed dimensions to check, consume, track and reserve. Confirm a reservation by
 ID and quantity. Its saved rate applies even if the published catalog changes.
 
 ```ts
@@ -110,16 +112,15 @@ both calls. Each environment needs its own review. See the
 
 ## Installation
 
-The npm preview uses the `next` tag. Once the
-[release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml)
-has published and verified this candidate, install the exact version.
+The [release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml)
+publishes previews under `next`. Install the exact version for the tracking API.
 
 ```sh
-npm install --save-exact @quotumapp/sdk@0.1.0-rc.4
+npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-rc.4.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.5.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -138,6 +139,37 @@ Before upgrading, reconcile any outstanding rc.0 operations whose ID is exactly 
 Use the original client and API with the same operation ID and identical input for any replay.
 These IDs cannot be looked up by URL, and rc.1 and later reject them before dispatch. A replacement ID
 can charge for the same work twice.
+
+## Record completed work
+
+Choose `track` when work can run without advance approval. A full backend key is required.
+The consumable meter must have explicitly allowed postpaid overage or effective unlimited
+usage. A finite hard quota, credit wallet, debt block, hard usage limit or applicable spend
+limit rules out tracking even if the requested quantity would fit. An unsupported operation
+throws `FEATURE_OPERATION_UNSUPPORTED`. Never switch to tracking after a denied authorization.
+
+```ts
+const subject = quotum.account("acme").entity("team-a");
+const result = await subject.track({
+  featureId: "gpu_seconds", value: "12.5", operationId: "render-742",
+  dimensions: { gpu: "H100" },
+});
+const receipt = await subject.getReceipt(result.receiptId);
+```
+
+For account usage, call `quotum.account("acme").track(input)` directly. Persist one stable
+operation ID and the exact input per completed job before sending. If the result is uncertain,
+use the same handle and `getOperation({ operation: "track", operationId })` or replay the
+same input. Success carries the event ID, receipt ID, recording time, quantities and balance.
+There is no authorization verdict. Optional `occurredAt` records event time within the project's
+clock skew (default five minutes). The server bills the current window. Use an audited
+correction for an error and filter `account.usage.listEvents({ operation: "track" })` for history.
+
+To try [the Node example](https://github.com/quotumapp/quotum-js/blob/v0.1.0-rc.5/examples/track.mjs), install the SDK in a scratch project
+and copy the file there. Set `QUOTUM_BASE_URL`, `QUOTUM_API_KEY`, `QUOTUM_ACCOUNT_ID`,
+`QUOTUM_FEATURE_ID` and optionally `QUOTUM_ENTITY_ID` for an existing eligible sandbox meter
+that accepts the given value without dimensions. Run `node track.mjs render-742 12` twice
+and verify that both runs print the same receipt ID.
 
 ## Known-cost usage
 
@@ -216,12 +248,14 @@ resubmitting. Account and entity IDs stay fixed. Stripe billing details are mana
   Boolean features omit `value`; metered features require it.
 - `account.consume({ featureId, value, operationId, occurredAt? })` and `entity.consume(...)`
   authorize and record known-cost usage before work. These return compact outcomes.
+- `account.track({ featureId, value, operationId, occurredAt?, dimensions? })` and `entity.track(...)`
+  record completed work and return its receipt identity.
 - `reserve({ featureId, value, operationId, expiresInSeconds? })` holds an upper bound before work.
 - `confirm({ reservationId, value, operationId })` records positive actual usage up to that bound and
   returns a receipt. Zero usage uses `release({ reservationId, operationId })`.
 - `getReservation(reservationId)` reads current logical state. Confirm/release first read and verify
   the handle's exact entity scope. All preflight, retries and recovery share one call deadline.
-- `getOperation({ operation: 'consume' | 'reserve' | 'confirm' | 'release', operationId })` returns
+- `getOperation({ operation: 'consume' | 'track' | 'reserve' | 'confirm' | 'release', operationId })` returns
   processing or the exact completed outcome, with the result type narrowed by operation.
 - `getReceipt(receiptId)` returns immutable receipt detail; `listReceiptDeductions({ receiptId,
   cursor?, limit? })` returns one page, default 50 and maximum 100. Receipts and cursors are opaque.
@@ -254,7 +288,7 @@ An in-progress response moves directly to lookup. Lookup absence does not establ
 
 Keep the original input with each operation ID, including any `occurredAt` or `expiresInSeconds`.
 A lookup does not echo those fields. A retry that returns `409 IDEMPOTENCY_CONFLICT` stops recovery
-and surfaces the conflict. During consume, reserve and confirm, including automatic recovery,
+and surfaces the conflict. During consume, track, reserve and confirm, including automatic recovery,
 the SDK checks the returned `usage.value` against the requested quantity. A mismatch during
 recovery leaves the operation ambiguous.
 
@@ -327,10 +361,10 @@ reads no environment variables and accepts an explicit `fetch` implementation.
 bun install --frozen-lockfile
 bun run quality
 bun run build
-bun run api:check                         # committed contract and generated files
+bun run api:check
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.4.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.4.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.5.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.5.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

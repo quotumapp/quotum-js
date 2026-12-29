@@ -1272,6 +1272,14 @@
     "methodName": "account.usage.series"
   },
   {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/usage/track",
+    "operationId": "postV1BillingAccountsByBillingAccountIdUsageTrack",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.track / entity.track"
+  },
+  {
     "method": "GET",
     "path": "/v1/catalog",
     "operationId": "getV1Catalog",

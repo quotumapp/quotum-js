@@ -27,7 +27,7 @@ export class QuotumError extends Error {
 export interface OperationIdentity {
 	billingAccountId: string;
 	entityId: string | null;
-	operation: "consume" | "reserve" | "confirm" | "release";
+	operation: "consume" | "track" | "reserve" | "confirm" | "release";
 	operationId: string;
 }
 

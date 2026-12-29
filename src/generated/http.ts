@@ -5621,6 +5621,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing-accounts/{billingAccountId}/usage/track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/billing-accounts/{billingAccountId}/usage/track */
+        post: operations["postV1BillingAccountsByBillingAccountIdUsageTrack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/catalog": {
         parameters: {
             query?: never;
@@ -7755,7 +7772,7 @@ export interface components {
                 };
                 occurredAt: null | string;
                 /** @enum {string} */
-                operation: "consume" | "confirm" | "correction";
+                operation: "consume" | "track" | "confirm" | "correction";
                 quantity: string;
                 recordedAt: string;
                 walletQuantity: string;
@@ -8260,7 +8277,7 @@ export interface components {
                 };
                 occurredAt: null | string;
                 /** @enum {string} */
-                operation: "consume" | "confirm" | "correction";
+                operation: "consume" | "track" | "confirm" | "correction";
                 quantity: string;
                 recordedAt: string;
                 walletFeatureKey?: string;
@@ -8277,7 +8294,7 @@ export interface components {
             data: {
                 completedAt: null;
                 /** @enum {string} */
-                operation: "consume" | "confirm" | "reserve" | "release" | "correct";
+                operation: "consume" | "track" | "confirm" | "reserve" | "release" | "correct";
                 operationId: string;
                 outcome: null;
                 /** @enum {string} */
@@ -8285,7 +8302,7 @@ export interface components {
             } | {
                 completedAt: string;
                 /** @enum {string} */
-                operation: "consume" | "confirm" | "reserve" | "release" | "correct";
+                operation: "consume" | "track" | "confirm" | "reserve" | "release" | "correct";
                 operationId: string;
                 outcome: ({
                     /** @enum {boolean} */
@@ -8396,7 +8413,54 @@ export interface components {
                         unit: string;
                         value: string;
                     };
-                }) | ({
+                }) | {
+                    balance: {
+                        available: string | null;
+                        consumed: string;
+                        featureId: string;
+                        granted: string | null;
+                        held: string;
+                        /** @enum {string} */
+                        scope?: "account" | "entity";
+                        unit: string;
+                        /** @enum {boolean} */
+                        unlimited?: true;
+                        windowEndAt?: string;
+                        windowStartAt?: string;
+                    };
+                    entityId: string | null;
+                    featureId: string;
+                    /** @enum {string} */
+                    operation: "track";
+                    operationId: string;
+                    pricing?: {
+                        amountMinor?: string;
+                        currency?: string;
+                        dimensions: {
+                            [key: string]: string | number | boolean;
+                        };
+                        multipliers: {
+                            factor: string;
+                            key: string;
+                        }[];
+                        ratePerUnit: string;
+                        revision: number | null;
+                        rule: string | null;
+                    };
+                    rated: {
+                        featureId: string;
+                        unit: string;
+                        value: string;
+                    };
+                    receiptId: string;
+                    recordedAt: string;
+                    usage: {
+                        featureId: string;
+                        unit: string;
+                        value: string;
+                    };
+                    usageEventId: string;
+                } | ({
                     /** @enum {boolean} */
                     allowed: true;
                     balance: {
@@ -11077,6 +11141,58 @@ export interface components {
             /** @enum {boolean} */
             success: true;
         };
+        postV1BillingAccountsByBillingAccountIdUsageTrackResponse200: {
+            data: {
+                balance: {
+                    available: string | null;
+                    consumed: string;
+                    featureId: string;
+                    granted: string | null;
+                    held: string;
+                    /** @enum {string} */
+                    scope?: "account" | "entity";
+                    unit: string;
+                    /** @enum {boolean} */
+                    unlimited?: true;
+                    windowEndAt?: string;
+                    windowStartAt?: string;
+                };
+                entityId: string | null;
+                featureId: string;
+                /** @enum {string} */
+                operation: "track";
+                operationId: string;
+                pricing?: {
+                    amountMinor?: string;
+                    currency?: string;
+                    dimensions: {
+                        [key: string]: string | number | boolean;
+                    };
+                    multipliers: {
+                        factor: string;
+                        key: string;
+                    }[];
+                    ratePerUnit: string;
+                    revision: number | null;
+                    rule: string | null;
+                };
+                rated: {
+                    featureId: string;
+                    unit: string;
+                    value: string;
+                };
+                receiptId: string;
+                recordedAt: string;
+                usage: {
+                    featureId: string;
+                    unit: string;
+                    value: string;
+                };
+                usageEventId: string;
+            };
+            /** @enum {boolean} */
+            success: true;
+        };
         postV1PurchasesVerifyResponse200: {
             data: components["schemas"]["EntitlementSnapshot"];
             /** @enum {boolean} */
@@ -11646,7 +11762,7 @@ export interface components {
         PathJobId: string;
         PathKind: "stripe" | "apple" | "google" | "paddle" | "projection";
         PathOfferId: string;
-        PathOperation: "consume" | "reserve" | "confirm" | "release" | "correct";
+        PathOperation: "consume" | "track" | "reserve" | "confirm" | "release" | "correct";
         PathOperationId: string;
         PathOperationId2: string;
         PathProgramKey: string;
@@ -11696,7 +11812,7 @@ export interface components {
         QueryLimit5: number;
         QueryLimit6: string;
         QueryNeedsAttention: "true" | "false";
-        QueryOperation: "consume" | "confirm" | "correction";
+        QueryOperation: "consume" | "track" | "confirm" | "correction";
         QueryOrderId: string;
         QueryOverdue: "true" | "false";
         QueryPlanKey: string;
@@ -34761,7 +34877,7 @@ export interface operations {
                             featureId: string;
                             occurredAt: string | null;
                             /** @enum {string} */
-                            operation: "consume" | "confirm";
+                            operation: "consume" | "track" | "confirm";
                             operationId: string;
                             pricing?: {
                                 amountMinor?: string;
@@ -35147,6 +35263,63 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["getV1BillingAccountsByBillingAccountIdUsageSeriesResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    postV1BillingAccountsByBillingAccountIdUsageTrack: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    dimensions?: {
+                        [key: string]: string | number | boolean;
+                    };
+                    entityId?: string;
+                    featureId: string;
+                    /** Format: date-time */
+                    occurredAt?: string;
+                    value: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["postV1BillingAccountsByBillingAccountIdUsageTrackResponse200"];
                 };
             };
             400: components["responses"]["QuotumError400"];

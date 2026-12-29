@@ -53,6 +53,8 @@ export type {
 	Simulation,
 	SimulationInput,
 	SubscriptionSchedule,
+	TrackInput,
+	TrackResult,
 	UsageEvent,
 	UsageEventPage,
 	UsageEventsInput,

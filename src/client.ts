@@ -31,7 +31,6 @@ import type {
 	UsageReceipt,
 } from "./types.js";
 import {
-	consumeResult,
 	decimal,
 	dimensionBody,
 	identifier,
@@ -63,10 +62,10 @@ function entityResult(value: unknown, externalId: string): Entity {
 		protocol();
 	return value as unknown as Entity;
 }
-function usageBody(input: CheckInput, entityId: string | null, consume = false) {
+function usageBody(input: CheckInput, entityId: string | null, mutation = false) {
 	knownKeys(
 		input,
-		consume
+		mutation
 			? ["featureId", "value", "dimensions", "occurredAt", "operationId"]
 			: ["featureId", "value", "dimensions", "occurredAt"],
 	);
@@ -101,6 +100,29 @@ export function createQuotum(options: QuotumOptions): Quotum {
 			const query = new URLSearchParams({ ...extra, ...(entityId === null ? {} : { entityId }) });
 			return `${path}${query.size ? `?${query}` : ""}`;
 		};
+		const record =
+			<K extends "consume" | "track">(operation: K) =>
+			async (input: ConsumeInput, request?: RequestOptions) => {
+				const body = usageBody(input, entityId, true);
+				if (body.value === undefined) invalid(`${operation} requires value`);
+				const id = operationId(input.operationId);
+				return transport.send(
+					{
+						path: `${base}/${operation}`,
+						method: "POST",
+						body,
+						operation: {
+							billingAccountId,
+							entityId,
+							operation,
+							operationId: id,
+							featureId: body.featureId,
+						},
+						validate: (value) => usageOutcome(operation, value, id, entityId, body),
+					},
+					request,
+				);
+			};
 		return {
 			...reservationMethods(transport, billingAccountId, entityId),
 			check: async (input: CheckInput, request?: RequestOptions) => {
@@ -136,33 +158,14 @@ export function createQuotum(options: QuotumOptions): Quotum {
 					request,
 				);
 			},
-			consume: async (input: ConsumeInput, request?: RequestOptions) => {
-				const body = usageBody(input, entityId, true);
-				if (body.value === undefined) invalid("consume requires value");
-				const id = operationId(input.operationId);
-				return transport.send(
-					{
-						path: `${base}/consume`,
-						method: "POST",
-						body,
-						operation: {
-							billingAccountId,
-							entityId,
-							operation: "consume",
-							operationId: id,
-							featureId: body.featureId,
-						},
-						validate: (value) => consumeResult(value, id, entityId, body),
-					},
-					request,
-				);
-			},
+			consume: record("consume"),
+			track: record("track"),
 			getOperation: async <K extends UsageOperation>(
 				input: GetOperationInput<K>,
 				request?: RequestOptions,
 			) => {
 				knownKeys(input, ["operation", "operationId"]);
-				if (!["consume", "reserve", "confirm", "release"].includes(input.operation))
+				if (!["consume", "track", "reserve", "confirm", "release"].includes(input.operation))
 					invalid("Unsupported usage operation");
 				const id = operationId(input.operationId);
 				return transport.send(
@@ -199,7 +202,7 @@ export function createQuotum(options: QuotumOptions): Quotum {
 								!string(value.usageEventId) ||
 								value.billingAccountId !== billingAccountId ||
 								value.entityId !== entityId ||
-								!["consume", "confirm"].includes(String(value.operation)) ||
+								!["consume", "track", "confirm"].includes(String(value.operation)) ||
 								(value.operation === "confirm" && !string(value.reservationId)) ||
 								!string(value.operationId) ||
 								!timestamp(value.recordedAt) ||
