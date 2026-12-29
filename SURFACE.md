@@ -172,6 +172,7 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.confirm / entity.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/reservations/{reservationId}/confirm` |
 | account.release / entity.release | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/reservations/{reservationId}/release` |
 | account.usage.series | application | preview | `GET /v1/billing-accounts/{billingAccountId}/usage/series` |
+| account.track / entity.track | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/track` |
 | quotum.catalog.list | application | preview | `GET /v1/catalog` |
 | quotum.pricing.get | application | preview | `GET /v1/pricing` |
 | quotum.pricing.simulate | application | preview | `POST /v1/pricing/simulate` |

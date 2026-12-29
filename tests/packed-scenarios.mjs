@@ -331,5 +331,22 @@ export async function exercise(createQuotum, QuotumAmbiguousOperationError) {
 	} finally {
 		Reflect.deleteProperty(globalThis, "document");
 	}
+	const { track } = createQuotum({
+		baseUrl: "https://example.test",
+		apiKey: "test",
+		fetch: async (url, init) => {
+			assert(url.endsWith("/usage/track") && init.method === "POST", "track operation");
+			assert(new Headers(init.headers).get("idempotency-key") === "job/packed", "track key");
+			const body = JSON.parse(init.body);
+			assert(body.value === "1" && body.entityId === "child", "scoped tracking input");
+			const tracked = { ...outcome, operation: "track" };
+			delete tracked.allowed;
+			return ok(tracked);
+		},
+	})
+		.account("payer/a")
+		.entity("child");
+	const report = await track({ featureId: "credits", value: 1n, operationId: "job/packed" });
+	assert(report.receiptId === "ur_test" && !("allowed" in report), "post-fact receipt");
 	return { assertions };
 }

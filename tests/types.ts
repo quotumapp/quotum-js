@@ -1,5 +1,22 @@
 import type { CheckResult, ConsumeResult, HttpOperations, Quotum } from "../src/index.js";
 
+export async function reporting(quotum: Quotum) {
+	const account = quotum.account("billing");
+	const input = { featureId: "requests", value: 25n, operationId: "job" };
+	const receipt = await account.track(input);
+	const result = await account
+		.entity("worker")
+		.getOperation({ operation: "track", operationId: "job" });
+	if (result.status === "completed") result.outcome.receiptId satisfies string;
+	// @ts-expect-error Tracking never returns an authorization verdict.
+	receipt.allowed;
+	// @ts-expect-error Tracking requires a positive value.
+	await account.track({ operationId: "job", featureId: "requests" });
+	// @ts-expect-error Entity identity is bound by the handle.
+	await account.entity("worker").track({ ...input, entityId: "other" });
+	return receipt.operation satisfies "track";
+}
+
 export function plannedHttpTypes(
 	quotum: Quotum,
 	summary: HttpOperations["getV1AffiliatesByAffiliateKeySummary"]["responses"][200],

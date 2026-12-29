@@ -19,7 +19,7 @@ import {
 	timestamp,
 } from "./validation.js";
 
-const operations = ["consume", "confirm", "correction"];
+const operations = ["consume", "track", "confirm", "correction"];
 function query(input: UsageSeriesInput & UsageEventsInput, series: boolean) {
 	knownKeys(input as unknown, [
 		"from",

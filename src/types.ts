@@ -22,6 +22,7 @@ export type BillingAccount = Data<operations["getV1BillingAccountsByBillingAccou
 export type Entity = Data<operations["getV1BillingAccountsByBillingAccountIdEntitiesByEntityId"]>;
 export type CheckResult = Data<operations["postV1BillingAccountsByBillingAccountIdUsageCheck"]>;
 export type ConsumeResult = Data<operations["postV1BillingAccountsByBillingAccountIdUsageConsume"]>;
+export type TrackResult = Data<operations["postV1BillingAccountsByBillingAccountIdUsageTrack"]>;
 export type ReserveResult = Data<
 	operations["postV1BillingAccountsByBillingAccountIdUsageReservations"]
 >;
@@ -40,9 +41,10 @@ export type UsageReceipt = Data<
 export type ReceiptDeductionPage = Data<
 	operations["getV1BillingAccountsByBillingAccountIdUsageReceiptsByReceiptIdDeductions"]
 >;
-export type UsageOperation = "consume" | "reserve" | "confirm" | "release";
+export type UsageOperation = "consume" | "track" | "reserve" | "confirm" | "release";
 export interface UsageOutcomes {
 	consume: ConsumeResult;
+	track: TrackResult;
 	reserve: ReserveResult;
 	confirm: ConfirmResult;
 	release: ReleaseResult;
@@ -101,6 +103,7 @@ export interface ConsumeInput extends CheckInput {
 	value: Value;
 	operationId: string;
 }
+export type TrackInput = ConsumeInput;
 export interface ReserveInput {
 	dimensions?: Dimensions;
 	featureId: string;
@@ -127,6 +130,7 @@ export interface ReceiptDeductionsInput {
 export interface UsageHandle {
 	check(input: CheckInput, options?: RequestOptions): Promise<CheckResult>;
 	consume(input: ConsumeInput, options?: RequestOptions): Promise<ConsumeResult>;
+	track(input: TrackInput, options?: RequestOptions): Promise<TrackResult>;
 	reserve(input: ReserveInput, options?: RequestOptions): Promise<ReserveResult>;
 	confirm(input: ConfirmInput, options?: RequestOptions): Promise<ConfirmResult>;
 	release(input: ReleaseInput, options?: RequestOptions): Promise<ReleaseResult>;

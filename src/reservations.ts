@@ -105,7 +105,21 @@ export function usageOutcome<K extends UsageOperation>(
 			protocol();
 	} else {
 		if (!metered(value, expected.value)) protocol();
-		if (operation === "reserve") {
+		if (operation === "track") {
+			if (
+				["allowed", "reason", "reservationId", "control"].some((key) =>
+					Object.hasOwn(value, key),
+				) ||
+				!string(value.receiptId) ||
+				!string(value.usageEventId) ||
+				!timestamp(value.recordedAt) ||
+				(expected.dimensions &&
+					Object.keys(expected.dimensions).length > 0 &&
+					value.pricing == null) ||
+				!matchesDimensions(value, expected.dimensions)
+			)
+				protocol();
+		} else if (operation === "reserve") {
 			if (
 				!matchesDimensions(value, expected.dimensions) ||
 				!verdict(value) ||

@@ -150,6 +150,7 @@
   "postV1BillingAccountsByBillingAccountIdTrialsByTrialIdEnd": "account.trials.end",
   "postV1BillingAccountsByBillingAccountIdUsageAlerts": "account.alerts.create",
   "postV1BillingAccountsByBillingAccountIdUsageCheck": "account.check / entity.check",
+  "postV1BillingAccountsByBillingAccountIdUsageTrack": "account.track / entity.track",
   "postV1BillingAccountsByBillingAccountIdUsageConsume": "account.consume / entity.consume",
   "postV1BillingAccountsByBillingAccountIdUsageEventsByUsageEventIdCorrections": "account.usage.correct",
   "postV1BillingAccountsByBillingAccountIdUsageReservations": "account.reserve / entity.reserve",

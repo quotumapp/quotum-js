@@ -53,6 +53,8 @@ try {
 		if (revision !== contract.revision || dirty)
 			throw new Error("Conformance must use the clean pinned public API commit");
 	}
+	const trackingExample = join(work, "track.mjs");
+	await cp(new URL("../examples/track.mjs", import.meta.url), trackingExample);
 	const example = join(work, "ai-reservations.mjs");
 	await cp(new URL("../examples/ai-reservations.mjs", import.meta.url), example);
 	const helper = (name: string) => JSON.stringify(join(api, "tests/integration/helpers", name));
@@ -78,6 +80,7 @@ async function runReferenceApp({baseUrl, apiKey, accountId, stateDirectory, feat
  expect(stdout.includes(apiKey) || stderr.includes(apiKey)).toBe(false);
  return {code, stdout, stderr};
 }
+import { seedOverageSubscriber, overageFeatureKey } from ${helper("overage-fixtures.ts")};
 import { linkStripeCustomer, seedPhase3CatalogMigration, seedPhase3ControlCatalog } from ${helper("phase3-fixtures.ts")};
 let context, server, account, entity, quotum, credential, fixture;
 lane("packed public SDK over real HTTP", () => {
@@ -94,7 +97,7 @@ lane("packed public SDK over real HTTP", () => {
   quotum = createQuotum({baseUrl: server.url.origin, apiKey: authorization.slice(7), maxRetries: 0,
    fetch: async (url, init) => {
     const response = await fetch(url, init);
-    const phase = init.method === "POST" ? url.endsWith("/usage/consume") ? "consume" : url.endsWith("/reservations") ? "reserve" : url.endsWith("/confirm") ? "confirm" : url.endsWith("/release") ? "release" : null : null;
+    const phase = init.method === "POST" ? url.endsWith("/usage/track") ? "track" : url.endsWith("/usage/consume") ? "consume" : url.endsWith("/reservations") ? "reserve" : url.endsWith("/confirm") ? "confirm" : url.endsWith("/release") ? "release" : null : null;
     if (phase && response.ok && !dropped.has(phase)) {
      dropped.add(phase); await response.text(); throw new Error("Simulated response loss after commit");
     }
@@ -202,6 +205,32 @@ lane("packed public SDK over real HTTP", () => {
    expect(result.code).toBe(0);
    expect(JSON.parse(result.stdout)).toMatchObject({phase, workRuns: scenario === "zero" ? 1 : 0});
   }
+ });
+ it("recovers a lost tracking response and reconciles the receipt with filtered events",async()=>{
+  const payer="packed-usage";
+  await seedOverageSubscriber(context.sql,{account:payer,provider:"stripe"});
+  const target=quotum.account(payer);
+  const subject=target.entity("node-a");
+  await subject.create({kind:"worker"});
+  const input={featureId:overageFeatureKey(payer),value:"100",operationId:"packed/track"};
+  const success=await subject.track(input);
+  expect(success).toMatchObject({operation:"track",entityId:"node-a",usage:{value:"100"}});
+  expect(success).not.toHaveProperty("allowed");
+  expect((await subject.getOperation({operation:"track",operationId:input.operationId})).outcome).toEqual(success);
+  expect(await subject.getReceipt(success.receiptId)).toMatchObject({operation:"track",usageEventId:success.usageEventId,deductionCount:0});
+  expect(await subject.track({...input,value:100n})).toEqual(success);
+  await expect(target.track(input)).rejects.toMatchObject({code:"IDEMPOTENCY_CONFLICT"});
+  const replay = Bun.spawn(["node", ${JSON.stringify(trackingExample)}, input.operationId, input.value], {
+    env: { PATH: process.env.PATH, QUOTUM_BASE_URL: server.url.origin, QUOTUM_API_KEY: credential,
+      QUOTUM_ACCOUNT_ID: payer, QUOTUM_ENTITY_ID: "node-a", QUOTUM_FEATURE_ID: input.featureId },
+    stdout: "pipe", stderr: "pipe",
+  });
+  const [stdout, stderr, code] = await Promise.all([new Response(replay.stdout).text(), new Response(replay.stderr).text(), replay.exited]);
+  expect(stdout.includes(credential) || stderr.includes(credential)).toBe(false);
+  expect(code).toBe(0);
+  expect(stdout.trim()).toBe(success.receiptId);
+  const page=await target.usage.listEvents({operation:"track",entityId:"node-a"});
+  expect(page.items.map(item=>item.id)).toEqual([success.usageEventId]);
  });
  it("reviews and queues a future ramp, reads it back and retries a failed step as an operator",async()=>{
   await resetAndSeedIntegrationData(context.sql);
@@ -378,6 +407,7 @@ lane("packed SDK after the API quickstart", () => {
 					.digest("hex"),
 				scenarios: [
 					"consume recovery",
+					"track recovery, receipts and filtered usage",
 					"weekly usage and entity drill-down",
 					"lost idempotency conflict with and without a retry",
 					"reservation recovery",

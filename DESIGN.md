@@ -69,7 +69,7 @@ is authoritative; generated feature descriptors and checks cannot authorize futu
 
 ## Delivery gates
 
-The first working preview implements explicit accounts/entities, checks, consumption, reservations, recovery and
+The first working preview implements explicit accounts/entities, checks, consumption, tracking, reservations, recovery and
 receipts, with API-key authentication. It is independently versioned from the HTTP API. During
 pre-1.0 cutover, update affected API, bundled-client, MCP, merchant and UI callers together; no legacy
 aliases are added to check/consume/reserve/confirm. Corrections retain their existing wire contract.
@@ -89,9 +89,9 @@ or mock transport test alone is insufficient evidence of billing correctness.
 | --- | --- | --- |
 | Accounts/entities | Explicit idempotent account PUT/GET, entity create/get and exact scopes | Entity access checks must remain authoritative for reservation lookups |
 | Check/consume | Final field names, feature-kind validation, compact outcomes and version-2 recovery | Keep canonical input and atomic receipt/outcome semantics across server changes |
-| Receipts | Immutable consume/confirm snapshots, reservation references, bounded deduction pages | Extend receipt kinds for track |
+| Receipts | Immutable consume/track/confirm snapshots, reservation references, bounded deduction pages | Preserve operation identity through recovery |
 | Reserve/confirm/release | Compact outcomes, exact entity scope, logical state reads and bounded recovery | Keep TTL, race and uncertain-finalization conformance as the server evolves |
-| Track | No server route or SDK method | Publish non-gating/postpaid policy and implement an independent post-fact operation |
+| Track | Account and entity reporting on uncapped postpaid and unlimited meters | Pin the matching public API revision |
 | Commercial actions | Existing server preview/execute retained | Account-bound methods, exact provider capability checks, endpoint-specific reconciliation |
 | Catalog/feature types | Generated HTTP DTOs and complete endpoint inventory | Separate CLI to generate project feature capabilities; runtime authority stays server-side |
 | Release | Development tarball pinned to a public API commit | Matching consumer updates and the exact RC conformance artifact |
@@ -100,8 +100,8 @@ Implemented reservation signatures are `reserve({ featureId, value, operationId,
 `confirm({ reservationId, value, operationId })`, `release({ reservationId, operationId })`,
 `getReservation(reservationId)`, each with final request options and the same bound account/entity
 scope. Finalization verifies scope with a state read before dispatch, within the original call
-deadline and retry budget. `track({ featureId, value, operationId, occurredAt? })` remains a target. Reserve's value is an upper bound,
-confirm's is positive actual usage within it, and zero actual usage uses release. The target `track` returns a receipt or a typed error, with no authorization verdict.
+deadline and retry budget. `track({ featureId, value, operationId, occurredAt?, dimensions? })` uses the same recovery path. Reserve's value is an upper bound,
+confirm's is positive actual usage within it, and zero actual usage uses release. `track` returns a receipt or a typed error, with no authorization verdict.
 
 Commercial target calls are `account.commercial.preview(input, options?)` and
 `account.commercial.execute({ previewToken, operationId }, options?)`; result and action unions

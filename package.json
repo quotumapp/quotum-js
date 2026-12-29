@@ -1,6 +1,6 @@
 {
 	"name": "@quotumapp/sdk",
-	"version": "0.1.0-rc.4",
+	"version": "0.1.0-dev.5",
 	"description": "Quotum billing SDK for JavaScript and TypeScript backends",
 	"type": "module",
 	"license": "Apache-2.0",
