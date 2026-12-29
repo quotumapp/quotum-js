@@ -11,6 +11,7 @@ import type {
 import {
 	identifier,
 	knownKeys,
+	nullableString,
 	object,
 	protocol,
 	segment,
@@ -24,11 +25,26 @@ function id(v: string) {
 	if (!uuid(v)) invalid("Expected a schedule or operation UUID");
 	return v.toLowerCase();
 }
+function validItem(item: unknown) {
+	return (
+		object(item) &&
+		string(item.key) &&
+		Number.isSafeInteger(item.quantity) &&
+		Number.isSafeInteger(item.unitAmountMinor) &&
+		string(item.interval) &&
+		Number.isSafeInteger(item.intervalCount)
+	);
+}
 function quote(v: unknown) {
 	if (
 		!object(v) ||
-		!["set", "release", "end"].includes(String(v.action)) ||
-		!["base", "addon"].includes(String(v.planKind)) ||
+		!string(v.action) ||
+		!["set", "release", "end"].includes(v.action) ||
+		!(v.scheduleId === null || uuid(v.scheduleId)) ||
+		!nullableString(v.externalSubscriptionId) ||
+		!(v.endsAt === null || timestamp(v.endsAt)) ||
+		!string(v.planKind) ||
+		!["base", "addon"].includes(v.planKind) ||
 		!string(v.currency) ||
 		!Array.isArray(v.phases) ||
 		v.phases.length > 10 ||
@@ -44,23 +60,23 @@ function quote(v: unknown) {
 			!(p.endsAt === null || timestamp(p.endsAt)) ||
 			!(p.recurringMinor === null || Number.isSafeInteger(p.recurringMinor)) ||
 			!Array.isArray(p.items) ||
-			!p.items.length
+			!p.items.length ||
+			!p.items.every(validItem) ||
+			!string(p.prorationBehavior) ||
+			!["none", "always_invoice", "create_prorations"].includes(p.prorationBehavior)
 		)
 			protocol();
 	}
 }
-export function validateSchedulePreview(
-	intent: CommercialInput["intent"],
-	v: Record<string, unknown>,
-) {
-	if (intent.kind !== "subscription_schedule" && intent.kind !== "subscription_composite") return;
-	if (
-		v.action !== intent.kind ||
-		!Array.isArray(v.schedules) ||
-		v.schedules.length !== (intent.kind === "subscription_schedule" ? 1 : intent.changes.length)
-	)
-		protocol();
-	v.schedules.forEach(quote);
+export function schedulePreviewValidator(intent: CommercialInput["intent"]) {
+	const kind = intent.kind;
+	if (kind !== "subscription_schedule" && kind !== "subscription_composite") return;
+	const count = kind === "subscription_schedule" ? 1 : intent.changes.length;
+	return (v: Record<string, unknown>) => {
+		if (v.action !== kind || !Array.isArray(v.schedules) || v.schedules.length !== count)
+			protocol();
+		v.schedules.forEach(quote);
+	};
 }
 export function validateReceipt(v: Record<string, unknown>) {
 	if (
@@ -71,7 +87,8 @@ export function validateReceipt(v: Record<string, unknown>) {
 		v.scheduleIds.length > 10 ||
 		!v.scheduleIds.every(uuid) ||
 		new Set(v.scheduleIds).size !== v.scheduleIds.length ||
-		!["applied", "pending", "partial", "failed", "requires_review"].includes(String(v.status))
+		!string(v.status) ||
+		!["applied", "pending", "partial", "failed", "requires_review"].includes(v.status)
 	)
 		protocol();
 	return v.scheduleIds;
@@ -82,7 +99,10 @@ function record(v: unknown): SubscriptionSchedule {
 		!uuid(v.scheduleId) ||
 		!uuid(v.operationId) ||
 		!timestamp(v.updatedAt) ||
+		!nullableString(v.providerScheduleId) ||
+		!nullableString(v.issue) ||
 		!Number.isInteger(v.step) ||
+		!string(v.status) ||
 		![
 			"pending",
 			"processing",
@@ -93,7 +113,7 @@ function record(v: unknown): SubscriptionSchedule {
 			"cancelled",
 			"failed",
 			"requires_review",
-		].includes(String(v.status))
+		].includes(v.status)
 	)
 		protocol();
 	quote(v);

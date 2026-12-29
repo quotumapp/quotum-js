@@ -132,3 +132,69 @@ it("rejects crossed operation IDs, incomplete schedules and malformed receipts",
 	}).account("a");
 	await expect(a.commercial.execute({ previewToken: "a" }, "key")).rejects.toThrow();
 });
+
+it("validates the submitted composite count even after the caller edits its draft", async () => {
+	const other = crypto.randomUUID();
+	const intent: ScheduleIntent = {
+		kind: "subscription_composite",
+		changes: [
+			{ action: "release", scheduleId },
+			{ action: "release", scheduleId: other },
+		],
+	};
+	const client = createQuotum({
+		baseUrl,
+		apiKey: "app",
+		fetch: async (_url, init) => {
+			expect(JSON.parse(String(init.body)).intent.changes).toHaveLength(2);
+			intent.changes.push({ action: "end", externalSubscriptionId: "sub_late" });
+			return ok({
+				billingAccountId: "a",
+				action: "subscription_composite",
+				previewToken: "good",
+				schedules: [record, { ...record, scheduleId: other }],
+			});
+		},
+	}).account("a");
+	expect((await client.commercial.preview({ intent })).previewToken).toBe("good");
+});
+it("validates item details, phase proration and all required nullable schedule fields", async () => {
+	const item = {
+		key: "seats",
+		quantity: 5,
+		unitAmountMinor: 1200,
+		interval: "month",
+		intervalCount: 1,
+	};
+	const phase = {
+		planKey: "team",
+		planVersionId: "1",
+		startsAt: "now",
+		endsAt: null,
+		recurringMinor: 6000,
+		prorationBehavior: "none",
+		items: [item],
+	};
+	const good = { ...record, action: "set", status: "active", phases: [phase] };
+	const get = (data: unknown) =>
+		createQuotum({ baseUrl, apiKey: "app", fetch: async () => ok(data) })
+			.account("a")
+			.schedules.get(scheduleId);
+	expect(await get(good)).toMatchObject(good);
+	for (const bad of [
+		{ ...good, endsAt: undefined },
+		{ ...good, externalSubscriptionId: 3 },
+		{ ...good, providerScheduleId: undefined },
+		{ ...good, issue: 42 },
+		{ ...good, phases: [{ ...phase, prorationBehavior: "unknown" }] },
+		...[
+			null,
+			{ ...item, key: null },
+			{ ...item, quantity: "x" },
+			{ ...item, unitAmountMinor: null },
+			{ ...item, interval: 7 },
+			{ ...item, intervalCount: undefined },
+		].map((x) => ({ ...good, phases: [{ ...phase, items: [x] }] })),
+	])
+		await expect(get(bad)).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+});

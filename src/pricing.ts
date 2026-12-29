@@ -1,6 +1,6 @@
 import { invalid } from "./errors.js";
 import { operationIdentifier } from "./reservations.js";
-import { operatorSchedules, validateReceipt, validateSchedulePreview } from "./schedules.js";
+import { operatorSchedules, schedulePreviewValidator, validateReceipt } from "./schedules.js";
 import { Transport } from "./transport.js";
 import type {
 	AccountHandle,
@@ -133,6 +133,7 @@ export function commercial(
 			knownKeys(input, ["intent"]);
 			if (!object(input.intent) || !string(input.intent.kind))
 				invalid("Expected a commercial intent");
+			const validatePreview = schedulePreviewValidator(input.intent);
 			return transport.send(
 				{
 					path: `${path}/preview`,
@@ -145,7 +146,7 @@ export function commercial(
 							!string(value.previewToken)
 						)
 							protocol();
-						validateSchedulePreview(input.intent, value);
+						validatePreview?.(value);
 						return value as unknown as CommercialPreview;
 					},
 				},
