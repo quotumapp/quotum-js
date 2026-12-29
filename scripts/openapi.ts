@@ -88,6 +88,13 @@ const implemented = new Map([
 	],
 ]);
 for (const operation of [
+	"executePricing",
+	"getPricing",
+	"previewPricing",
+	"simulatePricing",
+	"getV1Catalog",
+	"postV1BillingAccountsByBillingAccountIdCommercialActions",
+	"postV1BillingAccountsByBillingAccountIdCommercialActionsPreview",
 	"getV1AdminCustomers",
 	"getV1CustomerProfile",
 	"patchV1CustomerProfile",

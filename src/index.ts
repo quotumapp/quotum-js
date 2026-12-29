@@ -2,11 +2,18 @@ export { createQuotum } from "./client.js";
 export type { OperationIdentity, QuotumErrorOptions } from "./errors.js";
 export { QuotumAmbiguousOperationError, QuotumError } from "./errors.js";
 export type { operations as HttpOperations, paths as HttpPaths } from "./generated/http.js";
+export { createOperator } from "./pricing.js";
 export type {
 	AccountHandle,
 	BillingAccount,
+	Catalog,
+	CatalogFilters,
 	CheckInput,
 	CheckResult,
+	CommercialExecution,
+	CommercialInput,
+	CommercialPreview,
+	CommercialResult,
 	ConfirmInput,
 	ConfirmResult,
 	ConsumeInput,
@@ -16,6 +23,7 @@ export type {
 	CustomerFilters,
 	CustomerProfile,
 	CustomerUpdate,
+	Dimensions,
 	Entity,
 	EntityHandle,
 	EntityUpdate,
@@ -23,6 +31,11 @@ export type {
 	Fetch,
 	GetOperationInput,
 	OperationResult,
+	Operator,
+	OperatorOptions,
+	PricingExecution,
+	PricingReview,
+	PricingStatus,
 	Quotum,
 	QuotumOptions,
 	ReceiptDeductionPage,
@@ -33,6 +46,8 @@ export type {
 	Reservation,
 	ReserveInput,
 	ReserveResult,
+	Simulation,
+	SimulationInput,
 	UsageHandle,
 	UsageOperation,
 	UsageOutcomes,

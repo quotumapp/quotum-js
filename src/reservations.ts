@@ -13,8 +13,10 @@ import type {
 import {
 	consumeResult,
 	decimal,
+	dimensionBody,
 	identifier,
 	knownKeys,
+	matchesDimensions,
 	metered,
 	nullableString,
 	numeric,
@@ -74,7 +76,12 @@ export function usageOutcome<K extends UsageOperation>(
 	value: unknown,
 	operationId: string,
 	entityId: string | null,
-	expected: { featureId?: string; reservationId?: string; value?: string } = {},
+	expected: {
+		featureId?: string;
+		reservationId?: string;
+		value?: string;
+		dimensions?: Record<string, unknown>;
+	} = {},
 ): UsageOutcomes[K] {
 	if (operation === "consume")
 		return consumeResult(value, operationId, entityId, expected) as UsageOutcomes[K];
@@ -100,6 +107,7 @@ export function usageOutcome<K extends UsageOperation>(
 		if (!metered(value, expected.value)) protocol();
 		if (operation === "reserve") {
 			if (
+				!matchesDimensions(value, expected.dimensions) ||
 				!verdict(value) ||
 				(value.allowed
 					? value.status !== "active" || !string(value.reservationId) || !timestamp(value.expiresAt)
@@ -172,8 +180,9 @@ export function reservationMethods(
 	};
 	return {
 		reserve: async (input: ReserveInput, request?: RequestOptions) => {
-			knownKeys(input, ["featureId", "value", "operationId", "expiresInSeconds"]);
+			knownKeys(input, ["featureId", "value", "operationId", "dimensions", "expiresInSeconds"]);
 			const featureId = identifier(input.featureId, "featureId", 120);
+			const selection = dimensionBody(input.dimensions);
 			const value = decimal(input.value);
 			const operationId = operationIdentifier(input.operationId);
 			if (
@@ -190,6 +199,7 @@ export function reservationMethods(
 					body: {
 						featureId,
 						value,
+						...selection,
 						...(entityId === null ? {} : { entityId }),
 						...(input.expiresInSeconds === undefined
 							? {}
@@ -197,7 +207,11 @@ export function reservationMethods(
 					},
 					operation: { billingAccountId, entityId, operation: "reserve", operationId, featureId },
 					validate: (result) =>
-						usageOutcome("reserve", result, operationId, entityId, { featureId, value }),
+						usageOutcome("reserve", result, operationId, entityId, {
+							featureId,
+							value,
+							...selection,
+						}),
 				},
 				request,
 			);

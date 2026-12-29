@@ -4,12 +4,39 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-This branch previews customer management, known-cost usage and AI reservations for
-[Quotum v0.45.0](https://github.com/quotumapp/quotum/releases/tag/v0.45.0).
-The published rc.2 package predates customer management. Use a local build of this branch for the new methods.
+This branch previews dimensional pricing, multi-currency price books, customer management, known-cost usage and AI reservations for
+[Quotum v0.46.0](https://github.com/quotumapp/quotum/releases/tag/v0.46.0).
+The published rc.2 package predates pricing and customer management. Use a local build of this branch for the new methods.
 [`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
 remain [planned](SURFACE.md).
+
+## Pricing preview
+
+Send the same typed dimensions to check, consume and reserve. Confirm a reservation by
+ID and quantity. Its saved rate applies even if the published catalog changes.
+
+```ts
+const account = quotum.account("acme");
+const meter = { featureId: "gpu_hours", value: "10", dimensions: {gpu: "H100", spot: true} };
+const decision = await account.check(meter);
+if (decision.kind === "metered") console.log(decision.pricing, decision.rated);
+const book = await quotum.catalog.list({ provider: "stripe", channel: "web" });
+const status = await quotum.pricing.get({billingAccountId: "acme"});
+const preview = await account.commercial.preview({
+  intent: {kind: "checkout_plan", planKey: "premium", currency: "EUR"},
+});
+// After the customer accepts the preview, use a stable key for this purchase.
+await account.commercial.execute({ previewToken: preview.previewToken }, purchaseId);
+```
+
+Use `quotum.pricing.simulate({catalog, featureKey, quantity, dimensions})` for a draft.
+Include a plan key and currency to quote overage. In an authorized operator service,
+import `createOperator` and pass `{baseUrl, apiKey, operatorKey, actor}`. Review the result of
+`operator.pricing.preview({})` before calling `operator.pricing.execute({reviewHash}, key)`.
+To reconcile mixed paid history, include the same billing account ID and currency in
+both calls. Each environment needs its own review. See the
+[pricing guide](https://github.com/quotumapp/quotum/blob/v0.46.0/docs/pricing.md).
 
 ## Installation
 

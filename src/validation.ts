@@ -14,6 +14,31 @@ export function identifier(value: unknown, name: string, max = 200): string {
 		);
 	return value;
 }
+export function dimensionBody(input: unknown) {
+	if (input === undefined) return {};
+	if (
+		!object(input) ||
+		![Object.prototype, null].includes(Object.getPrototypeOf(input)) ||
+		Object.keys(input).length > 8
+	)
+		invalid("Expected up to eight dimensions");
+	const dimensions: Record<string, string | boolean | number> = {};
+	for (const [key, value] of Object.entries(input)) {
+		if (
+			!/^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$/u.test(key) ||
+			key === "constructor" ||
+			key === "prototype" ||
+			!(
+				typeof value === "boolean" ||
+				(typeof value === "string" && value.length > 0 && value.length <= 120) ||
+				(typeof value === "number" && Number.isSafeInteger(value))
+			)
+		)
+			invalid("Invalid dimension name or value");
+		dimensions[key] = value;
+	}
+	return { dimensions };
+}
 export function segment(value: string): string {
 	// URL parsing normalizes these even when percent encoded. Never address a different resource.
 	if (value === "." || value === "..") invalid("A path identifier cannot be a dot segment");
@@ -117,15 +142,28 @@ export function verdict(value: Record<string, unknown>): boolean {
 		)
 	);
 }
+// Pricing may include catalog defaults in addition to the explicit selection.
+export function matchesDimensions(
+	value: Record<string, unknown>,
+	requested?: Record<string, unknown>,
+): boolean {
+	if (!requested || value.pricing == null) return true;
+	if (!object(value.pricing) || !object(value.pricing.dimensions)) return false;
+	const applied = value.pricing.dimensions;
+	return Object.entries(requested).every(
+		([key, v]) => Object.hasOwn(applied, key) && applied[key] === v,
+	);
+}
 export function consumeResult(
 	value: unknown,
 	operationId: string,
 	entityId: string | null,
-	expected: { featureId?: string; value?: string } = {},
+	expected: { featureId?: string; value?: string; dimensions?: Record<string, unknown> } = {},
 ): ConsumeResult {
 	if (
 		!object(value) ||
 		!metered(value, expected.value) ||
+		!matchesDimensions(value, expected.dimensions) ||
 		!verdict(value) ||
 		value.operation !== "consume" ||
 		value.operationId !== operationId ||

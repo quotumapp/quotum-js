@@ -1,5 +1,6 @@
 import { contactBody, directory, editBody, entityMethods, profileResult } from "./customers.js";
 import { invalid } from "./errors.js";
+import { commercial, publicPricing } from "./pricing.js";
 import {
 	operationIdentifier as operationId,
 	reservationMethods,
@@ -30,6 +31,7 @@ import type {
 import {
 	consumeResult,
 	decimal,
+	dimensionBody,
 	identifier,
 	knownKeys,
 	metered,
@@ -63,8 +65,8 @@ function usageBody(input: CheckInput, entityId: string | null, consume = false) 
 	knownKeys(
 		input,
 		consume
-			? ["featureId", "value", "occurredAt", "operationId"]
-			: ["featureId", "value", "occurredAt"],
+			? ["featureId", "value", "dimensions", "occurredAt", "operationId"]
+			: ["featureId", "value", "dimensions", "occurredAt"],
 	);
 	const featureId = identifier(input.featureId, "featureId", 120);
 	const value = input.value === undefined ? undefined : decimal(input.value);
@@ -82,6 +84,7 @@ function usageBody(input: CheckInput, entityId: string | null, consume = false) 
 	}
 	return {
 		featureId,
+		...dimensionBody(input.dimensions),
 		...(value === undefined ? {} : { value }),
 		...(entityId === null ? {} : { entityId }),
 		...(occurredAt === undefined ? {} : { occurredAt }),
@@ -248,12 +251,14 @@ export function createQuotum(options: QuotumOptions): Quotum {
 		};
 	};
 	return Object.freeze({
+		...publicPricing(transport),
 		support: Object.freeze({ customers: directory(transport) }),
 		account: (billingAccountId: string): AccountHandle => {
 			const id = identifier(billingAccountId, "billingAccountId");
 			const path = `/v1/billing-accounts/${segment(id)}`;
 			return Object.freeze({
 				...usage(id, null),
+				commercial: commercial(transport, id, path),
 				createWithProfile: async (input: CustomerDetails, request?: RequestOptions) =>
 					transport.send(
 						{

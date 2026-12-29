@@ -1,4 +1,8 @@
 {
+  "executePricing": "operator.pricing.execute",
+  "getPricing": "quotum.pricing.get",
+  "previewPricing": "operator.pricing.preview",
+  "simulatePricing": "quotum.pricing.simulate",
   "deleteV1AdminContractsByBillingAccountIdByContractId": "operator.account.contracts.remove",
   "deleteV1AdminWebhookEndpointsByEndpointId": "operator.webhookEndpoints.remove",
   "deleteV1BillingAccountsByBillingAccountIdLicenseAssignmentsByAssignmentId": "account.licenses.revoke",
