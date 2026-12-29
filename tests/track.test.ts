@@ -114,3 +114,36 @@ it("refuses malformed reports locally and propagates unsupported policy without 
 	});
 	expect(calls).toBe(1);
 });
+it("checks pricing on direct and recovered reports even without requested dimensions", async () => {
+	const plain = { featureId: "tokens", operationId: "job", value: "5" };
+	const { pricing, ...unpriced } = reported;
+	for (const report of [unpriced, reported]) {
+		expect(await client(async () => ok(report)).track(plain)).toEqual(report);
+	}
+	for (const invalid of [
+		42,
+		null,
+		{ dimensions: {} },
+		{ ...pricing, dimensions: { region: [] } },
+		{ ...pricing, multipliers: [{ key: "gpu" }] },
+		{ ...pricing, ratePerUnit: 1 },
+		{ ...pricing, revision: 0.5 },
+		{ ...pricing, amountMinor: 1 },
+	]) {
+		const outcome = { ...reported, pricing: invalid };
+		const calls: string[] = [];
+		const account = client(async (_url, init) => {
+			calls.push(init.method ?? "GET");
+			if (init.method === "POST") return ok(outcome);
+			return ok({
+				operation: "track",
+				operationId: "job",
+				status: "completed",
+				outcome,
+				completedAt: reported.recordedAt,
+			});
+		});
+		await expect(account.track(plain)).rejects.toBeInstanceOf(QuotumAmbiguousOperationError);
+		expect(calls).toEqual(["POST", "GET"]);
+	}
+});

@@ -71,6 +71,33 @@ export function reservationResult(
 	return value as unknown as Reservation;
 }
 
+function trackPricing(value: unknown): boolean {
+	const rate = (v: unknown) => string(v) && v.length > 0 && v.length <= 80;
+	return (
+		object(value) &&
+		object(value.dimensions) &&
+		Object.values(value.dimensions).every(
+			(v) =>
+				typeof v === "boolean" ||
+				Number.isInteger(v) ||
+				(string(v) && v.length > 0 && v.length <= 120),
+		) &&
+		nullableString(value.rule) &&
+		(value.revision === null || Number.isInteger(value.revision)) &&
+		rate(value.ratePerUnit) &&
+		Array.isArray(value.multipliers) &&
+		value.multipliers.every(
+			(item) =>
+				object(item) &&
+				string(item.key) &&
+				/^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$/u.test(item.key) &&
+				rate(item.factor),
+		) &&
+		(!Object.hasOwn(value, "amountMinor") || string(value.amountMinor)) &&
+		(!Object.hasOwn(value, "currency") || string(value.currency))
+	);
+}
+
 export function usageOutcome<K extends UsageOperation>(
 	operation: K,
 	value: unknown,
@@ -113,9 +140,9 @@ export function usageOutcome<K extends UsageOperation>(
 				!string(value.receiptId) ||
 				!string(value.usageEventId) ||
 				!timestamp(value.recordedAt) ||
-				(expected.dimensions &&
-					Object.keys(expected.dimensions).length > 0 &&
-					value.pricing == null) ||
+				(Object.hasOwn(value, "pricing")
+					? !trackPricing(value.pricing)
+					: expected.dimensions && Object.keys(expected.dimensions).length > 0) ||
 				!matchesDimensions(value, expected.dimensions)
 			)
 				protocol();
