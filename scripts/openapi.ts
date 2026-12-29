@@ -89,6 +89,8 @@ const implemented = new Map([
 ]);
 for (const operation of [
 	"listSubscriptionSchedules",
+	"getV1BillingAccountsByBillingAccountIdUsageEvents",
+	"getV1BillingAccountsByBillingAccountIdUsageSeries",
 	"getSubscriptionSchedule",
 	"getScheduleOperation",
 	"retryScheduleOperation",

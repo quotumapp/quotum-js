@@ -8,6 +8,7 @@ import type { Fetch, QuotumOptions, RequestOptions } from "./types.js";
 import { identifier, object, protocol, segment, timestamp } from "./validation.js";
 
 interface RequestSpec<T> {
+	envelope?: boolean;
 	method?: "GET" | "POST" | "PUT" | "PATCH";
 	path: string;
 	body?: object;
@@ -253,7 +254,7 @@ export class Transport {
 			}
 			if (!object(payload) || payload.success !== true || !Object.hasOwn(payload, "data"))
 				protocol();
-			return payload.data;
+			return spec.envelope ? payload : payload.data;
 		};
 		const run = async (): Promise<T> => {
 			let retriesUsed = 0;

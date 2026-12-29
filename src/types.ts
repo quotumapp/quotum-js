@@ -159,7 +159,40 @@ export type ScheduleIntent = Extract<
 	{ kind: "subscription_schedule" | "subscription_composite" }
 >;
 export type ScheduleReceipt = Extract<CommercialResult, { kind: "subscription_schedule" }>;
+type SeriesResponse =
+	operations["getV1BillingAccountsByBillingAccountIdUsageSeries"]["responses"][200]["content"]["application/json"];
+export type UsagePoint = SeriesResponse["data"][number];
+export type UsageEvent = Data<
+	operations["getV1BillingAccountsByBillingAccountIdUsageEvents"]
+>[number];
+export type UsageSeriesPage = SeriesResponse["meta"] & {
+	items: UsagePoint[];
+	nextCursor: string | null;
+};
+export type UsageEventPage = { items: UsageEvent[]; nextCursor: string | null };
+interface AnalyticsFilters {
+	featureKey?: string;
+	walletFeatureKey?: string;
+	entityId?: string;
+	accountOnly?: true;
+	dimensions?: Record<string, string | boolean | number | null>;
+	from?: string;
+	to?: string;
+	limit?: number;
+	cursor?: string;
+}
+export interface UsageSeriesInput extends AnalyticsFilters {
+	interval?: SeriesResponse["meta"]["interval"];
+	groupBy?: "entity" | `dimension.${string}`;
+}
+export interface UsageEventsInput extends AnalyticsFilters {
+	operation?: UsageEvent["operation"];
+}
 export interface AccountHandle extends UsageHandle {
+	readonly usage: {
+		series(input?: UsageSeriesInput, options?: RequestOptions): Promise<UsageSeriesPage>;
+		listEvents(input?: UsageEventsInput, options?: RequestOptions): Promise<UsageEventPage>;
+	};
 	readonly schedules: {
 		list(
 			input?: { limit?: number; cursor?: string },
