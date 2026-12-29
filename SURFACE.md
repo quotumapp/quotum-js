@@ -162,7 +162,7 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.alerts.create | application | planned | `POST /v1/billing-accounts/{billingAccountId}/usage-alerts` |
 | account.check / entity.check | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/check` |
 | account.consume / entity.consume | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/consume` |
-| account.usage.listEvents | application | planned | `GET /v1/billing-accounts/{billingAccountId}/usage/events` |
+| account.usage.listEvents | application | preview | `GET /v1/billing-accounts/{billingAccountId}/usage/events` |
 | account.usage.correct | application | planned | `POST /v1/billing-accounts/{billingAccountId}/usage/events/{usageEventId}/corrections` |
 | account.getOperation / entity.getOperation | application | preview | `GET /v1/billing-accounts/{billingAccountId}/usage/operations/{operation}/{operationId}` |
 | account.getReceipt / entity.getReceipt | application | preview | `GET /v1/billing-accounts/{billingAccountId}/usage/receipts/{receiptId}` |
@@ -171,7 +171,7 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.getReservation / entity.getReservation | application | preview | `GET /v1/billing-accounts/{billingAccountId}/usage/reservations/{reservationId}` |
 | account.confirm / entity.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/reservations/{reservationId}/confirm` |
 | account.release / entity.release | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/reservations/{reservationId}/release` |
-| account.usage.series | application | planned | `GET /v1/billing-accounts/{billingAccountId}/usage/series` |
+| account.usage.series | application | preview | `GET /v1/billing-accounts/{billingAccountId}/usage/series` |
 | quotum.catalog.list | application | preview | `GET /v1/catalog` |
 | quotum.pricing.get | application | preview | `GET /v1/pricing` |
 | quotum.pricing.simulate | application | preview | `POST /v1/pricing/simulate` |

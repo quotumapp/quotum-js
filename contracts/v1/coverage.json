@@ -1196,7 +1196,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/usage/events",
     "operationId": "getV1BillingAccountsByBillingAccountIdUsageEvents",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.usage.listEvents"
   },
   {
@@ -1268,7 +1268,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/usage/series",
     "operationId": "getV1BillingAccountsByBillingAccountIdUsageSeries",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.usage.series"
   },
   {

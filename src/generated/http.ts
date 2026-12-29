@@ -8246,6 +8246,9 @@ export interface components {
         };
         getV1BillingAccountsByBillingAccountIdUsageEventsResponse200: {
             data: {
+                dimensions?: {
+                    [key: string]: string | number | boolean;
+                };
                 effectiveAt: string;
                 entityId: null | string;
                 featureKey: string;
@@ -8260,7 +8263,9 @@ export interface components {
                 operation: "consume" | "confirm" | "correction";
                 quantity: string;
                 recordedAt: string;
+                walletFeatureKey?: string;
                 walletQuantity: string;
+                walletUnit?: string;
             }[];
             pagination: {
                 nextCursor: null | string;
@@ -8709,14 +8714,19 @@ export interface components {
                 eventCount: number;
                 featureKey: string;
                 featureUnit: string;
+                groupValue?: string | number | boolean | null;
                 periodStart: string;
                 quantity: string;
+                walletFeatureKey?: string;
                 walletQuantity: string;
+                walletUnit?: string;
             }[];
             meta: {
                 from: string;
                 /** @enum {string} */
-                interval: "hour" | "day";
+                interval: "hour" | "day" | "week" | "month";
+                nextCursor?: string | null;
+                retainedFrom?: string;
                 to: string;
             };
             /** @enum {boolean} */
@@ -11649,6 +11659,7 @@ export interface components {
         PathSessionId: string;
         PathTrialId: string;
         PathUsageEventId: string;
+        QueryAccountOnly: "true";
         QueryActive: "true" | "false";
         QueryBatchId: string;
         QueryBillingAccountId: string;
@@ -11659,7 +11670,9 @@ export interface components {
         QueryCursor2: string | null;
         QueryCursor3: string;
         QueryCursor4: string;
+        QueryCursor5: string;
         QueryCustomerId: string;
+        QueryDimensions: string;
         QueryEndpointId: string;
         QueryEntitlementKey: string;
         QueryEntityId: string;
@@ -11672,14 +11685,16 @@ export interface components {
         QueryFeatureKey: string;
         QueryFrom: string;
         QueryFrom2: string;
+        QueryGroupBy: string;
         QueryIncludeArchived: "true" | "false";
         QueryIncludeRawPayload: "true" | "false";
-        QueryInterval: "hour" | "day";
+        QueryInterval: "hour" | "day" | "week" | "month";
         QueryLimit: number;
         QueryLimit2: number;
         QueryLimit3: number;
         QueryLimit4: number;
-        QueryLimit5: string;
+        QueryLimit5: number;
+        QueryLimit6: string;
         QueryNeedsAttention: "true" | "false";
         QueryOperation: "consume" | "confirm" | "correction";
         QueryOrderId: string;
@@ -11707,6 +11722,7 @@ export interface components {
         QueryTo: string;
         QueryTo2: string;
         QueryTransactionId: string;
+        QueryWalletFeatureKey: string;
     };
     requestBodies: {
         postV1AdminCatalogPreviewRequest: {
@@ -18695,7 +18711,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["QueryCursor3"];
-                limit?: components["parameters"]["QueryLimit5"];
+                limit?: components["parameters"]["QueryLimit6"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -18923,13 +18939,16 @@ export interface operations {
     merchantGetV1BillingAccountsByBillingAccountIdUsageEvents: {
         parameters: {
             query?: {
+                accountOnly?: components["parameters"]["QueryAccountOnly"];
                 cursor?: components["parameters"]["QueryCursor"];
-                entityId?: components["parameters"]["QueryEntityId2"];
+                dimensions?: components["parameters"]["QueryDimensions"];
+                entityId?: components["parameters"]["QueryEntityId"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
                 limit?: components["parameters"]["QueryLimit2"];
                 operation?: components["parameters"]["QueryOperation"];
                 to?: components["parameters"]["QueryTo2"];
+                walletFeatureKey?: components["parameters"]["QueryWalletFeatureKey"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -19035,7 +19054,7 @@ export interface operations {
     merchantGetV1BillingAccountsByBillingAccountIdUsageOperationsByOperationByOperationId: {
         parameters: {
             query?: {
-                entityId?: components["parameters"]["QueryEntityId"];
+                entityId?: components["parameters"]["QueryEntityId2"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -19082,10 +19101,17 @@ export interface operations {
     merchantGetV1BillingAccountsByBillingAccountIdUsageSeries: {
         parameters: {
             query?: {
+                accountOnly?: components["parameters"]["QueryAccountOnly"];
+                cursor?: components["parameters"]["QueryCursor4"];
+                dimensions?: components["parameters"]["QueryDimensions"];
+                entityId?: components["parameters"]["QueryEntityId"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
+                groupBy?: components["parameters"]["QueryGroupBy"];
                 interval?: components["parameters"]["QueryInterval"];
+                limit?: components["parameters"]["QueryLimit5"];
                 to?: components["parameters"]["QueryTo2"];
+                walletFeatureKey?: components["parameters"]["QueryWalletFeatureKey"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -19689,7 +19715,7 @@ export interface operations {
     merchantGetV1AdminCustomers: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor4"];
+                cursor?: components["parameters"]["QueryCursor5"];
                 from?: components["parameters"]["QueryFrom2"];
                 limit?: components["parameters"]["QueryLimit"];
                 planKey?: components["parameters"]["QueryPlanKey"];
@@ -21435,7 +21461,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 cursor?: components["parameters"]["QueryCursor"];
-                entityId?: components["parameters"]["QueryEntityId2"];
+                entityId?: components["parameters"]["QueryEntityId"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
                 limit?: components["parameters"]["QueryLimit2"];
@@ -27686,7 +27712,7 @@ export interface operations {
     getV1AdminCustomers: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor4"];
+                cursor?: components["parameters"]["QueryCursor5"];
                 from?: components["parameters"]["QueryFrom2"];
                 limit?: components["parameters"]["QueryLimit"];
                 planKey?: components["parameters"]["QueryPlanKey"];
@@ -30451,7 +30477,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 cursor?: components["parameters"]["QueryCursor"];
-                entityId?: components["parameters"]["QueryEntityId2"];
+                entityId?: components["parameters"]["QueryEntityId"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
                 limit?: components["parameters"]["QueryLimit2"];
@@ -33683,7 +33709,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: components["parameters"]["QueryCursor3"];
-                limit?: components["parameters"]["QueryLimit5"];
+                limit?: components["parameters"]["QueryLimit6"];
             };
             header?: never;
             path: {
@@ -34531,13 +34557,16 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdUsageEvents: {
         parameters: {
             query?: {
+                accountOnly?: components["parameters"]["QueryAccountOnly"];
                 cursor?: components["parameters"]["QueryCursor"];
-                entityId?: components["parameters"]["QueryEntityId2"];
+                dimensions?: components["parameters"]["QueryDimensions"];
+                entityId?: components["parameters"]["QueryEntityId"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
                 limit?: components["parameters"]["QueryLimit2"];
                 operation?: components["parameters"]["QueryOperation"];
                 to?: components["parameters"]["QueryTo2"];
+                walletFeatureKey?: components["parameters"]["QueryWalletFeatureKey"];
             };
             header?: never;
             path: {
@@ -34641,7 +34670,7 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdUsageOperationsByOperationByOperationId: {
         parameters: {
             query?: {
-                entityId?: components["parameters"]["QueryEntityId"];
+                entityId?: components["parameters"]["QueryEntityId2"];
             };
             header?: never;
             path: {
@@ -34687,7 +34716,7 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdUsageReceiptsByReceiptId: {
         parameters: {
             query?: {
-                entityId?: components["parameters"]["QueryEntityId"];
+                entityId?: components["parameters"]["QueryEntityId2"];
             };
             header?: never;
             path: {
@@ -34793,7 +34822,7 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: string;
-                entityId?: components["parameters"]["QueryEntityId"];
+                entityId?: components["parameters"]["QueryEntityId2"];
                 limit?: number;
             };
             header?: never;
@@ -35085,10 +35114,17 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdUsageSeries: {
         parameters: {
             query?: {
+                accountOnly?: components["parameters"]["QueryAccountOnly"];
+                cursor?: components["parameters"]["QueryCursor4"];
+                dimensions?: components["parameters"]["QueryDimensions"];
+                entityId?: components["parameters"]["QueryEntityId"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
+                groupBy?: components["parameters"]["QueryGroupBy"];
                 interval?: components["parameters"]["QueryInterval"];
+                limit?: components["parameters"]["QueryLimit5"];
                 to?: components["parameters"]["QueryTo2"];
+                walletFeatureKey?: components["parameters"]["QueryWalletFeatureKey"];
             };
             header?: never;
             path: {

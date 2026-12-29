@@ -268,6 +268,47 @@ export async function exercise(createQuotum, QuotumAmbiguousOperationError) {
 		);
 	}
 
+	const { usage } = createQuotum({
+		baseUrl: "https://example.test",
+		apiKey: "fake-test-key",
+		fetch: async (url) => {
+			const parsed = new URL(url);
+			assert(
+				parsed.searchParams.get("dimensions") === '{"spot":false}',
+				"preserve typed usage filter",
+			);
+			const meta = {
+				interval: "week",
+				from: "2026-10-05T00:00:00Z",
+				to: "2026-10-12T00:00:00Z",
+				nextCursor: "more",
+			};
+			const row = {
+				quantity: "-2.000000001",
+				featureKey: "tokens",
+				featureUnit: "token",
+				walletQuantity: "-0.1",
+				walletFeatureKey: "credits",
+				walletUnit: "credit",
+				periodStart: meta.from,
+				eventCount: 1,
+				groupValue: null,
+			};
+			return Response.json(
+				parsed.pathname.endsWith("/series")
+					? { success: true, data: [row], meta }
+					: { success: true, data: [], pagination: { nextCursor: null } },
+			);
+		},
+	}).account("payer");
+	const filters = { featureKey: "tokens", dimensions: { spot: false } };
+	const summary = await usage.series({ ...filters, interval: "week", groupBy: "entity" });
+	assert(
+		summary.nextCursor === "more" && summary.items[0].quantity === "-2.000000001",
+		"exact signed series page",
+	);
+	const events = await usage.listEvents({ ...filters, accountOnly: true });
+	assert(events.nextCursor === null, "usage event pagination");
 	const originalFetch = globalThis.fetch;
 	try {
 		globalThis.fetch = async function () {

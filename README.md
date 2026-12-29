@@ -4,12 +4,45 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-This preview supports subscription schedules, composite changes, dimensional pricing, multi-currency price books, customer management, known-cost usage and AI reservations for
-[Quotum v0.47.0](https://github.com/quotumapp/quotum/releases/tag/v0.47.0).
+Use SDK `0.1.0-rc.4` with [Quotum v0.48.0](https://github.com/quotumapp/quotum/releases/tag/v0.48.0)
+for customer usage analytics. This preview also supports subscription schedules, composite
+changes, dimensional pricing, multi-currency price books, customer management, known-cost usage
+and AI reservations.
 Use the matching API and worker release for scheduling and operator recovery.
-[`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
+[`contracts/v1/source.json`](contracts/v1/source.json) records the API revision and digest. A `workingTree` entry identifies a local preview.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
 remain [planned](SURFACE.md).
+
+## Inspect recorded usage
+
+Use an account handle with a read-only or full server key. Select a feature before grouping or
+filtering on its declared pricing dimensions. String, integer and boolean values stay distinct.
+Use `null` for a missing dimension and `accountOnly: true` for events without an entity.
+
+```ts
+const { usage } = quotum.account("acme");
+const filters = { featureKey: "tokens", dimensions: { spot: false } };
+const query = { ...filters, interval: "week", groupBy: "dimension.gpu" } as const;
+const page = await usage.series(query);
+const first = page.items[0];
+if (first && first.groupValue !== undefined) {
+  const events = await usage.listEvents({
+    ...filters, from: page.from, to: page.to,
+    ...(first.walletFeatureKey === undefined ? {} : { walletFeatureKey: first.walletFeatureKey }),
+    dimensions: { ...filters.dimensions, gpu: first.groupValue },
+  });
+  // events.items and events.nextCursor cover this group across the requested range.
+}
+if (page.nextCursor) {
+  const next = await usage.series({ ...query, cursor: page.nextCursor });
+}
+```
+
+Series return `items`, `from`, `to`, `interval` and `nextCursor`. A `retainedFrom` value warns
+that earlier history may be incomplete. The default is 30 days and the maximum is 90.
+UTC weeks start on Monday. Group by `entity` or one `dimension.<key>`. Use exact decimal
+arithmetic for signed quantities and keep distinct meters and wallets separate. Request a
+smaller `limit` for large events. The SDK reads one page per call.
 
 ## Review a subscription schedule
 
@@ -77,20 +110,16 @@ both calls. Each environment needs its own review. See the
 
 ## Installation
 
-The npm preview uses the `next` tag. To pin this candidate after the
+The npm preview uses the `next` tag. Once the
 [release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml)
-verifies its publication and provenance, run
+has published and verified this candidate, install the exact version.
 
 ```sh
-npm install --save-exact @quotumapp/sdk@0.1.0-rc.3
+npm install --save-exact @quotumapp/sdk@0.1.0-rc.4
 ```
 
-For pre-publication testing, download the workflow's `sdk-candidate` artifact for
-`v0.1.0-rc.3`, extract it and check the archive against `checksums.txt`.
-
-```sh
-npm install /path/to/quotumapp-sdk-0.1.0-rc.3.tgz
-```
+For local testing, run `bun run pack:preview` in this checkout and install the resulting
+`quotumapp-sdk-0.1.0-rc.4.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -209,7 +238,7 @@ scientific notation, whitespace, zero and negative usage are rejected. Redundant
 zeroes normalize before dispatch. Canonical values
 allow at most 19 integer digits and nine fractional places; the server enforces each feature's scale.
 `occurredAt`, when used, is an ISO timestamp with a timezone and at most millisecond precision.
-Usage input does not accept filters or metadata. Entity resource metadata is separate.
+Usage writes accept declared pricing dimensions only. Use the analytics reads for filters. Entity resource metadata is separate.
 
 ## Failures and recovery
 
@@ -300,8 +329,8 @@ bun run quality
 bun run build
 bun run api:check                         # committed contract and generated files
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.3.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.3.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.4.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.4.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

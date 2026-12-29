@@ -156,6 +156,11 @@ lane("packed public SDK over real HTTP", () => {
   expect(await entity.consume({featureId: "model_tokens", value: "100.000", operationId: "packed/job"})).toEqual(result);
   const [count] = await context.sql\x60SELECT count(*)::int AS events FROM usage_events WHERE project_id = \${integrationProjectContext().projectInstanceId} AND customer_id = (SELECT id FROM customers WHERE project_id = \${integrationProjectContext().projectInstanceId} AND billing_account_id = 'packed-payer')\x60;
   expect(count.events).toBe(1);
+  const page = await account.usage.series({groupBy:"entity", interval:"week", limit:1});
+  expect(page.items).toMatchObject([{groupValue:"workspace/packed",quantity:"100",walletQuantity:"0.5",eventCount:1}]);
+  expect(page.nextCursor).toBeNull();
+  const events=await account.usage.listEvents({entityId:"workspace/packed",from:page.from,to:page.to});
+  expect(events.items.map(e=>e.id)).toEqual([result.usageEventId]);
  });
  it("recovers reserve, confirm and release over HTTP without duplicating holds or usage", async () => {
   const ai = quotum.account("packed-ai");
@@ -373,6 +378,7 @@ lane("packed SDK after the API quickstart", () => {
 					.digest("hex"),
 				scenarios: [
 					"consume recovery",
+					"weekly usage and entity drill-down",
 					"lost idempotency conflict with and without a retry",
 					"reservation recovery",
 					"confirmation recovery",
