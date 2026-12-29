@@ -151,7 +151,23 @@ export interface EntityHandle extends UsageHandle {
 	): Promise<Entity>;
 	get(options?: RequestOptions): Promise<Entity>;
 }
+export type ScheduleList = Data<operations["listSubscriptionSchedules"]>;
+export type SubscriptionSchedule = Data<operations["getSubscriptionSchedule"]>;
+export type ScheduleOperation = Data<operations["getScheduleOperation"]>;
+export type ScheduleIntent = Extract<
+	CommercialInput["intent"],
+	{ kind: "subscription_schedule" | "subscription_composite" }
+>;
+export type ScheduleReceipt = Extract<CommercialResult, { kind: "subscription_schedule" }>;
 export interface AccountHandle extends UsageHandle {
+	readonly schedules: {
+		list(
+			input?: { limit?: number; cursor?: string },
+			options?: RequestOptions,
+		): Promise<ScheduleList>;
+		get(scheduleId: string, options?: RequestOptions): Promise<SubscriptionSchedule>;
+		operation(operationId: string, options?: RequestOptions): Promise<ScheduleOperation>;
+	};
 	readonly commercial: {
 		preview(input: CommercialInput, options?: RequestOptions): Promise<CommercialPreview>;
 		execute(
@@ -173,6 +189,15 @@ export interface OperatorOptions extends QuotumOptions {
 	actor: string;
 }
 export interface Operator {
+	account(billingAccountId: string): {
+		readonly schedules: {
+			retry(
+				operationId: string,
+				idempotencyKey: string,
+				options?: RequestOptions,
+			): Promise<ScheduleOperation>;
+		};
+	};
 	readonly pricing: {
 		preview(input?: PricingReview, options?: RequestOptions): Promise<PricingStatus>;
 		execute(

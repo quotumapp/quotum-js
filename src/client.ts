@@ -6,6 +6,7 @@ import {
 	reservationMethods,
 	usageOutcome,
 } from "./reservations.js";
+import { schedules } from "./schedules.js";
 import { Transport } from "./transport.js";
 import type {
 	AccountHandle,
@@ -259,6 +260,7 @@ export function createQuotum(options: QuotumOptions): Quotum {
 			return Object.freeze({
 				...usage(id, null),
 				commercial: commercial(transport, id, path),
+				schedules: schedules(transport, path),
 				createWithProfile: async (input: CustomerDetails, request?: RequestOptions) =>
 					transport.send(
 						{

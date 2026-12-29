@@ -772,6 +772,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetScheduleOperation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /api/billing/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry
+         * @description Requires operations.recover in sandbox and operations.recover in production. Production requires an action-bound step-up grant. Sandbox requires an action-bound step-up grant.
+         */
+        post: operations["merchantRetryScheduleOperation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/subscription-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/billing-accounts/{billingAccountId}/subscription-schedules
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantListSubscriptionSchedules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetSubscriptionSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/admin/billing-accounts/{billingAccountId}/usage/check": {
         parameters: {
             query?: never;
@@ -3216,6 +3296,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry */
+        post: operations["retryScheduleOperation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/catalog": {
         parameters: {
             query?: never;
@@ -5140,6 +5237,57 @@ export interface paths {
          * @description Lists the refunds requested for the billing account, newest first.
          */
         get: operations["getV1BillingAccountsByBillingAccountIdRefunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/schedule-operations/{operationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/billing-accounts/{billingAccountId}/schedule-operations/{operationId} */
+        get: operations["getScheduleOperation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/subscription-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/billing-accounts/{billingAccountId}/subscription-schedules */
+        get: operations["listSubscriptionSchedules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId} */
+        get: operations["getSubscriptionSchedule"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9674,7 +9822,7 @@ export interface components {
         postV1BillingAccountsByBillingAccountIdCommercialActionsPreviewResponse200: {
             data: {
                 /** @enum {string} */
-                action: "checkout_plan" | "checkout_product" | "subscription_change" | "cancel" | "uncancel" | "setup_payment" | "refund" | "none";
+                action: "subscription_schedule" | "subscription_composite" | "checkout_plan" | "checkout_product" | "subscription_change" | "cancel" | "uncancel" | "setup_payment" | "refund" | "none";
                 /** @enum {string} */
                 amountStatus: "exact" | "provider_calculated";
                 billingAccountId: string;
@@ -9790,6 +9938,32 @@ export interface components {
                     /** @enum {string} */
                     targetKind: "subscription_payment" | "purchase";
                 } | null;
+                schedules?: {
+                    /** @enum {string} */
+                    action: "set" | "release" | "end";
+                    currency: string;
+                    endsAt: string | null;
+                    externalSubscriptionId: string | null;
+                    phases: {
+                        endsAt: string | null;
+                        items: {
+                            interval: string;
+                            intervalCount: number;
+                            key: string;
+                            quantity: number;
+                            unitAmountMinor: number;
+                        }[];
+                        planKey: string;
+                        planVersionId: string;
+                        /** @enum {string} */
+                        prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                        recurringMinor: number | null;
+                        startsAt: string;
+                    }[];
+                    /** @enum {string} */
+                    planKind: "base" | "addon";
+                    scheduleId: string | null;
+                }[];
                 /** @enum {number} */
                 schemaVersion: 1;
                 stateFingerprint: string;
@@ -9824,6 +9998,14 @@ export interface components {
                     status: "reserved" | "applied";
                 } | null;
                 sessionId: string;
+            } | {
+                /** @enum {string} */
+                kind: "subscription_schedule";
+                /** Format: uuid */
+                operationId: string;
+                scheduleIds: string[];
+                /** @enum {string} */
+                status: "applied" | "pending" | "partial" | "failed" | "requires_review";
             } | {
                 changeId: string;
                 effectiveAt: string;
@@ -9911,6 +10093,14 @@ export interface components {
                     status: "reserved" | "applied";
                 } | null;
                 sessionId: string;
+            } | {
+                /** @enum {string} */
+                kind: "subscription_schedule";
+                /** Format: uuid */
+                operationId: string;
+                scheduleIds: string[];
+                /** @enum {string} */
+                status: "applied" | "pending" | "partial" | "failed" | "requires_review";
             } | {
                 changeId: string;
                 effectiveAt: string;
@@ -11455,6 +11645,7 @@ export interface components {
         PathReceiptId: string;
         PathRedemptionId: string;
         PathReservationId: string;
+        PathScheduleId: string;
         PathSessionId: string;
         PathTrialId: string;
         PathUsageEventId: string;
@@ -11488,6 +11679,7 @@ export interface components {
         QueryLimit2: number;
         QueryLimit3: number;
         QueryLimit4: number;
+        QueryLimit5: string;
         QueryNeedsAttention: "true" | "false";
         QueryOperation: "consume" | "confirm" | "correction";
         QueryOrderId: string;
@@ -13228,6 +13420,72 @@ export interface components {
                         successUrl?: string | null;
                         /** @enum {string} */
                         uiMode?: "hosted" | "embedded";
+                    } | {
+                        change: {
+                            /** @enum {string} */
+                            action: "set";
+                            /** Format: date-time */
+                            endsAt?: string;
+                            externalSubscriptionId?: string;
+                            phases: {
+                                planKey: string;
+                                /** @enum {string} */
+                                prorationBehavior?: "always_invoice" | "create_prorations" | "none";
+                                quantities?: {
+                                    [key: string]: number;
+                                };
+                                startsAt: string | "now" | {
+                                    afterPeriods: number;
+                                };
+                            }[];
+                            /** Format: uuid */
+                            scheduleId?: string;
+                        } | {
+                            /** @enum {string} */
+                            action: "release";
+                            /** Format: uuid */
+                            scheduleId: string;
+                        } | {
+                            /** @enum {string} */
+                            action: "end";
+                            externalSubscriptionId: string;
+                        };
+                        currency?: string;
+                        /** @enum {string} */
+                        kind: "subscription_schedule";
+                    } | {
+                        changes: ({
+                            /** @enum {string} */
+                            action: "set";
+                            /** Format: date-time */
+                            endsAt?: string;
+                            externalSubscriptionId?: string;
+                            phases: {
+                                planKey: string;
+                                /** @enum {string} */
+                                prorationBehavior?: "always_invoice" | "create_prorations" | "none";
+                                quantities?: {
+                                    [key: string]: number;
+                                };
+                                startsAt: string | "now" | {
+                                    afterPeriods: number;
+                                };
+                            }[];
+                            /** Format: uuid */
+                            scheduleId?: string;
+                        } | {
+                            /** @enum {string} */
+                            action: "release";
+                            /** Format: uuid */
+                            scheduleId: string;
+                        } | {
+                            /** @enum {string} */
+                            action: "end";
+                            externalSubscriptionId: string;
+                        })[];
+                        currency?: string;
+                        /** @enum {string} */
+                        kind: "subscription_composite";
                     } | {
                         carryOver?: {
                             balances?: string[];
@@ -18227,6 +18485,361 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                         }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantGetScheduleOperation: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                operationId: components["parameters"]["PathOperationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            kind: "subscription_schedule";
+                            /** Format: uuid */
+                            operationId: string;
+                            scheduleIds: string[];
+                            /** @enum {string} */
+                            status: "applied" | "pending" | "partial" | "failed" | "requires_review";
+                            steps: {
+                                /** @enum {string} */
+                                action: "set" | "release" | "end";
+                                currency: string;
+                                endsAt: string | null;
+                                externalSubscriptionId: string | null;
+                                issue: string | null;
+                                /** Format: uuid */
+                                operationId: string;
+                                phases: {
+                                    endsAt: string | null;
+                                    items: {
+                                        interval: string;
+                                        intervalCount: number;
+                                        key: string;
+                                        quantity: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    planKey: string;
+                                    planVersionId: string;
+                                    /** @enum {string} */
+                                    prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                    recurringMinor: number | null;
+                                    startsAt: string;
+                                }[];
+                                /** @enum {string} */
+                                planKind: "base" | "addon";
+                                providerScheduleId: string | null;
+                                /** Format: uuid */
+                                scheduleId: string;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                                step: number;
+                                updatedAt: string;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantRetryScheduleOperation: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                operationId: components["parameters"]["PathOperationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            kind: "subscription_schedule";
+                            /** Format: uuid */
+                            operationId: string;
+                            scheduleIds: string[];
+                            /** @enum {string} */
+                            status: "applied" | "pending" | "partial" | "failed" | "requires_review";
+                            steps: {
+                                /** @enum {string} */
+                                action: "set" | "release" | "end";
+                                currency: string;
+                                endsAt: string | null;
+                                externalSubscriptionId: string | null;
+                                issue: string | null;
+                                /** Format: uuid */
+                                operationId: string;
+                                phases: {
+                                    endsAt: string | null;
+                                    items: {
+                                        interval: string;
+                                        intervalCount: number;
+                                        key: string;
+                                        quantity: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    planKey: string;
+                                    planVersionId: string;
+                                    /** @enum {string} */
+                                    prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                    recurringMinor: number | null;
+                                    startsAt: string;
+                                }[];
+                                /** @enum {string} */
+                                planKind: "base" | "addon";
+                                providerScheduleId: string | null;
+                                /** Format: uuid */
+                                scheduleId: string;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                                step: number;
+                                updatedAt: string;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantListSubscriptionSchedules: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor3"];
+                limit?: components["parameters"]["QueryLimit5"];
+            };
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            nextCursor?: string | null;
+                            schedules: {
+                                /** @enum {string} */
+                                action: "set" | "release" | "end";
+                                currency: string;
+                                endsAt: string | null;
+                                externalSubscriptionId: string | null;
+                                issue: string | null;
+                                /** Format: uuid */
+                                operationId: string;
+                                phases: {
+                                    endsAt: string | null;
+                                    items: {
+                                        interval: string;
+                                        intervalCount: number;
+                                        key: string;
+                                        quantity: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    planKey: string;
+                                    planVersionId: string;
+                                    /** @enum {string} */
+                                    prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                    recurringMinor: number | null;
+                                    startsAt: string;
+                                }[];
+                                /** @enum {string} */
+                                planKind: "base" | "addon";
+                                providerScheduleId: string | null;
+                                /** Format: uuid */
+                                scheduleId: string;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                                step: number;
+                                updatedAt: string;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantGetSubscriptionSchedule: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                scheduleId: components["parameters"]["PathScheduleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "set" | "release" | "end";
+                            currency: string;
+                            endsAt: string | null;
+                            externalSubscriptionId: string | null;
+                            issue: string | null;
+                            /** Format: uuid */
+                            operationId: string;
+                            phases: {
+                                endsAt: string | null;
+                                items: {
+                                    interval: string;
+                                    intervalCount: number;
+                                    key: string;
+                                    quantity: number;
+                                    unitAmountMinor: number;
+                                }[];
+                                planKey: string;
+                                planVersionId: string;
+                                /** @enum {string} */
+                                prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                recurringMinor: number | null;
+                                startsAt: string;
+                            }[];
+                            /** @enum {string} */
+                            planKind: "base" | "addon";
+                            providerScheduleId: string | null;
+                            /** Format: uuid */
+                            scheduleId: string;
+                            /** @enum {string} */
+                            status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                            step: number;
+                            updatedAt: string;
+                        };
                         /** @enum {boolean} */
                         success: true;
                     };
@@ -25942,6 +26555,99 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    retryScheduleOperation: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                operationId: components["parameters"]["PathOperationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            kind: "subscription_schedule";
+                            /** Format: uuid */
+                            operationId: string;
+                            scheduleIds: string[];
+                            /** @enum {string} */
+                            status: "applied" | "pending" | "partial" | "failed" | "requires_review";
+                            steps: {
+                                /** @enum {string} */
+                                action: "set" | "release" | "end";
+                                currency: string;
+                                endsAt: string | null;
+                                externalSubscriptionId: string | null;
+                                issue: string | null;
+                                /** Format: uuid */
+                                operationId: string;
+                                phases: {
+                                    endsAt: string | null;
+                                    items: {
+                                        interval: string;
+                                        intervalCount: number;
+                                        key: string;
+                                        quantity: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    planKey: string;
+                                    planVersionId: string;
+                                    /** @enum {string} */
+                                    prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                    recurringMinor: number | null;
+                                    startsAt: string;
+                                }[];
+                                /** @enum {string} */
+                                planKind: "base" | "addon";
+                                providerScheduleId: string | null;
+                                /** Format: uuid */
+                                scheduleId: string;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                                step: number;
+                                updatedAt: string;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     getV1AdminCatalog: {
         parameters: {
             query?: never;
@@ -32866,6 +33572,252 @@ export interface operations {
                             /** Format: date-time */
                             updatedAt: string;
                         }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getScheduleOperation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                operationId: components["parameters"]["PathOperationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            kind: "subscription_schedule";
+                            /** Format: uuid */
+                            operationId: string;
+                            scheduleIds: string[];
+                            /** @enum {string} */
+                            status: "applied" | "pending" | "partial" | "failed" | "requires_review";
+                            steps: {
+                                /** @enum {string} */
+                                action: "set" | "release" | "end";
+                                currency: string;
+                                endsAt: string | null;
+                                externalSubscriptionId: string | null;
+                                issue: string | null;
+                                /** Format: uuid */
+                                operationId: string;
+                                phases: {
+                                    endsAt: string | null;
+                                    items: {
+                                        interval: string;
+                                        intervalCount: number;
+                                        key: string;
+                                        quantity: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    planKey: string;
+                                    planVersionId: string;
+                                    /** @enum {string} */
+                                    prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                    recurringMinor: number | null;
+                                    startsAt: string;
+                                }[];
+                                /** @enum {string} */
+                                planKind: "base" | "addon";
+                                providerScheduleId: string | null;
+                                /** Format: uuid */
+                                scheduleId: string;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                                step: number;
+                                updatedAt: string;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listSubscriptionSchedules: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor3"];
+                limit?: components["parameters"]["QueryLimit5"];
+            };
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            nextCursor?: string | null;
+                            schedules: {
+                                /** @enum {string} */
+                                action: "set" | "release" | "end";
+                                currency: string;
+                                endsAt: string | null;
+                                externalSubscriptionId: string | null;
+                                issue: string | null;
+                                /** Format: uuid */
+                                operationId: string;
+                                phases: {
+                                    endsAt: string | null;
+                                    items: {
+                                        interval: string;
+                                        intervalCount: number;
+                                        key: string;
+                                        quantity: number;
+                                        unitAmountMinor: number;
+                                    }[];
+                                    planKey: string;
+                                    planVersionId: string;
+                                    /** @enum {string} */
+                                    prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                    recurringMinor: number | null;
+                                    startsAt: string;
+                                }[];
+                                /** @enum {string} */
+                                planKind: "base" | "addon";
+                                providerScheduleId: string | null;
+                                /** Format: uuid */
+                                scheduleId: string;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                                step: number;
+                                updatedAt: string;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getSubscriptionSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                scheduleId: components["parameters"]["PathScheduleId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "set" | "release" | "end";
+                            currency: string;
+                            endsAt: string | null;
+                            externalSubscriptionId: string | null;
+                            issue: string | null;
+                            /** Format: uuid */
+                            operationId: string;
+                            phases: {
+                                endsAt: string | null;
+                                items: {
+                                    interval: string;
+                                    intervalCount: number;
+                                    key: string;
+                                    quantity: number;
+                                    unitAmountMinor: number;
+                                }[];
+                                planKey: string;
+                                planVersionId: string;
+                                /** @enum {string} */
+                                prorationBehavior: "always_invoice" | "create_prorations" | "none";
+                                recurringMinor: number | null;
+                                startsAt: string;
+                            }[];
+                            /** @enum {string} */
+                            planKind: "base" | "addon";
+                            providerScheduleId: string | null;
+                            /** Format: uuid */
+                            scheduleId: string;
+                            /** @enum {string} */
+                            status: "pending" | "processing" | "scheduled" | "active" | "completed" | "released" | "cancelled" | "failed" | "requires_review";
+                            step: number;
+                            updatedAt: string;
+                        };
                         /** @enum {boolean} */
                         success: true;
                     };

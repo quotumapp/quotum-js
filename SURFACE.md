@@ -21,6 +21,7 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.account.invoices.getBillingDetails | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
 | operator.account.invoices.setPreferences | operator | planned | `PUT /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
 | operator.account.providerOperations.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile` |
+| operator.account.schedules.retry | operator | preview | `POST /v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry` |
 | quotum.catalog.getPublished | application | planned | `GET /v1/admin/catalog` |
 | operator.catalogMigrations.preview | operator | planned | `POST /v1/admin/catalog-migrations/preview` |
 | operator.catalogMigrations.publish | operator | planned | `POST /v1/admin/catalog-migrations/publish` |
@@ -147,6 +148,9 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.referrals.redeem | application | planned | `POST /v1/billing-accounts/{billingAccountId}/referral-redemptions` |
 | account.referrals.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/referrals` |
 | account.refunds.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/refunds` |
+| account.schedules.operation | application | preview | `GET /v1/billing-accounts/{billingAccountId}/schedule-operations/{operationId}` |
+| account.schedules.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules` |
+| account.schedules.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}` |
 | account.subscriptions.change | application | planned | `POST /v1/billing-accounts/{billingAccountId}/subscriptions/{subscriptionId}/changes` |
 | account.trials.eligibility | application | planned | `GET /v1/billing-accounts/{billingAccountId}/trial-eligibility` |
 | account.trials.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/trials` |

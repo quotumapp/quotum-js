@@ -64,6 +64,14 @@
     "methodName": "operator.account.providerOperations.reconcile"
   },
   {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry",
+    "operationId": "retryScheduleOperation",
+    "client": "operator",
+    "status": "preview",
+    "methodName": "operator.account.schedules.retry"
+  },
+  {
     "method": "GET",
     "path": "/v1/admin/catalog",
     "operationId": "getV1AdminCatalog",
@@ -1070,6 +1078,30 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.refunds.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/schedule-operations/{operationId}",
+    "operationId": "getScheduleOperation",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.schedules.operation"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/subscription-schedules",
+    "operationId": "listSubscriptionSchedules",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.schedules.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}",
+    "operationId": "getSubscriptionSchedule",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.schedules.get"
   },
   {
     "method": "POST",
