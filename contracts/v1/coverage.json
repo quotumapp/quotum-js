@@ -25,6 +25,38 @@
   },
   {
     "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/invoice-actions",
+    "operationId": "postV1AdminInvoiceExecute",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.invoices.execute"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/invoice-actions/preview",
+    "operationId": "postV1AdminInvoicePreview",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.invoices.preview"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/invoice-preferences",
+    "operationId": "getV1CustomerBillingDetails",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.invoices.getBillingDetails"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/invoice-preferences",
+    "operationId": "putV1CustomerInvoicePreferences",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.invoices.setPreferences"
+  },
+  {
+    "method": "POST",
     "path": "/v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile",
     "operationId": "postV1AdminBillingAccountsByBillingAccountIdProviderOperationsByOperationIdReconcile",
     "client": "operator",
@@ -161,6 +193,14 @@
   },
   {
     "method": "GET",
+    "path": "/v1/admin/customers",
+    "operationId": "getV1AdminCustomers",
+    "client": "application",
+    "status": "preview",
+    "methodName": "quotum.support.customers.list"
+  },
+  {
+    "method": "GET",
     "path": "/v1/admin/customers/{customerId}",
     "operationId": "getV1AdminCustomersByCustomerId",
     "client": "application",
@@ -214,6 +254,22 @@
     "client": "application",
     "status": "planned",
     "methodName": "quotum.support.customers.search"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/invoice-templates",
+    "operationId": "getV1AdminInvoiceTemplates",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.invoices.templates"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/invoices",
+    "operationId": "getV1AdminInvoices",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.invoices.list"
   },
   {
     "method": "GET",
@@ -329,6 +385,14 @@
   },
   {
     "method": "GET",
+    "path": "/v1/admin/promotions/{promotionKey}/code-batches",
+    "operationId": "getV1AdminPromotionsByPromotionKeyCodeBatches",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.promotions.listCodeBatches"
+  },
+  {
+    "method": "GET",
     "path": "/v1/admin/promotions/{promotionKey}/codes",
     "operationId": "getV1AdminPromotionsByPromotionKeyCodes",
     "client": "operator",
@@ -350,6 +414,14 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.promotions.deactivateCode"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/promotions/{promotionKey}/codes/generate",
+    "operationId": "postV1AdminPromotionsByPromotionKeyCodesGenerate",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.promotions.generateCodes"
   },
   {
     "method": "POST",
@@ -640,12 +712,20 @@
     "methodName": "account.get"
   },
   {
+    "method": "PATCH",
+    "path": "/v1/billing-accounts/{billingAccountId}",
+    "operationId": "patchV1CustomerProfile",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.update"
+  },
+  {
     "method": "PUT",
     "path": "/v1/billing-accounts/{billingAccountId}",
     "operationId": "putV1BillingAccountsByBillingAccountId",
     "client": "application",
     "status": "preview",
-    "methodName": "account.create"
+    "methodName": "account.create / account.createWithProfile"
   },
   {
     "method": "GET",
@@ -732,7 +812,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/entities",
     "operationId": "getV1BillingAccountsByBillingAccountIdEntities",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.listEntities"
   },
   {
@@ -750,6 +830,14 @@
     "client": "application",
     "status": "preview",
     "methodName": "account.entity.get"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/billing-accounts/{billingAccountId}/entities/{entityId}",
+    "operationId": "patchV1CustomerEntity",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.entity.update / account.entity.archive / account.entity.restore"
   },
   {
     "method": "GET",
@@ -822,6 +910,14 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.paymentSetup.getSession"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/profile",
+    "operationId": "getV1CustomerProfile",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.getProfile"
   },
   {
     "method": "POST",

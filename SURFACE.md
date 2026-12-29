@@ -16,6 +16,10 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.account.debits.list | operator | planned | `GET /v1/admin/administrative-debits/{billingAccountId}` |
 | operator.account.debits.create | operator | planned | `POST /v1/admin/administrative-debits/{billingAccountId}` |
 | operator.account.autoTopup.reset | operator | planned | `POST /v1/admin/auto-topups/{billingAccountId}/{policyId}/reset` |
+| operator.account.invoices.execute | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/invoice-actions` |
+| operator.account.invoices.preview | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/invoice-actions/preview` |
+| operator.account.invoices.getBillingDetails | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
+| operator.account.invoices.setPreferences | operator | planned | `PUT /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
 | operator.account.providerOperations.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile` |
 | quotum.catalog.getPublished | application | planned | `GET /v1/admin/catalog` |
 | operator.catalogMigrations.preview | operator | planned | `POST /v1/admin/catalog-migrations/preview` |
@@ -33,6 +37,7 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.customerErasures.create | operator | planned | `POST /v1/admin/customer-erasures` |
 | operator.customerErasures.get | operator | planned | `GET /v1/admin/customer-erasures/{erasureId}` |
 | operator.customerErasures.preview | operator | planned | `POST /v1/admin/customer-erasures/preview` |
+| quotum.support.customers.list | application | preview | `GET /v1/admin/customers` |
 | quotum.support.customers.get | application | planned | `GET /v1/admin/customers/{customerId}` |
 | quotum.support.customers.listProjectionJobs | application | planned | `GET /v1/admin/customers/{customerId}/projection-jobs` |
 | quotum.support.customers.listPurchases | application | planned | `GET /v1/admin/customers/{customerId}/purchases` |
@@ -40,6 +45,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | quotum.support.customers.listSubscriptions | application | planned | `GET /v1/admin/customers/{customerId}/subscriptions` |
 | account.support.getCustomer | application | planned | `GET /v1/admin/customers/by-billing-account/{billingAccountId}` |
 | quotum.support.customers.search | application | planned | `GET /v1/admin/customers/search` |
+| operator.invoices.templates | operator | planned | `GET /v1/admin/invoice-templates` |
+| operator.invoices.list | operator | planned | `GET /v1/admin/invoices` |
 | operator.metrics | operator | planned | `GET /v1/admin/metrics` |
 | operator.account.grants.list | operator | planned | `GET /v1/admin/operator-grants/{billingAccountId}` |
 | operator.account.grants.create | operator | planned | `POST /v1/admin/operator-grants/{billingAccountId}` |
@@ -54,9 +61,11 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.promotions.linkAppleOffer | operator | planned | `POST /v1/admin/promotions/{promotionKey}/apple-offers` |
 | operator.promotions.retireAppleOffer | operator | planned | `POST /v1/admin/promotions/{promotionKey}/apple-offers/{offerId}/retire` |
 | operator.promotions.archive | operator | planned | `POST /v1/admin/promotions/{promotionKey}/archive` |
+| operator.promotions.listCodeBatches | operator | planned | `GET /v1/admin/promotions/{promotionKey}/code-batches` |
 | operator.promotions.listCodes | operator | planned | `GET /v1/admin/promotions/{promotionKey}/codes` |
 | operator.promotions.createCodes | operator | planned | `POST /v1/admin/promotions/{promotionKey}/codes` |
 | operator.promotions.deactivateCode | operator | planned | `POST /v1/admin/promotions/{promotionKey}/codes/{codeId}/deactivate` |
+| operator.promotions.generateCodes | operator | planned | `POST /v1/admin/promotions/{promotionKey}/codes/generate` |
 | operator.promotions.syncProvider | operator | planned | `POST /v1/admin/promotions/{promotionKey}/provider-sync` |
 | operator.promotions.listRedemptions | operator | planned | `GET /v1/admin/promotions/{promotionKey}/redemptions` |
 | operator.promotions.updateTerms | operator | planned | `POST /v1/admin/promotions/{promotionKey}/terms` |
@@ -93,7 +102,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | quotum.affiliates.customers | application | planned | `GET /v1/affiliates/{affiliateKey}/customers` |
 | quotum.affiliates.summary | application | planned | `GET /v1/affiliates/{affiliateKey}/summary` |
 | account.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}` |
-| account.create | application | preview | `PUT /v1/billing-accounts/{billingAccountId}` |
+| account.update | application | preview | `PATCH /v1/billing-accounts/{billingAccountId}` |
+| account.create / account.createWithProfile | application | preview | `PUT /v1/billing-accounts/{billingAccountId}` |
 | account.autoTopup.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/auto-topup` |
 | account.autoTopup.set | application | planned | `PUT /v1/billing-accounts/{billingAccountId}/auto-topup` |
 | account.availableActions | application | planned | `GET /v1/billing-accounts/{billingAccountId}/available-actions` |
@@ -104,9 +114,10 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.commercial.preview | application | planned | `POST /v1/billing-accounts/{billingAccountId}/commercial-actions/preview` |
 | account.controls.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/controls` |
 | account.controls.set | application | planned | `PUT /v1/billing-accounts/{billingAccountId}/controls` |
-| account.listEntities | application | planned | `GET /v1/billing-accounts/{billingAccountId}/entities` |
+| account.listEntities | application | preview | `GET /v1/billing-accounts/{billingAccountId}/entities` |
 | account.entity.create | application | preview | `POST /v1/billing-accounts/{billingAccountId}/entities` |
 | account.entity.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/entities/{entityId}` |
+| account.entity.update / account.entity.archive / account.entity.restore | application | preview | `PATCH /v1/billing-accounts/{billingAccountId}/entities/{entityId}` |
 | account.entity.licenses.check | application | planned | `GET /v1/billing-accounts/{billingAccountId}/entities/{entityId}/licenses/{featureKey}` |
 | account.entitlements | application | planned | `GET /v1/billing-accounts/{billingAccountId}/entitlements` |
 | account.promotions.gifts | application | planned | `GET /v1/billing-accounts/{billingAccountId}/gifts` |
@@ -116,6 +127,7 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.licenses.revoke | application | planned | `DELETE /v1/billing-accounts/{billingAccountId}/license-assignments/{assignmentId}` |
 | account.licenses.listPools | application | planned | `GET /v1/billing-accounts/{billingAccountId}/license-pools` |
 | account.paymentSetup.getSession | application | planned | `GET /v1/billing-accounts/{billingAccountId}/payment-setup-sessions/{sessionId}` |
+| account.getProfile | application | preview | `GET /v1/billing-accounts/{billingAccountId}/profile` |
 | account.promotions.validate | application | planned | `POST /v1/billing-accounts/{billingAccountId}/promotion-codes/validate` |
 | account.promotions.listRedemptions | application | planned | `GET /v1/billing-accounts/{billingAccountId}/promotion-redemptions` |
 | account.promotions.redeem | application | planned | `POST /v1/billing-accounts/{billingAccountId}/promotion-redemptions` |

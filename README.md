@@ -4,8 +4,9 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-This is a pre-1.0 preview for known-cost usage and AI reservations. Version `0.1.0-rc.2` targets
-[Quotum v0.43.0](https://github.com/quotumapp/quotum/releases/tag/v0.43.0).
+This branch previews customer management, known-cost usage and AI reservations for
+[Quotum v0.45.0](https://github.com/quotumapp/quotum/releases/tag/v0.45.0).
+The published rc.2 package predates customer management. Use a local build of this branch for the new methods.
 [`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
 remain [planned](SURFACE.md).
@@ -89,6 +90,28 @@ address the usage event by `usageEventId`. A balance's `granted` and `available`
 `unlimited: true`, and a meter-limited balance adds its `scope` with `windowStartAt` and
 `windowEndAt`. Account and entity handles are immutable, create no network traffic, and support
 destructured methods. `create()` performs network I/O.
+
+## Customer management
+
+```ts
+const account = quotum.account("acme");
+await account.createWithProfile({ name: "Acme", email: "buyer@example.com" });
+const profile = await account.getProfile();
+await account.update({ version: profile.version, metadata: { region: "EU" } });
+const page = await quotum.support.customers.list({ q: "Acme", limit: 25 });
+const workspace = account.entity("workspace-1");
+const created = await workspace.create({ kind: "workspace" });
+const edited = await workspace.update({ version: created.version, metadata: { team: "west" } });
+const archived = await workspace.archive({ version: edited.version });
+const all = await account.listEntities({ includeArchived: true });
+await workspace.restore({ version: archived.version });
+```
+
+Continue a list with `page.nextCursor` and the same filters. Omitted profile fields stay
+unchanged. Use `null` to clear a contact field and `removeMetadata` to delete selected keys.
+Use `account.create(options)` for an empty create-or-get. Versioned mutations disable automatic
+retries. After a conflict or lost response, read the record and compare the saved values before
+resubmitting. Account and entity IDs stay fixed. Stripe billing details are managed separately.
 
 ## Preview methods
 

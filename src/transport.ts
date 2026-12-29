@@ -8,7 +8,7 @@ import type { Fetch, QuotumOptions, RequestOptions } from "./types.js";
 import { identifier, object, protocol, segment, timestamp } from "./validation.js";
 
 interface RequestSpec<T> {
-	method?: "GET" | "POST" | "PUT";
+	method?: "GET" | "POST" | "PUT" | "PATCH";
 	path: string;
 	body?: object;
 	validate: (value: unknown) => T;

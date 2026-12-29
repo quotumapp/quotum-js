@@ -48,6 +48,124 @@ afterEach(() => {
 	Reflect.deleteProperty(globalThis, "document");
 });
 
+describe("customer management", () => {
+	const profile = {
+		id: "abc",
+		billingAccountId: "payer/a",
+		name: "Example",
+		email: null,
+		metadata: {},
+		createdAt: result.recordedAt,
+		updatedAt: result.recordedAt,
+		version: 1,
+	};
+	const row = {
+		id: "1",
+		externalId: "team/b",
+		kind: "unit",
+		createdAt: result.recordedAt,
+		updatedAt: result.recordedAt,
+		metadata: {},
+		version: 2,
+		archivedAt: null,
+	};
+	it("uses the 200-character removal limit on both PATCH endpoints", async () => {
+		const requests: RequestInit[] = [];
+		const account = client(async (_url, init) => {
+			requests.push(init);
+			return ok(requests.length === 1 ? { ...profile, version: 2 } : { ...row, version: 3 });
+		}).account("payer/a");
+		const entity = account.entity("team/b");
+		const removeMetadata = ["a".repeat(121), "b".repeat(200)];
+		await account.update({ version: 1, removeMetadata });
+		await entity.update({ version: 2, removeMetadata });
+		for (const request of requests)
+			expect(JSON.parse(String(request.body)).removeMetadata).toEqual(removeMetadata);
+		for (const invalid of [["x".repeat(201)], Array(101).fill("x")]) {
+			await expect(account.update({ version: 2, removeMetadata: invalid })).rejects.toMatchObject({
+				code: "INVALID_REQUEST",
+			});
+			await expect(entity.update({ version: 3, removeMetadata: invalid })).rejects.toMatchObject({
+				code: "INVALID_REQUEST",
+			});
+		}
+		expect(requests).toHaveLength(2);
+	});
+	it("validates entity responses against the options sent with the request", async () => {
+		const archived = { ...row, archivedAt: result.recordedAt };
+		const account = client(async (_url, init) =>
+			ok(init.method === "PATCH" ? archived : [archived]),
+		).account("payer/a");
+		const filter = { includeArchived: true };
+		const list = account.listEntities(filter);
+		filter.includeArchived = false;
+		expect(await list).toEqual([archived]);
+		const activeOnly = account.listEntities(filter);
+		filter.includeArchived = true;
+		await expect(activeOnly).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+		const edit = { version: 1 };
+		const archive = account.entity("team/b").archive(edit);
+		edit.version = 2;
+		expect(await archive).toEqual(archived);
+	});
+	it("scopes reads and versioned writes and keeps contact data out of query strings", async () => {
+		const requests: Array<[string, RequestInit]> = [];
+		const data: unknown[] = [
+			{ id: "payer/a", createdAt: profile.createdAt },
+			profile,
+			{ ...profile, version: 2 },
+			[row],
+			{ ...row, version: 3 },
+			{ ...row, version: 4, archivedAt: result.recordedAt },
+			{ ...row, version: 5 },
+			{ items: [{ ...profile, plans: [], providers: [] }], nextCursor: null },
+		];
+		const sdk = client(async (url, init) => {
+			requests.push([url, init]);
+			return ok(data.shift());
+		});
+		const account = sdk.account("payer/a");
+		await account.createWithProfile({ name: "Example" });
+		const before = await account.getProfile();
+		await account.update({ version: before.version, email: null, removeMetadata: ["key"] });
+		const [team] = await account.listEntities({ includeArchived: true });
+		const entity = account.entity("team/b");
+		const updated = await entity.update({ version: team?.version ?? 0, kind: "unit" });
+		const archived = await entity.archive({ version: updated.version });
+		await entity.restore({ version: archived.version });
+		expect((await sdk.support.customers.list({ cursor: "c+/=", limit: 2 })).items).toHaveLength(1);
+		expect(requests[0]?.[1].body).toBe('{"name":"Example"}');
+		expect(requests[1]?.[0]).toEndWith("/payer%2Fa/profile");
+		expect(requests[2]?.[1].method).toBe("PATCH");
+		expect(requests[3]?.[0]).toEndWith("/entities?includeArchived=true");
+		expect(requests[4]?.[0]).toEndWith("/payer%2Fa/entities/team%2Fb");
+		expect(requests[5]?.[1].body).toBe('{"version":3,"action":"archive"}');
+		expect(requests[7]?.[0]).toEndWith("/v1/admin/customers?cursor=c%2B%2F%3D&limit=2");
+	});
+	it("rejects invalid versions, injected scope and malformed reads, and never retries a stale edit", async () => {
+		let calls = 0;
+		const sdk = client(
+			async (_url, init) => {
+				calls++;
+				return init.method === "PATCH" ? failure(503, "UNAVAILABLE") : ok({});
+			},
+			{ maxRetries: 2 },
+		);
+		const account = sdk.account("payer");
+		for (const call of [
+			() => account.update({ version: 0, name: "Bad" }),
+			() => account.entity("x").archive({ version: 2, action: "restore" } as { version: number }),
+			() => sdk.support.customers.list({ limit: 101 }),
+		])
+			await expect(call()).rejects.toMatchObject({ code: "INVALID_REQUEST" });
+		expect(calls).toBe(0);
+		await expect(account.update({ version: 1, name: "Edit" })).rejects.toMatchObject({
+			status: 503,
+		});
+		expect(calls).toBe(1);
+		await expect(account.getProfile()).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	});
+});
 describe("public handles and validation", () => {
 	it("constructs immutable zero-I/O handles with bound methods and encoded scopes", async () => {
 		const calls: Array<[string, RequestInit]> = [];

@@ -336,6 +336,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/billing-accounts/{billingAccountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * PUT /api/billing/admin/billing-accounts/{billingAccountId}
+         * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
+         */
+        put: operations["merchantPutV1BillingAccountsByBillingAccountId"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * PATCH /api/billing/admin/billing-accounts/{billingAccountId}
+         * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
+         */
+        patch: operations["merchantPatchV1CustomerProfile"];
+        trace?: never;
+    };
     "/api/billing/admin/billing-accounts/{billingAccountId}/available-actions": {
         parameters: {
             query?: never;
@@ -480,6 +504,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/entities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/billing-accounts/{billingAccountId}/entities
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetV1BillingAccountsByBillingAccountIdEntities"];
+        put?: never;
+        /**
+         * POST /api/billing/admin/billing-accounts/{billingAccountId}/entities
+         * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
+         */
+        post: operations["merchantPostV1BillingAccountsByBillingAccountIdEntities"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/entities/{entityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * PATCH /api/billing/admin/billing-accounts/{billingAccountId}/entities/{entityId}
+         * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
+         */
+        patch: operations["merchantPatchV1CustomerEntity"];
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/invoice-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /api/billing/admin/billing-accounts/{billingAccountId}/invoice-actions
+         * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
+         */
+        post: operations["merchantPostV1AdminInvoiceExecute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/invoice-actions/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /api/billing/admin/billing-accounts/{billingAccountId}/invoice-actions/preview
+         * @description Requires operations.write in sandbox and operations.write in production.
+         */
+        post: operations["merchantPostV1AdminInvoicePreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/invoice-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/billing-accounts/{billingAccountId}/invoice-preferences
+         * @description Requires operations.write in sandbox and operations.write in production.
+         */
+        get: operations["merchantGetV1CustomerBillingDetails"];
+        /**
+         * PUT /api/billing/admin/billing-accounts/{billingAccountId}/invoice-preferences
+         * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
+         */
+        put: operations["merchantPutV1CustomerInvoicePreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/admin/billing-accounts/{billingAccountId}/invoices": {
         parameters: {
             query?: never;
@@ -532,6 +664,26 @@ export interface paths {
          * @description Requires operations.write in sandbox and operations.write in production.
          */
         get: operations["merchantGetV1BillingAccountsByBillingAccountIdPaymentSetupSessionsBySessionId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/billing-accounts/{billingAccountId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/billing-accounts/{billingAccountId}/profile
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetV1CustomerProfile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -900,6 +1052,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/customers
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetV1AdminCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/admin/customers/{customerId}": {
         parameters: {
             query?: never;
@@ -1032,6 +1204,46 @@ export interface paths {
          * @description Requires billing.read in sandbox and billing.read in production.
          */
         get: operations["merchantGetV1AdminCustomersSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/invoice-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/invoice-templates
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetV1AdminInvoiceTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/invoices
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetV1AdminInvoices"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1204,6 +1416,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/promotions/{promotionKey}/code-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/promotions/{promotionKey}/code-batches
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantGetV1AdminPromotionsByPromotionKeyCodeBatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/admin/promotions/{promotionKey}/codes": {
         parameters: {
             query?: never;
@@ -1242,6 +1474,26 @@ export interface paths {
          * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
          */
         post: operations["merchantPostV1AdminPromotionsByPromotionKeyCodesByCodeIdDeactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/promotions/{promotionKey}/codes/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /api/billing/admin/promotions/{promotionKey}/codes/generate
+         * @description Requires operations.write in sandbox and operations.write in production. Production requires an action-bound step-up grant.
+         */
+        post: operations["merchantPostV1AdminPromotionsByPromotionKeyCodesGenerate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2034,6 +2286,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/platform/mcp/changes/{id}/pickup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /api/platform/mcp/changes/{id}/pickup */
+        post: operations["pickupMcpChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/platform/mcp/changes/{id}/reject": {
         parameters: {
             query?: never;
@@ -2062,6 +2331,57 @@ export interface paths {
         put?: never;
         /** POST /api/platform/mcp/connections/list */
         post: operations["listMcpConnections"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform/mcp/connections/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /api/platform/mcp/connections/preferences */
+        post: operations["getMcpPreferences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform/mcp/connections/preferences/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /api/platform/mcp/connections/preferences/challenge */
+        post: operations["challengeMcpPreferences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/platform/mcp/connections/preferences/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /api/platform/mcp/connections/preferences/update */
+        post: operations["updateMcpPreferences"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2744,6 +3064,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/billing-accounts/{billingAccountId}/invoice-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/billing-accounts/{billingAccountId}/invoice-actions */
+        post: operations["postV1AdminInvoiceExecute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing-accounts/{billingAccountId}/invoice-actions/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/billing-accounts/{billingAccountId}/invoice-actions/preview */
+        post: operations["postV1AdminInvoicePreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing-accounts/{billingAccountId}/invoice-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences */
+        get: operations["getV1CustomerBillingDetails"];
+        /** PUT /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences */
+        put: operations["putV1CustomerInvoicePreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile": {
         parameters: {
             query?: never;
@@ -3036,6 +3408,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/customers */
+        get: operations["getV1AdminCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/customers/{customerId}": {
         parameters: {
             query?: never;
@@ -3147,6 +3536,40 @@ export interface paths {
         };
         /** GET /v1/admin/customers/search */
         get: operations["getV1AdminCustomersSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/invoice-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/invoice-templates */
+        get: operations["getV1AdminInvoiceTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/invoices */
+        get: operations["getV1AdminInvoices"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3361,6 +3784,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/promotions/{promotionKey}/code-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/promotions/{promotionKey}/code-batches */
+        get: operations["getV1AdminPromotionsByPromotionKeyCodeBatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/promotions/{promotionKey}/codes": {
         parameters: {
             query?: never;
@@ -3390,6 +3830,23 @@ export interface paths {
         put?: never;
         /** POST /v1/admin/promotions/{promotionKey}/codes/{codeId}/deactivate */
         post: operations["postV1AdminPromotionsByPromotionKeyCodesByCodeIdDeactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/promotions/{promotionKey}/codes/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/promotions/{promotionKey}/codes/generate */
+        post: operations["postV1AdminPromotionsByPromotionKeyCodesGenerate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3938,7 +4395,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** PATCH /v1/billing-accounts/{billingAccountId} */
+        patch: operations["patchV1CustomerProfile"];
         trace?: never;
     };
     "/v1/billing-accounts/{billingAccountId}/auto-topup": {
@@ -4111,7 +4569,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** PATCH /v1/billing-accounts/{billingAccountId}/entities/{entityId} */
+        patch: operations["patchV1CustomerEntity"];
         trace?: never;
     };
     "/v1/billing-accounts/{billingAccountId}/entities/{entityId}/licenses/{featureKey}": {
@@ -4262,6 +4721,23 @@ export interface paths {
          * @description Persisted state only. While the setup is open the response carries the reusable hosted link, so it needs full project credentials; a read-only credential is refused.
          */
         get: operations["getV1BillingAccountsByBillingAccountIdPaymentSetupSessionsBySessionId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/billing-accounts/{billingAccountId}/profile */
+        get: operations["getV1CustomerProfile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5387,6 +5863,9 @@ export interface components {
                             }[];
                             /** @enum {string} */
                             taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                            thresholdBilling?: {
+                                amountMinor: number;
+                            };
                             tiers: {
                                 flatAmountMinor: number;
                                 unitAmountMinor: number;
@@ -5482,6 +5961,9 @@ export interface components {
                                     }[];
                                     /** @enum {string} */
                                     taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
                                     tiers: {
                                         flatAmountMinor: number;
                                         unitAmountMinor: number;
@@ -5522,6 +6004,9 @@ export interface components {
                                 }[];
                                 /** @enum {string} */
                                 taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
                                 tiers: {
                                     flatAmountMinor: number;
                                     unitAmountMinor: number;
@@ -6368,9 +6853,31 @@ export interface components {
             /** @enum {boolean} */
             success: true;
         };
+        getV1AdminPromotionsByPromotionKeyCodeBatchesResponse200: {
+            data: {
+                /** Format: uuid */
+                batchId: string;
+                createdAt: string;
+                createdBy: string;
+                expiresAt: string | null;
+                firstPurchaseOnly: boolean;
+                hostedCheckoutEnabled: boolean;
+                prefix: string;
+                promotionKey: string;
+                quantity: number;
+                startsAt: string | null;
+            }[];
+            pagination: {
+                nextCursor: null | string;
+            };
+            /** @enum {boolean} */
+            success: true;
+        };
         getV1AdminPromotionsByPromotionKeyCodesResponse200: {
             data: {
                 active: boolean;
+                /** Format: uuid */
+                batchId?: string;
                 billingAccountId: null | string;
                 code: string;
                 createdAt: string;
@@ -7000,6 +7507,7 @@ export interface components {
         };
         getV1BillingAccountsByBillingAccountIdEntitiesResponse200: {
             data: {
+                archivedAt: string | null;
                 createdAt: string;
                 externalId: string;
                 id: string;
@@ -7008,6 +7516,7 @@ export interface components {
                     [key: string]: unknown;
                 };
                 updatedAt: string;
+                version: number;
             }[];
             /** @enum {boolean} */
             success: true;
@@ -7062,7 +7571,7 @@ export interface components {
                 id: string;
                 invoicePdfUrl: null | string;
                 /** @enum {string} */
-                kind: "subscription" | "auto_topup";
+                kind: "subscription" | "auto_topup" | "standalone" | "usage" | "threshold";
                 lines: {
                     amountMinor: null | number;
                     description: null | string;
@@ -7096,7 +7605,7 @@ export interface components {
                 externalSubscriptionId: null | string;
                 id: string;
                 /** @enum {string} */
-                kind: "subscription" | "auto_topup";
+                kind: "subscription" | "auto_topup" | "standalone" | "usage" | "threshold";
                 number: null | string;
                 paidAt: null | string;
                 periodEnd: null | string;
@@ -8320,6 +8829,8 @@ export interface components {
         postV1AdminPromotionsByPromotionKeyCodesByCodeIdDeactivateResponse200: {
             data: {
                 active: boolean;
+                /** Format: uuid */
+                batchId?: string;
                 billingAccountId: null | string;
                 code: string;
                 createdAt: string;
@@ -8344,10 +8855,29 @@ export interface components {
             /** @enum {boolean} */
             success: true;
         };
+        postV1AdminPromotionsByPromotionKeyCodesGenerateResponse200: {
+            data: {
+                /** Format: uuid */
+                batchId: string;
+                createdAt: string;
+                createdBy: string;
+                expiresAt: string | null;
+                firstPurchaseOnly: boolean;
+                hostedCheckoutEnabled: boolean;
+                prefix: string;
+                promotionKey: string;
+                quantity: number;
+                startsAt: string | null;
+            };
+            /** @enum {boolean} */
+            success: true;
+        };
         postV1AdminPromotionsByPromotionKeyCodesResponse200: {
             data: {
                 codes: {
                     active: boolean;
+                    /** Format: uuid */
+                    batchId?: string;
                     billingAccountId: null | string;
                     code: string;
                     createdAt: string;
@@ -9079,6 +9609,7 @@ export interface components {
         };
         postV1BillingAccountsByBillingAccountIdEntitiesResponse201: {
             data: {
+                archivedAt: string | null;
                 createdAt: string;
                 externalId: string;
                 id: string;
@@ -9087,6 +9618,7 @@ export interface components {
                     [key: string]: unknown;
                 };
                 updatedAt: string;
+                version: number;
             };
             /** @enum {boolean} */
             success: true;
@@ -10433,13 +10965,15 @@ export interface components {
         PathTrialId: string;
         PathUsageEventId: string;
         QueryActive: "true" | "false";
+        QueryBatchId: string;
         QueryBillingAccountId: string;
         QueryBillingAccountId2: string;
         QueryChannel: "ios" | "android" | "web";
         QueryChannel2: "web";
-        QueryCursor: string | null;
-        QueryCursor2: string;
+        QueryCursor: string;
+        QueryCursor2: string | null;
         QueryCursor3: string;
+        QueryCursor4: string;
         QueryCustomerId: string;
         QueryEndpointId: string;
         QueryEntitlementKey: string;
@@ -10453,6 +10987,7 @@ export interface components {
         QueryFeatureKey: string;
         QueryFrom: string;
         QueryFrom2: string;
+        QueryIncludeArchived: "true" | "false";
         QueryIncludeRawPayload: "true" | "false";
         QueryInterval: "hour" | "day";
         QueryLimit: number;
@@ -10462,21 +10997,27 @@ export interface components {
         QueryNeedsAttention: "true" | "false";
         QueryOperation: "consume" | "confirm" | "correction";
         QueryOrderId: string;
+        QueryOverdue: "true" | "false";
+        QueryPlanKey: string;
         QueryProcessingStatus: "pending" | "processing" | "processed" | "skipped" | "failed";
         QueryProductKey: string;
         QueryProvider: "apple" | "google" | "stripe" | "paddle";
         QueryProvider2: "stripe";
         QueryPurchaseKind: "subscription" | "consumable" | "non_consumable";
         QueryQ: string;
+        QueryQ2: string;
         QueryReason: "purchase_verified" | "provider_webhook" | "expiry_reconciliation" | "provider_reconciliation" | "usage_changed";
         QueryRole: "referrer" | "referee";
+        QuerySort: "newest" | "oldest";
         QuerySource: "operator" | "gift" | "referral";
-        QueryStatus: "pending" | "processing" | "succeeded" | "failed";
-        QueryStatus2: "active" | "grace_period" | "billing_retry" | "cancelled" | "expired" | "refunded" | "revoked";
+        QueryStatus: "active" | "grace_period" | "billing_retry" | "cancelled" | "expired" | "refunded" | "revoked";
+        QueryStatus2: "pending" | "processing" | "succeeded" | "failed";
         QueryStatus3: "completed" | "refunded" | "revoked" | "voided";
         QueryStatus4: "active" | "archived";
         QueryStatus5: "draft" | "open" | "paid" | "uncollectible" | "void";
-        QueryStatus6: "reserved" | "applied" | "released" | "reversed";
+        QueryStatus6: "open" | "draft" | "paid" | "void" | "uncollectible";
+        QueryStatus7: "reserved" | "applied" | "released" | "reversed";
+        QuerySubscriptionId: string;
         QueryTo: string;
         QueryTo2: string;
         QueryTransactionId: string;
@@ -10536,6 +11077,9 @@ export interface components {
                                 }[];
                                 /** @enum {string} */
                                 taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
                                 tiers?: {
                                     flatAmountMinor?: number;
                                     unitAmountMinor: number;
@@ -10631,6 +11175,9 @@ export interface components {
                                         }[];
                                         /** @enum {string} */
                                         taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                        thresholdBilling?: {
+                                            amountMinor: number;
+                                        };
                                         tiers?: {
                                             flatAmountMinor?: number;
                                             unitAmountMinor: number;
@@ -10671,6 +11218,9 @@ export interface components {
                                     }[];
                                     /** @enum {string} */
                                     taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
                                     tiers?: {
                                         flatAmountMinor?: number;
                                         unitAmountMinor: number;
@@ -10811,6 +11361,9 @@ export interface components {
                                 }[];
                                 /** @enum {string} */
                                 taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                thresholdBilling?: {
+                                    amountMinor: number;
+                                };
                                 tiers?: {
                                     flatAmountMinor?: number;
                                     unitAmountMinor: number;
@@ -10906,6 +11459,9 @@ export interface components {
                                         }[];
                                         /** @enum {string} */
                                         taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                        thresholdBilling?: {
+                                            amountMinor: number;
+                                        };
                                         tiers?: {
                                             flatAmountMinor?: number;
                                             unitAmountMinor: number;
@@ -10946,6 +11502,9 @@ export interface components {
                                     }[];
                                     /** @enum {string} */
                                     taxBehavior: "inclusive" | "exclusive" | "unspecified";
+                                    thresholdBilling?: {
+                                        amountMinor: number;
+                                    };
                                     tiers?: {
                                         flatAmountMinor?: number;
                                         unitAmountMinor: number;
@@ -11055,6 +11614,29 @@ export interface components {
                     planKey: string;
                     replacesCommercialDefaults?: boolean;
                     terms?: {
+                        collection?: {
+                            /** @enum {string} */
+                            collectionMethod: "charge_automatically";
+                        } | {
+                            /** @enum {string} */
+                            collectionMethod: "send_invoice";
+                            invoiceTemplateId?: string;
+                            /** @enum {string} */
+                            issueMethod?: "draft" | "finalize" | "send";
+                            netTermsDays?: number;
+                            tax?: {
+                                /** @enum {string} */
+                                mode: "inherit";
+                            } | {
+                                /** @enum {string} */
+                                mode: "automatic";
+                            } | {
+                                /** @enum {string} */
+                                mode: "rate";
+                                rateId: string;
+                            };
+                        };
+                    } & {
                         [key: string]: unknown;
                     };
                     version: number;
@@ -11084,9 +11666,700 @@ export interface components {
                     previewToken: string;
                     replacesCommercialDefaults?: boolean;
                     terms?: {
+                        collection?: {
+                            /** @enum {string} */
+                            collectionMethod: "charge_automatically";
+                        } | {
+                            /** @enum {string} */
+                            collectionMethod: "send_invoice";
+                            invoiceTemplateId?: string;
+                            /** @enum {string} */
+                            issueMethod?: "draft" | "finalize" | "send";
+                            netTermsDays?: number;
+                            tax?: {
+                                /** @enum {string} */
+                                mode: "inherit";
+                            } | {
+                                /** @enum {string} */
+                                mode: "automatic";
+                            } | {
+                                /** @enum {string} */
+                                mode: "rate";
+                                rateId: string;
+                            };
+                        };
+                    } & {
                         [key: string]: unknown;
                     };
                     version: number;
+                };
+            };
+        };
+        postV1AdminInvoiceExecuteRequest: {
+            content: {
+                "application/json": {
+                    action: {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        catalogLines?: {
+                            planKey: string;
+                            priceKey: string;
+                            quantity: string;
+                            version: number;
+                        }[];
+                        currency: string;
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "create";
+                        memo?: string;
+                        netTermsDays?: number;
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        durationDays?: number;
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        kind: "start_trial";
+                        netTermsDays?: number;
+                        /** @enum {string} */
+                        onEnd: "bill";
+                        planKey: string;
+                        reason: string;
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "subscribe";
+                        memo?: string;
+                        netTermsDays?: number;
+                        planKey: string;
+                        quantities?: {
+                            [key: string]: number;
+                        };
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "change";
+                        memo?: string;
+                        netTermsDays?: number;
+                        planKey: string;
+                        quantities?: {
+                            [key: string]: number;
+                        };
+                        reason: string;
+                        removeLines?: string[];
+                        subscriptionId: string;
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        details: {
+                            address: {
+                                city: string;
+                                country: string;
+                                line1: string;
+                                postal_code: string;
+                                state?: string;
+                            };
+                            /** Format: email */
+                            email: string;
+                            name: string;
+                            /** @enum {string} */
+                            taxExempt?: "none" | "exempt" | "reverse";
+                            taxIds?: {
+                                type: string;
+                                value: string;
+                            }[];
+                        };
+                        /** @enum {string} */
+                        kind: "billing_details";
+                        reason: string;
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        excludedPaymentMethodTypes?: string[];
+                        /** Format: uuid */
+                        invoiceId: string;
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        kind: "update";
+                        memo?: string;
+                        netTermsDays?: number;
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "finalize";
+                        reason: string;
+                        send?: boolean;
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "send";
+                        reason: string;
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "pay";
+                        payment: {
+                            /** @enum {string} */
+                            mode: "charge";
+                            paymentMethodId?: string;
+                        } | {
+                            /** @enum {string} */
+                            mode: "external";
+                            reference: string;
+                        };
+                        reason: string;
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "void";
+                        reason: string;
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        /** Format: uuid */
+                        invoiceId: string;
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "reissue";
+                        memo?: string;
+                        netTermsDays?: number;
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        amountMinor?: number;
+                        /** @enum {string} */
+                        destination?: "balance" | "refund" | "external";
+                        externalReference?: string;
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "issue_credit_note";
+                        lines?: {
+                            amountMinor: number;
+                            lineId: string;
+                        }[];
+                        reason: string;
+                    };
+                    previewToken: string;
+                };
+            };
+        };
+        postV1AdminInvoicePreviewRequest: {
+            content: {
+                "application/json": {
+                    action: {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        catalogLines?: {
+                            planKey: string;
+                            priceKey: string;
+                            quantity: string;
+                            version: number;
+                        }[];
+                        currency: string;
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "create";
+                        memo?: string;
+                        netTermsDays?: number;
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        durationDays?: number;
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        kind: "start_trial";
+                        netTermsDays?: number;
+                        /** @enum {string} */
+                        onEnd: "bill";
+                        planKey: string;
+                        reason: string;
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "subscribe";
+                        memo?: string;
+                        netTermsDays?: number;
+                        planKey: string;
+                        quantities?: {
+                            [key: string]: number;
+                        };
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "change";
+                        memo?: string;
+                        netTermsDays?: number;
+                        planKey: string;
+                        quantities?: {
+                            [key: string]: number;
+                        };
+                        reason: string;
+                        removeLines?: string[];
+                        subscriptionId: string;
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        details: {
+                            address: {
+                                city: string;
+                                country: string;
+                                line1: string;
+                                postal_code: string;
+                                state?: string;
+                            };
+                            /** Format: email */
+                            email: string;
+                            name: string;
+                            /** @enum {string} */
+                            taxExempt?: "none" | "exempt" | "reverse";
+                            taxIds?: {
+                                type: string;
+                                value: string;
+                            }[];
+                        };
+                        /** @enum {string} */
+                        kind: "billing_details";
+                        reason: string;
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        excludedPaymentMethodTypes?: string[];
+                        /** Format: uuid */
+                        invoiceId: string;
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        kind: "update";
+                        memo?: string;
+                        netTermsDays?: number;
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "finalize";
+                        reason: string;
+                        send?: boolean;
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "send";
+                        reason: string;
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "pay";
+                        payment: {
+                            /** @enum {string} */
+                            mode: "charge";
+                            paymentMethodId?: string;
+                        } | {
+                            /** @enum {string} */
+                            mode: "external";
+                            reference: string;
+                        };
+                        reason: string;
+                    } | {
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "void";
+                        reason: string;
+                    } | {
+                        addLines?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        customLineItems?: {
+                            amountMinor: number;
+                            description: string;
+                            period?: {
+                                end: number;
+                                start: number;
+                            };
+                        }[];
+                        /** Format: uuid */
+                        invoiceId: string;
+                        invoiceTemplateId?: string;
+                        /** @enum {string} */
+                        issueMethod?: "draft" | "finalize" | "send";
+                        /** @enum {string} */
+                        kind: "reissue";
+                        memo?: string;
+                        netTermsDays?: number;
+                        reason: string;
+                        removeLines?: string[];
+                        tax?: {
+                            /** @enum {string} */
+                            mode: "inherit";
+                        } | {
+                            /** @enum {string} */
+                            mode: "automatic";
+                        } | {
+                            /** @enum {string} */
+                            mode: "rate";
+                            rateId: string;
+                        };
+                    } | {
+                        amountMinor?: number;
+                        /** @enum {string} */
+                        destination?: "balance" | "refund" | "external";
+                        externalReference?: string;
+                        /** Format: uuid */
+                        invoiceId: string;
+                        /** @enum {string} */
+                        kind: "issue_credit_note";
+                        lines?: {
+                            amountMinor: number;
+                            lineId: string;
+                        }[];
+                        reason: string;
+                    };
+                };
+            };
+        };
+        postV1AdminPromotionsByPromotionKeyCodesGenerateRequest: {
+            content: {
+                "application/json": {
+                    createPromotion?: {
+                        allowedChannels?: ("web" | "ios" | "android")[];
+                        effect: {
+                            discount: {
+                                /** @enum {string} */
+                                duration: "once" | "repeating" | "forever";
+                                durationMonths?: number | null;
+                                percentOffBps: number;
+                                /** @enum {string} */
+                                type: "percent";
+                            } | {
+                                amounts: {
+                                    amountOffMinor: number;
+                                    currency: string;
+                                }[];
+                                /** @enum {string} */
+                                duration: "once" | "repeating" | "forever";
+                                durationMonths?: number | null;
+                                /** @enum {string} */
+                                type: "amount";
+                            };
+                            /** @enum {string} */
+                            kind: "discount";
+                        } | {
+                            items: {
+                                expiresAfterSeconds?: number | null;
+                                featureKey: string;
+                                quantity: string;
+                            }[];
+                            /** @enum {string} */
+                            kind: "feature_grant";
+                        } | {
+                            durationCount: number;
+                            /** @enum {string} */
+                            durationUnit: "day" | "month";
+                            /** @enum {string} */
+                            kind: "plan_grant";
+                            planKey: string;
+                        };
+                        metadata?: {
+                            [key: string]: unknown;
+                        };
+                        name: string;
+                        targets?: {
+                            key: string;
+                            /** @enum {string} */
+                            kind: "plan" | "product";
+                        }[];
+                    };
+                    /** Format: date-time */
+                    expiresAt?: string | null;
+                    firstPurchaseOnly?: boolean;
+                    hostedCheckoutEnabled?: boolean;
+                    prefix?: string;
+                    quantity: number;
+                    /** Format: date-time */
+                    startsAt?: string | null;
                 };
             };
         };
@@ -11564,6 +12837,8 @@ export interface operations {
                 "application/json": {
                     /** @description Accept or deny user consent for a set of scopes */
                     accept: boolean;
+                    /** @description Allow the connection owner to configure Auto actions. All start on Ask. */
+                    autoExecution?: boolean;
                     claims?: string | {
                         [key: string]: unknown;
                     };
@@ -14403,6 +15678,146 @@ export interface operations {
             };
         };
     };
+    merchantPutV1BillingAccountsByBillingAccountId: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email?: string | null;
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                    name?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            createdAt: string;
+                            id: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantPatchV1CustomerProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email?: string | null;
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                    name?: string | null;
+                    removeMetadata?: string[];
+                    replaceMetadata?: boolean;
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            billingAccountId: string;
+                            createdAt: string;
+                            email: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            metadata: {
+                                [key: string]: unknown;
+                            };
+                            name: string | null;
+                            updatedAt: string;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantGetV1BillingAccountsByBillingAccountIdAvailableActions: {
         parameters: {
             query?: never;
@@ -14413,7 +15828,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -14502,7 +15917,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -14545,7 +15960,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -14591,7 +16006,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -14656,7 +16071,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -14794,10 +16209,456 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantGetV1BillingAccountsByBillingAccountIdEntities: {
+        parameters: {
+            query?: {
+                includeArchived?: components["parameters"]["QueryIncludeArchived"];
+            };
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["getV1BillingAccountsByBillingAccountIdEntitiesResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantPostV1BillingAccountsByBillingAccountIdEntities: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    externalId: string;
+                    kind: string;
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            201: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["postV1BillingAccountsByBillingAccountIdEntitiesResponse201"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantPatchV1CustomerEntity: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                entityId: components["parameters"]["PathEntityId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "update";
+                    kind?: string;
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                    removeMetadata?: string[];
+                    replaceMetadata?: boolean;
+                    version: number;
+                } | {
+                    /** @enum {string} */
+                    action: "archive";
+                    version: number;
+                } | {
+                    /** @enum {string} */
+                    action: "restore";
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            archivedAt: string | null;
+                            createdAt: string;
+                            externalId: string;
+                            id: string;
+                            kind: string;
+                            metadata: {
+                                [key: string]: unknown;
+                            };
+                            updatedAt: string;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantPostV1AdminInvoiceExecute: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["postV1AdminInvoiceExecuteRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            createdAt: string;
+                            errorCode: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            operation: string;
+                            /** @enum {string} */
+                            provider: "stripe";
+                            providerObjectId: string | null;
+                            status: string;
+                            updatedAt: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantPostV1AdminInvoicePreview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["postV1AdminInvoicePreviewRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            automaticTax: boolean;
+                            creditMinor?: number;
+                            currency?: string;
+                            issueMethod?: string;
+                            lines: {
+                                [key: string]: unknown;
+                            }[];
+                            netTermsDays: number;
+                            planVersionId?: string;
+                            previewToken: string;
+                            previousStatus?: string | null;
+                            remainingMinor?: number;
+                            subtotalMinor: number;
+                            taxRateIds: string[];
+                            template?: {
+                                [key: string]: unknown;
+                            };
+                            totalMinor: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantGetV1CustomerBillingDetails: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            contact: {
+                                address: {
+                                    [key: string]: string | null;
+                                } | null;
+                                email: string | null;
+                                name: string | null;
+                                taxExempt: string;
+                                taxIds: {
+                                    last4: string;
+                                    type: string;
+                                }[];
+                            } | null;
+                            preferences: {
+                                invoiceTemplateId?: string;
+                                netTermsDays?: number;
+                            };
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantPutV1CustomerInvoicePreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    preferences: {
+                        invoiceTemplateId?: string;
+                        netTermsDays?: number;
+                    };
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            preferences: {
+                                invoiceTemplateId?: string;
+                                netTermsDays?: number;
+                            };
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantGetV1BillingAccountsByBillingAccountIdInvoices: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit3"];
                 status?: components["parameters"]["QueryStatus5"];
             };
@@ -14808,7 +16669,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -14851,7 +16712,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
                 invoiceId: components["parameters"]["PathInvoiceId"];
             };
             cookie?: never;
@@ -14895,7 +16756,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
                 sessionId: components["parameters"]["PathSessionId"];
             };
             cookie?: never;
@@ -14929,10 +16790,69 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantGetV1CustomerProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            billingAccountId: string;
+                            createdAt: string;
+                            email: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            metadata: {
+                                [key: string]: unknown;
+                            };
+                            name: string | null;
+                            updatedAt: string;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantGetV1BillingAccountsByBillingAccountIdPromotionRedemptions: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header: {
@@ -14942,7 +16862,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -14985,7 +16905,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 operationId: components["parameters"]["PathOperationId"];
             };
             cookie?: never;
@@ -15051,7 +16971,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -15126,7 +17046,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -15252,7 +17172,7 @@ export interface operations {
     merchantGetV1BillingAccountsByBillingAccountIdUsageEvents: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 entityId?: components["parameters"]["QueryEntityId2"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
@@ -15267,7 +17187,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -15423,7 +17343,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -15655,7 +17575,7 @@ export interface operations {
     merchantGetV1AdminCatalogProducts: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header: {
@@ -15744,7 +17664,7 @@ export interface operations {
         parameters: {
             query?: {
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 limit?: components["parameters"]["QueryLimit"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
@@ -15875,6 +17795,79 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantGetV1AdminCustomers: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor4"];
+                from?: components["parameters"]["QueryFrom2"];
+                limit?: components["parameters"]["QueryLimit"];
+                planKey?: components["parameters"]["QueryPlanKey"];
+                provider?: components["parameters"]["QueryProvider"];
+                q?: components["parameters"]["QueryQ"];
+                sort?: components["parameters"]["QuerySort"];
+                status?: components["parameters"]["QueryStatus"];
+                to?: components["parameters"]["QueryTo2"];
+            };
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                billingAccountId: string;
+                                createdAt: string;
+                                email: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                name: string | null;
+                                plans: {
+                                    planKey: string | null;
+                                    provider: string | null;
+                                    status: string;
+                                }[];
+                                providers: string[];
+                                updatedAt: string;
+                                version: number;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantGetV1AdminCustomersByCustomerId: {
         parameters: {
             query?: never;
@@ -15923,14 +17916,14 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
                 limit?: components["parameters"]["QueryLimit"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
                 reason?: components["parameters"]["QueryReason"];
-                status?: components["parameters"]["QueryStatus"];
+                status?: components["parameters"]["QueryStatus2"];
                 to?: components["parameters"]["QueryTo"];
             };
             header: {
@@ -15978,7 +17971,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
                 limit?: components["parameters"]["QueryLimit"];
@@ -16035,7 +18028,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 eventType?: components["parameters"]["QueryEventType"];
                 externalEventId?: components["parameters"]["QueryExternalEventId"];
@@ -16091,14 +18084,14 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
                 limit?: components["parameters"]["QueryLimit"];
                 needsAttention?: components["parameters"]["QueryNeedsAttention"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
-                status?: components["parameters"]["QueryStatus2"];
+                status?: components["parameters"]["QueryStatus"];
                 to?: components["parameters"]["QueryTo"];
             };
             header: {
@@ -16151,7 +18144,7 @@ export interface operations {
                 "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -16187,9 +18180,9 @@ export interface operations {
     merchantGetV1AdminCustomersSearch: {
         parameters: {
             query: {
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 limit?: components["parameters"]["QueryLimit"];
-                q: components["parameters"]["QueryQ"];
+                q: components["parameters"]["QueryQ2"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -16229,12 +18222,151 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantGetV1AdminInvoiceTemplates: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string | null;
+                            version: number;
+                        }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantGetV1AdminInvoices: {
+        parameters: {
+            query?: {
+                billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
+                cursor?: components["parameters"]["QueryCursor3"];
+                from?: components["parameters"]["QueryFrom2"];
+                limit?: components["parameters"]["QueryLimit"];
+                overdue?: components["parameters"]["QueryOverdue"];
+                status?: components["parameters"]["QueryStatus6"];
+                subscriptionId?: components["parameters"]["QuerySubscriptionId"];
+                to?: components["parameters"]["QueryTo2"];
+            };
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            invoicingEnabled: boolean;
+                            items: {
+                                amountDueMinor: number | null;
+                                amountPaidMinor: number;
+                                billingAccountId: string;
+                                createdAt: string;
+                                currency: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                externalInvoiceId: string;
+                                history: {
+                                    [key: string]: unknown;
+                                }[];
+                                /** Format: uuid */
+                                id: string;
+                                lines: {
+                                    [key: string]: unknown;
+                                }[];
+                                number: string | null;
+                                status: string;
+                                subscriptionId: string | null;
+                                totalMinor: number | null;
+                            }[];
+                            /** Format: uuid */
+                            nextCursor: string | null;
+                            summary: {
+                                currency: string;
+                                days1to30: number;
+                                days31to60: number;
+                                days61to90: number;
+                                days91plus: number;
+                                outstanding: number;
+                                overdue: number;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantGetV1AdminProjectionJobs: {
         parameters: {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
@@ -16242,7 +18374,7 @@ export interface operations {
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
                 reason?: components["parameters"]["QueryReason"];
-                status?: components["parameters"]["QueryStatus"];
+                status?: components["parameters"]["QueryStatus2"];
                 to?: components["parameters"]["QueryTo"];
             };
             header: {
@@ -16384,7 +18516,7 @@ export interface operations {
     merchantGetV1AdminPromotions: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
                 status?: components["parameters"]["QueryStatus4"];
             };
@@ -16672,11 +18804,59 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantGetV1AdminPromotionsByPromotionKeyCodeBatches: {
+        parameters: {
+            query?: {
+                batchId?: components["parameters"]["QueryBatchId"];
+                cursor?: components["parameters"]["QueryCursor"];
+                limit?: components["parameters"]["QueryLimit"];
+            };
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                promotionKey: components["parameters"]["PathPromotionKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["getV1AdminPromotionsByPromotionKeyCodeBatchesResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantGetV1AdminPromotionsByPromotionKeyCodes: {
         parameters: {
             query?: {
                 active?: components["parameters"]["QueryActive"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                batchId?: components["parameters"]["QueryBatchId"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
                 source?: components["parameters"]["QuerySource"];
             };
@@ -16830,6 +19010,52 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantPostV1AdminPromotionsByPromotionKeyCodesGenerate: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                promotionKey: components["parameters"]["PathPromotionKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["postV1AdminPromotionsByPromotionKeyCodesGenerateRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["postV1AdminPromotionsByPromotionKeyCodesGenerateResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantPostV1AdminPromotionsByPromotionKeyProviderSync: {
         parameters: {
             query?: never;
@@ -16880,9 +19106,9 @@ export interface operations {
         parameters: {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
-                status?: components["parameters"]["QueryStatus6"];
+                status?: components["parameters"]["QueryStatus7"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -17016,7 +19242,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
@@ -17118,7 +19344,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 eventType?: components["parameters"]["QueryEventType"];
@@ -17264,7 +19490,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
@@ -17272,7 +19498,7 @@ export interface operations {
                 needsAttention?: components["parameters"]["QueryNeedsAttention"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
-                status?: components["parameters"]["QueryStatus2"];
+                status?: components["parameters"]["QueryStatus"];
                 to?: components["parameters"]["QueryTo"];
             };
             header: {
@@ -17317,7 +19543,7 @@ export interface operations {
         parameters: {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 entityId?: components["parameters"]["QueryEntityId2"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
@@ -17367,11 +19593,11 @@ export interface operations {
         parameters: {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 endpointId?: components["parameters"]["QueryEndpointId"];
                 eventType?: components["parameters"]["QueryEventType2"];
                 limit?: components["parameters"]["QueryLimit"];
-                status?: components["parameters"]["QueryStatus"];
+                status?: components["parameters"]["QueryStatus2"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -19345,6 +21571,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             parameters: string[];
+                            pickupRequired?: boolean;
                             reason: string;
                             requestHash: string;
                             result?: unknown;
@@ -19428,6 +21655,91 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             parameters: string[];
+                            pickupRequired?: boolean;
+                            reason: string;
+                            requestHash: string;
+                            result?: unknown;
+                            scope: components["schemas"]["MerchantScope"] | {
+                                /** @enum {string} */
+                                kind: "organization";
+                                organizationSlug: string;
+                            };
+                            status: string;
+                            stepUp: {
+                                action: string;
+                                target: string;
+                            } | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    pickupMcpChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path: {
+                id: components["parameters"]["PathId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    requestHash: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            action: string;
+                            after?: unknown;
+                            approvalUrl: string;
+                            before?: unknown;
+                            body?: unknown;
+                            createdAt: string;
+                            directEligible: boolean;
+                            disclosure?: {
+                                /** @enum {string} */
+                                kind: "credential" | "webhookSecret" | "hostedUrl";
+                                value: string;
+                            };
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            parameters: string[];
+                            pickupRequired?: boolean;
                             reason: string;
                             requestHash: string;
                             result?: unknown;
@@ -19506,6 +21818,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             parameters: string[];
+                            pickupRequired?: boolean;
                             reason: string;
                             requestHash: string;
                             result?: unknown;
@@ -19589,6 +21902,220 @@ export interface operations {
                                 scopes: string[];
                             }[];
                             mcpUrl: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getMcpPreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                    scope: {
+                        /** @enum {string} */
+                        kind: "organization";
+                        organizationSlug: string;
+                    } | {
+                        /** @enum {string} */
+                        environment: "sandbox" | "production";
+                        /** @enum {string} */
+                        kind: "merchant";
+                        organizationSlug: string;
+                        projectKey: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            actions: {
+                                action: string;
+                                key: string;
+                                recommended: boolean;
+                                stepUp: boolean;
+                            }[];
+                            auto: string[];
+                            /** Format: uuid */
+                            revision: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    challengeMcpPreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    auto: string[];
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    revision: string | null;
+                    scope: {
+                        /** @enum {string} */
+                        kind: "organization";
+                        organizationSlug: string;
+                    } | {
+                        /** @enum {string} */
+                        environment: "sandbox" | "production";
+                        /** @enum {string} */
+                        kind: "merchant";
+                        organizationSlug: string;
+                        projectKey: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    updateMcpPreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    auto: string[];
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    revision: string | null;
+                    scope: {
+                        /** @enum {string} */
+                        kind: "organization";
+                        organizationSlug: string;
+                    } | {
+                        /** @enum {string} */
+                        environment: "sandbox" | "production";
+                        /** @enum {string} */
+                        kind: "merchant";
+                        organizationSlug: string;
+                        projectKey: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** Format: uuid */
+                            revision: string;
                         };
                         /** @enum {boolean} */
                         success: true;
@@ -21475,12 +24002,12 @@ export interface operations {
     getV1AdminAdministrativeDebitsByBillingAccountId: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -21545,7 +24072,7 @@ export interface operations {
                 "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -21692,6 +24219,259 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    postV1AdminInvoiceExecute: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["postV1AdminInvoiceExecuteRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            createdAt: string;
+                            errorCode: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            operation: string;
+                            /** @enum {string} */
+                            provider: "stripe";
+                            providerObjectId: string | null;
+                            status: string;
+                            updatedAt: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    postV1AdminInvoicePreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["postV1AdminInvoicePreviewRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            automaticTax: boolean;
+                            creditMinor?: number;
+                            currency?: string;
+                            issueMethod?: string;
+                            lines: {
+                                [key: string]: unknown;
+                            }[];
+                            netTermsDays: number;
+                            planVersionId?: string;
+                            previewToken: string;
+                            previousStatus?: string | null;
+                            remainingMinor?: number;
+                            subtotalMinor: number;
+                            taxRateIds: string[];
+                            template?: {
+                                [key: string]: unknown;
+                            };
+                            totalMinor: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getV1CustomerBillingDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            contact: {
+                                address: {
+                                    [key: string]: string | null;
+                                } | null;
+                                email: string | null;
+                                name: string | null;
+                                taxExempt: string;
+                                taxIds: {
+                                    last4: string;
+                                    type: string;
+                                }[];
+                            } | null;
+                            preferences: {
+                                invoiceTemplateId?: string;
+                                netTermsDays?: number;
+                            };
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    putV1CustomerInvoicePreferences: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    preferences: {
+                        invoiceTemplateId?: string;
+                        netTermsDays?: number;
+                    };
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            preferences: {
+                                invoiceTemplateId?: string;
+                                netTermsDays?: number;
+                            };
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     postV1AdminBillingAccountsByBillingAccountIdProviderOperationsByOperationIdReconcile: {
         parameters: {
             query?: never;
@@ -21699,7 +24479,7 @@ export interface operations {
                 "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 operationId: components["parameters"]["PathOperationId"];
             };
             cookie?: never;
@@ -22110,7 +24890,7 @@ export interface operations {
     getV1AdminCatalogProducts: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header?: never;
@@ -22196,7 +24976,7 @@ export interface operations {
         parameters: {
             query?: {
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 limit?: components["parameters"]["QueryLimit"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
@@ -22654,6 +25434,78 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    getV1AdminCustomers: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor4"];
+                from?: components["parameters"]["QueryFrom2"];
+                limit?: components["parameters"]["QueryLimit"];
+                planKey?: components["parameters"]["QueryPlanKey"];
+                provider?: components["parameters"]["QueryProvider"];
+                q?: components["parameters"]["QueryQ"];
+                sort?: components["parameters"]["QuerySort"];
+                status?: components["parameters"]["QueryStatus"];
+                to?: components["parameters"]["QueryTo2"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                billingAccountId: string;
+                                createdAt: string;
+                                email: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                name: string | null;
+                                plans: {
+                                    planKey: string | null;
+                                    provider: string | null;
+                                    status: string;
+                                }[];
+                                providers: string[];
+                                updatedAt: string;
+                                version: number;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     getV1AdminCustomersByCustomerId: {
         parameters: {
             query?: never;
@@ -22701,14 +25553,14 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
                 limit?: components["parameters"]["QueryLimit"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
                 reason?: components["parameters"]["QueryReason"];
-                status?: components["parameters"]["QueryStatus"];
+                status?: components["parameters"]["QueryStatus2"];
                 to?: components["parameters"]["QueryTo"];
             };
             header?: never;
@@ -22755,7 +25607,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
                 limit?: components["parameters"]["QueryLimit"];
@@ -22811,7 +25663,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 eventType?: components["parameters"]["QueryEventType"];
                 externalEventId?: components["parameters"]["QueryExternalEventId"];
@@ -22866,14 +25718,14 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
                 limit?: components["parameters"]["QueryLimit"];
                 needsAttention?: components["parameters"]["QueryNeedsAttention"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
-                status?: components["parameters"]["QueryStatus2"];
+                status?: components["parameters"]["QueryStatus"];
                 to?: components["parameters"]["QueryTo"];
             };
             header?: never;
@@ -22920,7 +25772,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -22960,9 +25812,9 @@ export interface operations {
     getV1AdminCustomersSearch: {
         parameters: {
             query: {
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 limit?: components["parameters"]["QueryLimit"];
-                q: components["parameters"]["QueryQ"];
+                q: components["parameters"]["QueryQ2"];
             };
             header?: never;
             path?: never;
@@ -22983,6 +25835,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["getV1AdminCustomersSearchResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getV1AdminInvoiceTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            name: string | null;
+                            version: number;
+                        }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getV1AdminInvoices: {
+        parameters: {
+            query?: {
+                billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
+                cursor?: components["parameters"]["QueryCursor3"];
+                from?: components["parameters"]["QueryFrom2"];
+                limit?: components["parameters"]["QueryLimit"];
+                overdue?: components["parameters"]["QueryOverdue"];
+                status?: components["parameters"]["QueryStatus6"];
+                subscriptionId?: components["parameters"]["QuerySubscriptionId"];
+                to?: components["parameters"]["QueryTo2"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            invoicingEnabled: boolean;
+                            items: {
+                                amountDueMinor: number | null;
+                                amountPaidMinor: number;
+                                billingAccountId: string;
+                                createdAt: string;
+                                currency: string;
+                                details: {
+                                    [key: string]: unknown;
+                                };
+                                externalInvoiceId: string;
+                                history: {
+                                    [key: string]: unknown;
+                                }[];
+                                /** Format: uuid */
+                                id: string;
+                                lines: {
+                                    [key: string]: unknown;
+                                }[];
+                                number: string | null;
+                                status: string;
+                                subscriptionId: string | null;
+                                totalMinor: number | null;
+                            }[];
+                            /** Format: uuid */
+                            nextCursor: string | null;
+                            summary: {
+                                currency: string;
+                                days1to30: number;
+                                days31to60: number;
+                                days61to90: number;
+                                days91plus: number;
+                                outstanding: number;
+                                overdue: number;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];
@@ -23044,12 +26033,12 @@ export interface operations {
     getV1AdminOperatorGrantsByBillingAccountId: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -23124,7 +26113,7 @@ export interface operations {
                 "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -23252,7 +26241,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 grantId: components["parameters"]["PathGrantId"];
             };
             cookie?: never;
@@ -23325,7 +26314,7 @@ export interface operations {
                 "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 grantId: components["parameters"]["PathGrantId"];
             };
             cookie?: never;
@@ -23404,7 +26393,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
@@ -23412,7 +26401,7 @@ export interface operations {
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
                 reason?: components["parameters"]["QueryReason"];
-                status?: components["parameters"]["QueryStatus"];
+                status?: components["parameters"]["QueryStatus2"];
                 to?: components["parameters"]["QueryTo"];
             };
             header?: never;
@@ -23550,7 +26539,7 @@ export interface operations {
     getV1AdminPromotions: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
                 status?: components["parameters"]["QueryStatus4"];
             };
@@ -23832,11 +26821,58 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    getV1AdminPromotionsByPromotionKeyCodeBatches: {
+        parameters: {
+            query?: {
+                batchId?: components["parameters"]["QueryBatchId"];
+                cursor?: components["parameters"]["QueryCursor"];
+                limit?: components["parameters"]["QueryLimit"];
+            };
+            header?: never;
+            path: {
+                promotionKey: components["parameters"]["PathPromotionKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["getV1AdminPromotionsByPromotionKeyCodeBatchesResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     getV1AdminPromotionsByPromotionKeyCodes: {
         parameters: {
             query?: {
                 active?: components["parameters"]["QueryActive"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                batchId?: components["parameters"]["QueryBatchId"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
                 source?: components["parameters"]["QuerySource"];
             };
@@ -23985,6 +27021,51 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    postV1AdminPromotionsByPromotionKeyCodesGenerate: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                promotionKey: components["parameters"]["PathPromotionKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["postV1AdminPromotionsByPromotionKeyCodesGenerateRequest"];
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["postV1AdminPromotionsByPromotionKeyCodesGenerateResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     postV1AdminPromotionsByPromotionKeyProviderSync: {
         parameters: {
             query?: never;
@@ -24033,9 +27114,9 @@ export interface operations {
         parameters: {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
-                status?: components["parameters"]["QueryStatus6"];
+                status?: components["parameters"]["QueryStatus7"];
             };
             header?: never;
             path: {
@@ -24123,12 +27204,12 @@ export interface operations {
     getV1AdminProviderCustomerUnlinksByBillingAccountId: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -24191,7 +27272,7 @@ export interface operations {
                 "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -24333,7 +27414,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
@@ -24882,7 +27963,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 eventType?: components["parameters"]["QueryEventType"];
@@ -25068,7 +28149,7 @@ export interface operations {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
                 channel?: components["parameters"]["QueryChannel"];
-                cursor?: components["parameters"]["QueryCursor"];
+                cursor?: components["parameters"]["QueryCursor2"];
                 customerId?: components["parameters"]["QueryCustomerId"];
                 entitlementKey?: components["parameters"]["QueryEntitlementKey"];
                 from?: components["parameters"]["QueryFrom"];
@@ -25076,7 +28157,7 @@ export interface operations {
                 needsAttention?: components["parameters"]["QueryNeedsAttention"];
                 productKey?: components["parameters"]["QueryProductKey"];
                 provider?: components["parameters"]["QueryProvider"];
-                status?: components["parameters"]["QueryStatus2"];
+                status?: components["parameters"]["QueryStatus"];
                 to?: components["parameters"]["QueryTo"];
             };
             header?: never;
@@ -25120,7 +28201,7 @@ export interface operations {
         parameters: {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 entityId?: components["parameters"]["QueryEntityId2"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
@@ -25257,11 +28338,11 @@ export interface operations {
         parameters: {
             query?: {
                 billingAccountId?: components["parameters"]["QueryBillingAccountId2"];
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 endpointId?: components["parameters"]["QueryEndpointId"];
                 eventType?: components["parameters"]["QueryEventType2"];
                 limit?: components["parameters"]["QueryLimit"];
-                status?: components["parameters"]["QueryStatus"];
+                status?: components["parameters"]["QueryStatus2"];
             };
             header?: never;
             path?: never;
@@ -26125,7 +29206,14 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": Record<string, never>;
+                "application/json": {
+                    /** Format: email */
+                    email?: string | null;
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                    name?: string | null;
+                };
             };
         };
         responses: {
@@ -26141,6 +29229,74 @@ export interface operations {
                         data: {
                             createdAt: string;
                             id: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    patchV1CustomerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email?: string | null;
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                    name?: string | null;
+                    removeMetadata?: string[];
+                    replaceMetadata?: boolean;
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            billingAccountId: string;
+                            createdAt: string;
+                            email: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            metadata: {
+                                [key: string]: unknown;
+                            };
+                            name: string | null;
+                            updatedAt: string;
+                            version: number;
                         };
                         /** @enum {boolean} */
                         success: true;
@@ -26265,7 +29421,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -26348,7 +29504,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -26386,7 +29542,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -26426,7 +29582,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -26483,7 +29639,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -26612,7 +29768,9 @@ export interface operations {
     };
     getV1BillingAccountsByBillingAccountIdEntities: {
         parameters: {
-            query?: never;
+            query?: {
+                includeArchived?: components["parameters"]["QueryIncludeArchived"];
+            };
             header?: never;
             path: {
                 billingAccountId: components["parameters"]["PathBillingAccountId"];
@@ -26735,6 +29893,82 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    patchV1CustomerEntity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                entityId: components["parameters"]["PathEntityId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    action: "update";
+                    kind?: string;
+                    metadata?: {
+                        [key: string]: unknown;
+                    };
+                    removeMetadata?: string[];
+                    replaceMetadata?: boolean;
+                    version: number;
+                } | {
+                    /** @enum {string} */
+                    action: "archive";
+                    version: number;
+                } | {
+                    /** @enum {string} */
+                    action: "restore";
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            archivedAt: string | null;
+                            createdAt: string;
+                            externalId: string;
+                            id: string;
+                            kind: string;
+                            metadata: {
+                                [key: string]: unknown;
+                            };
+                            updatedAt: string;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     getV1BillingAccountsByBillingAccountIdEntitiesByEntityIdLicensesByFeatureKey: {
         parameters: {
             query?: {
@@ -26782,7 +30016,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -26818,12 +30052,12 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdGifts: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -26859,13 +30093,13 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdInvoices: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit3"];
                 status?: components["parameters"]["QueryStatus5"];
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -26903,7 +30137,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
                 invoiceId: components["parameters"]["PathInvoiceId"];
             };
             cookie?: never;
@@ -27069,7 +30303,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
                 sessionId: components["parameters"]["PathSessionId"];
             };
             cookie?: never;
@@ -27103,12 +30337,66 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    getV1CustomerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            billingAccountId: string;
+                            createdAt: string;
+                            email: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            metadata: {
+                                [key: string]: unknown;
+                            };
+                            name: string | null;
+                            updatedAt: string;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     postV1BillingAccountsByBillingAccountIdPromotionCodesValidate: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -27161,12 +30449,12 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdPromotionRedemptions: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -27211,7 +30499,7 @@ export interface operations {
                 "X-Billing-Actor"?: components["parameters"]["HeaderXBillingActor2"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -27265,7 +30553,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 redemptionId: components["parameters"]["PathRedemptionId"];
             };
             cookie?: never;
@@ -27306,7 +30594,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 redemptionId: components["parameters"]["PathRedemptionId"];
             };
             cookie?: never;
@@ -27413,7 +30701,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 operationId: components["parameters"]["PathOperationId"];
             };
             cookie?: never;
@@ -27470,7 +30758,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -27508,7 +30796,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -27548,7 +30836,7 @@ export interface operations {
                 "Idempotency-Key": string;
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -27606,7 +30894,7 @@ export interface operations {
                 "Idempotency-Key"?: string;
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -27663,7 +30951,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
                 sessionId: components["parameters"]["PathSessionId"];
             };
             cookie?: never;
@@ -27702,7 +30990,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
                 sessionId: components["parameters"]["PathSessionId"];
             };
             cookie?: never;
@@ -27741,7 +31029,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -27786,7 +31074,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 programKey: components["parameters"]["PathProgramKey"];
             };
             cookie?: never;
@@ -27834,7 +31122,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -27918,7 +31206,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -27988,7 +31276,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -28062,7 +31350,7 @@ export interface operations {
                 "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
                 subscriptionId: string;
             };
             cookie?: never;
@@ -28117,7 +31405,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -28163,12 +31451,12 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdTrials: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 limit?: components["parameters"]["QueryLimit"];
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -28239,7 +31527,7 @@ export interface operations {
                 "X-Billing-Actor"?: components["parameters"]["HeaderXBillingActor2"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
             };
             cookie?: never;
         };
@@ -28358,7 +31646,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 trialId: components["parameters"]["PathTrialId"];
             };
             cookie?: never;
@@ -28427,7 +31715,7 @@ export interface operations {
                 "X-Billing-Actor"?: components["parameters"]["HeaderXBillingActor2"];
             };
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId3"];
+                billingAccountId: components["parameters"]["PathBillingAccountId2"];
                 trialId: components["parameters"]["PathTrialId"];
             };
             cookie?: never;
@@ -28740,7 +32028,7 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdUsageEvents: {
         parameters: {
             query?: {
-                cursor?: components["parameters"]["QueryCursor2"];
+                cursor?: components["parameters"]["QueryCursor"];
                 entityId?: components["parameters"]["QueryEntityId2"];
                 featureKey?: components["parameters"]["QueryFeatureKey"];
                 from?: components["parameters"]["QueryFrom2"];
@@ -28750,7 +32038,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
@@ -29270,7 +32558,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                billingAccountId: components["parameters"]["PathBillingAccountId2"];
+                billingAccountId: components["parameters"]["PathBillingAccountId3"];
             };
             cookie?: never;
         };
