@@ -53,11 +53,11 @@ it("keeps operator keys out of error messages", async () => {
 	const operator = createOperator({
 		baseUrl,
 		apiKey,
-		operatorKey: "private",
+		operatorKey: "project-key-private",
 		actor: "operator",
 		fetch: async () =>
 			Response.json(
-				{ error: { code: "FORBIDDEN", message: "private project-key" } },
+				{ error: { code: "FORBIDDEN", message: "project-key-private project-key" } },
 				{ status: 403 },
 			),
 	});

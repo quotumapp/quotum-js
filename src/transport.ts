@@ -238,6 +238,7 @@ export class Transport {
 				const message =
 					typeof envelope.message === "string"
 						? [this.apiKey, ...(spec.operator ? [spec.operator.key] : [])]
+								.sort((a, b) => b.length - a.length)
 								.reduce((msg, key) => msg.split(key).join("[redacted]"), envelope.message)
 								.slice(0, 1000)
 						: `Quotum returned HTTP ${response.status}`;

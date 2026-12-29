@@ -142,15 +142,28 @@ export function verdict(value: Record<string, unknown>): boolean {
 		)
 	);
 }
+// Pricing may include catalog defaults in addition to the explicit selection.
+export function matchesDimensions(
+	value: Record<string, unknown>,
+	requested?: Record<string, unknown>,
+): boolean {
+	if (!requested || value.pricing == null) return true;
+	if (!object(value.pricing) || !object(value.pricing.dimensions)) return false;
+	const applied = value.pricing.dimensions;
+	return Object.entries(requested).every(
+		([key, v]) => Object.hasOwn(applied, key) && applied[key] === v,
+	);
+}
 export function consumeResult(
 	value: unknown,
 	operationId: string,
 	entityId: string | null,
-	expected: { featureId?: string; value?: string } = {},
+	expected: { featureId?: string; value?: string; dimensions?: Record<string, unknown> } = {},
 ): ConsumeResult {
 	if (
 		!object(value) ||
 		!metered(value, expected.value) ||
+		!matchesDimensions(value, expected.dimensions) ||
 		!verdict(value) ||
 		value.operation !== "consume" ||
 		value.operationId !== operationId ||

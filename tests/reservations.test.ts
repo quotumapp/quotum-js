@@ -306,3 +306,29 @@ describe("reservations and recovery", () => {
 		).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
 	});
 });
+for (const operation of ["consume", "reserve"] as const) {
+	it(`matches explicit ${operation} dimensions on recovery and allows defaults`, async () => {
+		const outcome = {
+			...(operation === "reserve"
+				? outcomes.reserve
+				: {
+						...context,
+						operation,
+						operationId: "job",
+						allowed: true,
+						receiptId: "receipt",
+						usageEventId: "event",
+						recordedAt: time,
+					}),
+			pricing: { dimensions: { gpu: "A100", region: "us" } },
+		};
+		const account = client(async (_, init) => {
+			if (init.method === "POST") throw Error("Lost response");
+			return ok({ operation, operationId: "job", status: "completed", outcome, completedAt: time });
+		});
+		await expect(account[operation]({ ...reserve, dimensions: { gpu: "H100" } })).rejects.toThrow();
+		expect<unknown>(await account[operation]({ ...reserve, dimensions: { gpu: "A100" } })).toEqual(
+			outcome,
+		);
+	});
+}
