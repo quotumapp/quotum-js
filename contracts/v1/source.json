@@ -1,6 +1,5 @@
 {
   "repository": "https://github.com/quotumapp/quotum",
-  "revision": "333c1ae33ffdbba6e608884f82b482997e5afad3",
-  "sha256": "a24bc69cb9b1d3eb244c6818ae3f8107f4fee349f86540429a29afd6bf7794e3",
-  "workingTree": true
+  "revision": "5306e22fac3c6bbcccbb9c6551e063701782a541",
+  "sha256": "a24bc69cb9b1d3eb244c6818ae3f8107f4fee349f86540429a29afd6bf7794e3"
 }

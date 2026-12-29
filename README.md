@@ -4,14 +4,12 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-The SDK development build for `0.1.0-rc.5` and the Quotum v0.49.0 API candidate add
-[tracking for completed work](#record-completed-work). Use the matching API preview
-and a locally packed SDK to test it. The release check requires a public API pin.
-
-Use SDK `0.1.0-rc.4` with [Quotum v0.48.0](https://github.com/quotumapp/quotum/releases/tag/v0.48.0)
-for customer usage analytics. This preview also supports subscription schedules, composite
-changes, dimensional pricing, multi-currency price books, customer management, known-cost usage
-and AI reservations.
+Use SDK `0.1.0-rc.5` with [Quotum v0.49.0](https://github.com/quotumapp/quotum/releases/tag/v0.49.0)
+for [tracking completed work](#record-completed-work). Upgrade readers to handle the
+`track` operation before sending reports. Older versions can reject a page that contains
+a tracked event. The SDK also supports customer usage analytics, subscription schedules,
+composite changes, dimensional pricing, multi-currency price books, customer management,
+known-cost usage and AI reservations.
 Use the matching API and worker release for scheduling and operator recovery.
 [`contracts/v1/source.json`](contracts/v1/source.json) records the API revision and digest. A `workingTree` entry identifies a local preview.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
@@ -114,16 +112,15 @@ both calls. Each environment needs its own review. See the
 
 ## Installation
 
-The published analytics preview for v0.48.0 is installed with the following command.
-To try `track`, use the development archive below until rc.5 passes the
-[release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml).
+The [release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml)
+publishes previews under `next`. Install the exact version for the tracking API.
 
 ```sh
-npm install --save-exact @quotumapp/sdk@0.1.0-rc.4
+npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-dev.5.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.5.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -168,7 +165,7 @@ There is no authorization verdict. Optional `occurredAt` records event time with
 clock skew (default five minutes). The server bills the current window. Use an audited
 correction for an error and filter `account.usage.listEvents({ operation: "track" })` for history.
 
-To try [the Node example](examples/track.mjs), install the packed preview in a scratch project
+To try [the Node example](https://github.com/quotumapp/quotum-js/blob/v0.1.0-rc.5/examples/track.mjs), install the SDK in a scratch project
 and copy the file there. Set `QUOTUM_BASE_URL`, `QUOTUM_API_KEY`, `QUOTUM_ACCOUNT_ID`,
 `QUOTUM_FEATURE_ID` and optionally `QUOTUM_ENTITY_ID` for an existing eligible sandbox meter
 that accepts the given value without dimensions. Run `node track.mjs render-742 12` twice
@@ -364,10 +361,10 @@ reads no environment variables and accepts an explicit `fetch` implementation.
 bun install --frozen-lockfile
 bun run quality
 bun run build
-bun run api:check-preview                 # use api:check after adopting the public commit
+bun run api:check
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-dev.5.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-dev.5.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.5.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.5.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

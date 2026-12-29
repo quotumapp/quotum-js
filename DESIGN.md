@@ -69,8 +69,8 @@ is authoritative; generated feature descriptors and checks cannot authorize futu
 
 ## Delivery gates
 
-The first working preview implements explicit accounts/entities, checks, consumption, tracking, reservations, recovery and
-receipts, with API-key authentication. It is independently versioned from the HTTP API. During
+The preview implements explicit accounts and entities, checks, consumption, tracking,
+reservations, recovery and receipts with API-key authentication. It is independently versioned from the HTTP API. During
 pre-1.0 cutover, update affected API, bundled-client, MCP, merchant and UI callers together; no legacy
 aliases are added to check/consume/reserve/confirm. Corrections retain their existing wire contract.
 
@@ -91,10 +91,10 @@ or mock transport test alone is insufficient evidence of billing correctness.
 | Check/consume | Final field names, feature-kind validation, compact outcomes and version-2 recovery | Keep canonical input and atomic receipt/outcome semantics across server changes |
 | Receipts | Immutable consume/track/confirm snapshots, reservation references, bounded deduction pages | Preserve operation identity through recovery |
 | Reserve/confirm/release | Compact outcomes, exact entity scope, logical state reads and bounded recovery | Keep TTL, race and uncertain-finalization conformance as the server evolves |
-| Track | Account and entity reporting on uncapped postpaid and unlimited meters | Pin the matching public API revision |
+| Track | Account and entity reporting on uncapped postpaid and unlimited meters | Keep the receipt, event filters and retry behavior aligned with the server |
 | Commercial actions | Existing server preview/execute retained | Account-bound methods, exact provider capability checks, endpoint-specific reconciliation |
 | Catalog/feature types | Generated HTTP DTOs and complete endpoint inventory | Separate CLI to generate project feature capabilities; runtime authority stays server-side |
-| Release | Development tarball pinned to a public API commit | Matching consumer updates and the exact RC conformance artifact |
+| Release | Release candidate pinned to a public API commit | Matching consumer updates and the exact RC conformance artifact |
 
 Implemented reservation signatures are `reserve({ featureId, value, operationId, expiresInSeconds? })`,
 `confirm({ reservationId, value, operationId })`, `release({ reservationId, operationId })`,
