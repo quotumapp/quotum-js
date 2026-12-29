@@ -78,13 +78,14 @@ async function runReferenceApp({baseUrl, apiKey, accountId, stateDirectory, feat
  expect(stdout.includes(apiKey) || stderr.includes(apiKey)).toBe(false);
  return {code, stdout, stderr};
 }
-let context, server, account, entity, quotum, credential;
+import { linkStripeCustomer, seedPhase3CatalogMigration, seedPhase3ControlCatalog } from ${helper("phase3-fixtures.ts")};
+let context, server, account, entity, quotum, credential, fixture;
 lane("packed public SDK over real HTTP", () => {
  beforeAll(async () => {
   context = await createLocalPostgresContext();
   await resetAndSeedIntegrationData(context.sql);
   await publishAiCreditsCatalog(context.repository);
-  const fixture = createIntegrationApp(context);
+  fixture = createIntegrationApp(context);
   server = Bun.serve({hostname: "127.0.0.1", port: 0, fetch: request => fixture.app.handle(request)});
   const authorization = new Headers(fixture.authHeaders()).get("authorization");
   if (!authorization) throw new Error("Missing disposable test credential");
@@ -197,7 +198,42 @@ lane("packed public SDK over real HTTP", () => {
    expect(JSON.parse(result.stdout)).toMatchObject({phase, workRuns: scenario === "zero" ? 1 : 0});
   }
  });
-
+ it("reviews and queues a future ramp, reads it back and retries a failed step as an operator",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  await context.sql\x60INSERT INTO provider_plan_bindings(project_id,plan_version_id,store_product_id,provider,channel,status)
+    SELECT p.project_id,p.plan_version_id,b.store_product_id,'stripe','web','published'
+    FROM price_components p JOIN provider_price_bindings b ON b.project_id=p.project_id AND b.price_component_id=p.id WHERE p.key='base'\x60;
+  const payer="sdk-ramp";
+  await linkStripeCustomer(context.sql,payer);
+  Object.assign(fixture.stripe.client,{
+    prices:{retrieve: async id=>({id,active:true,product:id.replace("price_","prod_"),currency:"usd",
+      recurring:{interval:"month",interval_count:1,usage_type:"licensed"},
+      unit_amount:id.endsWith("seats")?150:1500})},
+    schedules:{create:async()=>{throw Error("Must not contact Stripe")}}
+  });
+  const target=quotum.account(payer);
+  const intent={kind:"subscription_schedule",change:{action:"set",phases:[
+    {planKey:"migration-plan",startsAt:"2036-01-31T10:00:00Z",quantities:{licensed_seats:7}},
+    {planKey:"migration-plan",startsAt:{afterPeriods:1},quantities:{licensed_seats:10}}
+  ]}};
+  const preview=await target.commercial.preview({intent});
+  expect(preview.schedules[0].phases[1].startsAt).toBe("2036-02-29T10:00:00.000Z");
+  const queue=()=>target.commercial.execute({previewToken:preview.previewToken},"ramp-once");
+  const pending=await queue();
+  expect(pending.status).toBe("pending");
+  expect(await queue()).toEqual(pending);
+  const [id]=pending.scheduleIds;
+  const entry=await target.schedules.get(id);
+  expect(await target.schedules.list({limit:1})).toEqual({schedules:[entry],nextCursor:null});
+  expect((await target.schedules.operation(pending.operationId)).steps).toEqual([entry]);
+  await context.sql\x60UPDATE subscription_schedule_steps SET status='failed',issue='Fixture failure' WHERE schedule_id=\${id}\x60;
+  const operator=createOperator({baseUrl:server.url.origin,apiKey:credential,operatorKey:context.env.operatorApiKey,actor:"operator@example.org"});
+  const retry=await operator.account(payer).schedules.retry(pending.operationId,"retry-ramp");
+  expect(retry.steps[0].status).toBe("pending");
+  expect(retry.steps[0].scheduleId).toBe(id);
+ });
 });
 
 lane("packed SDK after the API quickstart", () => {
@@ -349,6 +385,9 @@ lane("packed SDK after the API quickstart", () => {
 					"quickstart catalog onboarding",
 					"quickstart consumption and reservation replay",
 					"saved feature identity and legacy state guards",
+					"price book activation and dimensional simulation",
+					"customer and entity lifecycle",
+					"schedule review, idempotent queue, paged reads and operator recovery",
 				],
 			},
 			null,

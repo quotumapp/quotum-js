@@ -88,6 +88,10 @@ const implemented = new Map([
 	],
 ]);
 for (const operation of [
+	"listSubscriptionSchedules",
+	"getSubscriptionSchedule",
+	"getScheduleOperation",
+	"retryScheduleOperation",
 	"executePricing",
 	"getPricing",
 	"previewPricing",

@@ -1,4 +1,8 @@
 {
+  "listSubscriptionSchedules": "account.schedules.list",
+  "getSubscriptionSchedule": "account.schedules.get",
+  "getScheduleOperation": "account.schedules.operation",
+  "retryScheduleOperation": "operator.account.schedules.retry",
   "executePricing": "operator.pricing.execute",
   "getPricing": "quotum.pricing.get",
   "previewPricing": "operator.pricing.preview",

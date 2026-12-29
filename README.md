@@ -4,12 +4,49 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-This branch previews dimensional pricing, multi-currency price books, customer management, known-cost usage and AI reservations for
-[Quotum v0.46.0](https://github.com/quotumapp/quotum/releases/tag/v0.46.0).
-The published rc.2 package predates pricing and customer management. Use a local build of this branch for the new methods.
+This preview supports subscription schedules, composite changes, dimensional pricing, multi-currency price books, customer management, known-cost usage and AI reservations for
+[Quotum v0.47.0](https://github.com/quotumapp/quotum/releases/tag/v0.47.0).
+Use the matching API and worker release for scheduling and operator recovery.
 [`contracts/v1/source.json`](contracts/v1/source.json) records the exact API revision.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
 remain [planned](SURFACE.md).
+
+## Review a subscription schedule
+
+Use a Stripe-linked account and published recurring prices. Each subscription keeps its own invoice.
+Review the returned quantities, phase dates and recurring amounts before confirming.
+
+```ts
+const account = quotum.account("acme");
+const preview = await account.commercial.preview({
+  intent: {
+    kind: "subscription_schedule",
+    change: {
+      action: "set",
+      externalSubscriptionId: "sub_example",
+      phases: [
+        { startsAt: "2030-01-01T00:00:00Z", planKey: "team", quantities: { seats: 6 } },
+        { startsAt: { afterPeriods: 3 }, planKey: "team", quantities: { seats: 10 } }
+      ]
+    }
+  }
+});
+// After approval, reuse the same key for any retry of this exact review.
+const receipt = await account.commercial.execute({ previewToken: preview.previewToken }, "review-124");
+if (receipt.kind === "subscription_schedule") {
+  const operation = await account.schedules.operation(receipt.operationId);
+  console.log(operation.status, operation.steps);
+}
+```
+
+For multiple subscriptions use `subscription_composite` and a `changes` array. Inspect
+`account.schedules.list()` or `account.schedules.get(scheduleId)` for current status.
+For long histories, use `account.schedules.list({ limit: 10 })` and pass the returned
+`nextCursor` as `cursor` until it is null. The maximum page size is 25.
+Review partial results first. An authorized operator can use
+`operator.account(id).schedules.retry(operationId, key)` to retry unresolved steps.
+See [subscription schedules](https://github.com/quotumapp/quotum/blob/v0.47.0/docs/subscriptions.md#subscription-schedules-and-composite-changes)
+for end dates, release, cancellation and recovery.
 
 ## Pricing preview
 
@@ -36,7 +73,7 @@ import `createOperator` and pass `{baseUrl, apiKey, operatorKey, actor}`. Review
 `operator.pricing.preview({})` before calling `operator.pricing.execute({reviewHash}, key)`.
 To reconcile mixed paid history, include the same billing account ID and currency in
 both calls. Each environment needs its own review. See the
-[pricing guide](https://github.com/quotumapp/quotum/blob/v0.46.0/docs/pricing.md).
+[pricing guide](https://github.com/quotumapp/quotum/blob/v0.47.0/docs/pricing.md).
 
 ## Installation
 
@@ -45,14 +82,14 @@ The npm preview uses the `next` tag. To pin this candidate after the
 verifies its publication and provenance, run
 
 ```sh
-npm install --save-exact @quotumapp/sdk@0.1.0-rc.2
+npm install --save-exact @quotumapp/sdk@0.1.0-rc.3
 ```
 
 For pre-publication testing, download the workflow's `sdk-candidate` artifact for
-`v0.1.0-rc.2`, extract it and check the archive against `checksums.txt`.
+`v0.1.0-rc.3`, extract it and check the archive against `checksums.txt`.
 
 ```sh
-npm install /path/to/quotumapp-sdk-0.1.0-rc.2.tgz
+npm install /path/to/quotumapp-sdk-0.1.0-rc.3.tgz
 ```
 
 ## Upgrading from rc.0 or rc.1
@@ -263,8 +300,8 @@ bun run quality
 bun run build
 bun run api:check                         # committed contract and generated files
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.2.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.2.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.3.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.3.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

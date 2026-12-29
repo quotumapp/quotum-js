@@ -1,5 +1,6 @@
 import { invalid } from "./errors.js";
 import { operationIdentifier } from "./reservations.js";
+import { operatorSchedules, schedulePreviewValidator, validateReceipt } from "./schedules.js";
 import { Transport } from "./transport.js";
 import type {
 	AccountHandle,
@@ -132,6 +133,7 @@ export function commercial(
 			knownKeys(input, ["intent"]);
 			if (!object(input.intent) || !string(input.intent.kind))
 				invalid("Expected a commercial intent");
+			const validatePreview = schedulePreviewValidator(input.intent);
 			return transport.send(
 				{
 					path: `${path}/preview`,
@@ -144,6 +146,7 @@ export function commercial(
 							!string(value.previewToken)
 						)
 							protocol();
+						validatePreview?.(value);
 						return value as unknown as CommercialPreview;
 					},
 				},
@@ -161,6 +164,7 @@ export function commercial(
 					idempotencyKey: operationIdentifier(key),
 					validate(value) {
 						if (!object(value) || !string(value.kind)) protocol();
+						if (value.kind === "subscription_schedule") validateReceipt(value);
 						return value as CommercialResult;
 					},
 				},
@@ -180,6 +184,7 @@ export function createOperator(options: OperatorOptions): Operator {
 		invalid("Expected ASCII operator credentials");
 	const base = "/v1/admin/catalog/pricing/";
 	return Object.freeze({
+		account: (id: string) => operatorSchedules(transport, operator, id),
 		pricing: Object.freeze<Operator["pricing"]>({
 			async preview(input = {}, request) {
 				knownKeys(input, ["billingAccountId", "currency"]);
