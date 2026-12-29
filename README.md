@@ -27,7 +27,8 @@ const page = await usage.series(query);
 const first = page.items[0];
 if (first && first.groupValue !== undefined) {
   const events = await usage.listEvents({
-    ...filters, from: page.from, to: page.to, walletFeatureKey: first.walletFeatureKey,
+    ...filters, from: page.from, to: page.to,
+    ...(first.walletFeatureKey === undefined ? {} : { walletFeatureKey: first.walletFeatureKey }),
     dimensions: { ...filters.dimensions, gpu: first.groupValue },
   });
   // events.items and events.nextCursor cover this group across the requested range.

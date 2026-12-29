@@ -103,6 +103,8 @@ export function analytics(transport: Transport, path: string): AccountHandle["us
 	return {
 		async series(input = {}, options) {
 			const { params, limit } = query(input, true);
+			const interval = params.get("interval") ?? "day";
+			const grouped = params.has("groupBy");
 			return transport.send(
 				{
 					path: `${path}/usage/series?${params}`,
@@ -113,7 +115,7 @@ export function analytics(transport: Transport, path: string): AccountHandle["us
 							!object(value.meta) ||
 							!timestamp(value.meta.from) ||
 							!timestamp(value.meta.to) ||
-							value.meta.interval !== (input.interval ?? "day") ||
+							value.meta.interval !== interval ||
 							!nullableString(value.meta.nextCursor) ||
 							(value.meta.retainedFrom !== undefined && !timestamp(value.meta.retainedFrom)) ||
 							!Array.isArray(value.data) ||
@@ -124,9 +126,9 @@ export function analytics(transport: Transport, path: string): AccountHandle["us
 									timestamp(v.periodStart) &&
 									Number.isSafeInteger(v.eventCount) &&
 									v.eventCount >= 0 &&
-									(input.groupBy === undefined
-										? v.groupValue === undefined
-										: v.groupValue === null || scalar(v.groupValue)),
+									(grouped
+										? v.groupValue === null || scalar(v.groupValue)
+										: v.groupValue === undefined),
 							)
 						)
 							protocol();

@@ -1,5 +1,5 @@
 import { expect, it } from "bun:test";
-import { createQuotum } from "../src/index.js";
+import { createQuotum, type UsageSeriesInput } from "../src/index.js";
 
 const from = "2026-12-01T00:00:00Z",
 	to = "2026-12-02T00:00:00Z";
@@ -66,6 +66,23 @@ it("keeps typed pricing filters and exact signed usage when paging series and ev
 	for (const url of requests)
 		expect(JSON.parse(url.searchParams.get("dimensions") ?? "")).toEqual(filters.dimensions);
 	expect(requests[1]?.searchParams.get("cursor")).toBe("abc");
+});
+it("validates an in-flight series against the filters sent before the caller reused the query", async () => {
+	const query: UsageSeriesInput = { interval: "week", groupBy: "entity" };
+	const { usage } = createQuotum({
+		baseUrl: "https://example.test",
+		apiKey: "app",
+		fetch: async () =>
+			Response.json({
+				success: true,
+				data: [{ ...row, periodStart: from, groupValue: "team", eventCount: 1 }],
+				meta: { from, to, interval: "week", nextCursor: null },
+			}),
+	}).account("a");
+	const pending = usage.series(query);
+	query.interval = "month";
+	delete query.groupBy;
+	expect(await pending).toMatchObject({ interval: "week", items: [{ groupValue: "team" }] });
 });
 it("rejects invalid filters and malformed pagination", async () => {
 	const { usage } = createQuotum({
