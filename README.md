@@ -17,7 +17,7 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-The local `0.1.0-rc.6` preview requires the matching customer sessions API. The published
+The local `0.1.0-rc.6` preview targets the [v0.50.0 candidate](https://github.com/quotumapp/quotum/pull/433). The published
 v0.49.0 and rc.5 pair predates these endpoints. Run the
 [HTTPS billing page example](examples/billing-page/README.md) to try the flow.
 
@@ -391,7 +391,7 @@ reads no environment variables and accepts an explicit `fetch` implementation.
 bun install --frozen-lockfile
 bun run quality
 bun run build
-bun run api:check-preview
+bun run api:check
 bun run pack:preview
 bun run test:packed ./quotumapp-sdk-0.1.0-rc.6.tgz --node-lts
 bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.6.tgz
