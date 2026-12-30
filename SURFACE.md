@@ -110,21 +110,24 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.autoTopup.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/auto-topup` |
 | account.autoTopup.set | application | planned | `PUT /v1/billing-accounts/{billingAccountId}/auto-topup` |
 | account.availableActions | application | planned | `GET /v1/billing-accounts/{billingAccountId}/available-actions` |
-| account.balances.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/balances/{featureKey}` |
+| account.balances.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/balances/{featureKey}` |
 | account.stripe.getBillingAccount | application | planned | `GET /v1/billing-accounts/{billingAccountId}/billing-account` |
-| account.billingSummary | application | planned | `GET /v1/billing-accounts/{billingAccountId}/billing-summary` |
+| account.billingSummary | application | preview | `GET /v1/billing-accounts/{billingAccountId}/billing-summary` |
 | account.commercial.execute | application | preview | `POST /v1/billing-accounts/{billingAccountId}/commercial-actions` |
 | account.commercial.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/commercial-actions/preview` |
 | account.controls.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/controls` |
 | account.controls.set | application | planned | `PUT /v1/billing-accounts/{billingAccountId}/controls` |
+| account.sessions.create | application | preview | `POST /v1/billing-accounts/{billingAccountId}/customer-sessions` |
+| account.sessions.revoke | application | preview | `DELETE /v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}` |
+| account.sessions.refresh | application | preview | `POST /v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}/refresh` |
 | account.listEntities | application | preview | `GET /v1/billing-accounts/{billingAccountId}/entities` |
 | account.entity.create | application | preview | `POST /v1/billing-accounts/{billingAccountId}/entities` |
 | account.entity.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/entities/{entityId}` |
 | account.entity.update / account.entity.archive / account.entity.restore | application | preview | `PATCH /v1/billing-accounts/{billingAccountId}/entities/{entityId}` |
 | account.entity.licenses.check | application | planned | `GET /v1/billing-accounts/{billingAccountId}/entities/{entityId}/licenses/{featureKey}` |
-| account.entitlements | application | planned | `GET /v1/billing-accounts/{billingAccountId}/entitlements` |
+| account.entitlements | application | preview | `GET /v1/billing-accounts/{billingAccountId}/entitlements` |
 | account.promotions.gifts | application | planned | `GET /v1/billing-accounts/{billingAccountId}/gifts` |
-| account.invoices.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/invoices` |
+| account.invoices.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/invoices` |
 | account.invoices.get | application | planned | `GET /v1/billing-accounts/{billingAccountId}/invoices/{invoiceId}` |
 | account.licenses.assign | application | planned | `POST /v1/billing-accounts/{billingAccountId}/license-assignments` |
 | account.licenses.revoke | application | planned | `DELETE /v1/billing-accounts/{billingAccountId}/license-assignments/{assignmentId}` |
@@ -174,6 +177,11 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.usage.series | application | preview | `GET /v1/billing-accounts/{billingAccountId}/usage/series` |
 | account.track / entity.track | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/track` |
 | quotum.catalog.list | application | preview | `GET /v1/catalog` |
+| Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/invoices` |
+| Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/summary` |
+| Browser access token | customer_session | excluded | `POST /v1/customer-sessions/{sessionId}/usage/check` |
+| Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/usage/events` |
+| Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/usage/series` |
 | quotum.pricing.get | application | preview | `GET /v1/pricing` |
 | quotum.pricing.simulate | application | preview | `POST /v1/pricing/simulate` |
 | Webhook ingress | excluded_ingress | excluded | `POST /v1/projects/{projectKey}/connections/{versionId}/webhooks/{provider}` |

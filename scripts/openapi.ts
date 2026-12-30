@@ -89,6 +89,13 @@ const implemented = new Map([
 	],
 ]);
 for (const operation of [
+	"getV1BillingAccountsByBillingAccountIdBalancesByFeatureKey",
+	"getV1BillingAccountsByBillingAccountIdBillingSummary",
+	"getV1BillingAccountsByBillingAccountIdEntitlements",
+	"getV1BillingAccountsByBillingAccountIdInvoices",
+	"createCustomerSession",
+	"refreshCustomerSession",
+	"revokeCustomerSession",
 	"listSubscriptionSchedules",
 	"getV1BillingAccountsByBillingAccountIdUsageEvents",
 	"getV1BillingAccountsByBillingAccountIdUsageSeries",
@@ -129,15 +136,17 @@ for (const [path, item] of Object.entries(document.paths)) {
 			? "operator"
 			: security.some((scheme) => "projectKey" in scheme || "gatewayProject" in scheme)
 				? "application"
-				: "excluded_ingress";
-		if (client !== "excluded_ingress") {
+				: security.some((scheme) => "customerSession" in scheme)
+					? "customer_session"
+					: "excluded_ingress";
+		if (client === "application" || client === "operator") {
 			publicOperations.add(operation.operationId);
 			if (!methods[operation.operationId])
 				throw new Error(`Public method missing: ${operation.operationId}`);
 		}
 		const status = implemented.has(operation.operationId)
 			? "preview"
-			: client === "excluded_ingress"
+			: client === "excluded_ingress" || client === "customer_session"
 				? "excluded"
 				: "planned";
 		rows.push({
@@ -149,7 +158,7 @@ for (const [path, item] of Object.entries(document.paths)) {
 			methodName: methods[operation.operationId] ?? null,
 		});
 		surfaceRows.push(
-			`| ${methods[operation.operationId] ?? "Webhook ingress"} | ${client} | ${status} | \`${method.toUpperCase()} ${path}\` |`,
+			`| ${methods[operation.operationId] ?? (client === "customer_session" ? "Browser access token" : "Webhook ingress")} | ${client} | ${status} | \`${method.toUpperCase()} ${path}\` |`,
 		);
 	}
 }

@@ -4748,6 +4748,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing-accounts/{billingAccountId}/customer-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/billing-accounts/{billingAccountId}/customer-sessions */
+        post: operations["createCustomerSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** DELETE /v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId} */
+        delete: operations["revokeCustomerSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}/refresh */
+        post: operations["refreshCustomerSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing-accounts/{billingAccountId}/entities": {
         parameters: {
             query?: never;
@@ -5651,6 +5702,96 @@ export interface paths {
         post?: never;
         delete?: never;
         options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer-sessions/{sessionId}/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/customer-sessions/{sessionId}/invoices */
+        get: operations["listCustomerSessionInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        /** OPTIONS /v1/customer-sessions/{sessionId}/invoices */
+        options: operations["listCustomerSessionInvoicesPreflight"];
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer-sessions/{sessionId}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/customer-sessions/{sessionId}/summary */
+        get: operations["getCustomerSessionSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        /** OPTIONS /v1/customer-sessions/{sessionId}/summary */
+        options: operations["getCustomerSessionSummaryPreflight"];
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer-sessions/{sessionId}/usage/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/customer-sessions/{sessionId}/usage/check */
+        post: operations["checkCustomerSessionUsage"];
+        delete?: never;
+        /** OPTIONS /v1/customer-sessions/{sessionId}/usage/check */
+        options: operations["checkCustomerSessionUsagePreflight"];
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer-sessions/{sessionId}/usage/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/customer-sessions/{sessionId}/usage/events */
+        get: operations["listCustomerSessionEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        /** OPTIONS /v1/customer-sessions/{sessionId}/usage/events */
+        options: operations["listCustomerSessionEventsPreflight"];
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer-sessions/{sessionId}/usage/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/customer-sessions/{sessionId}/usage/series */
+        get: operations["getCustomerSessionSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        /** OPTIONS /v1/customer-sessions/{sessionId}/usage/series */
+        options: operations["getCustomerSessionSeriesPreflight"];
         head?: never;
         patch?: never;
         trace?: never;
@@ -11733,6 +11874,8 @@ export interface components {
         };
     };
     parameters: {
+        HeaderAccessControlRequestHeaders: string;
+        HeaderAccessControlRequestMethod: string;
         HeaderIdempotencyKey: string;
         HeaderIdempotencyKey2: string;
         HeaderIdempotencyKey3: string;
@@ -11773,6 +11916,7 @@ export interface components {
         PathReservationId: string;
         PathScheduleId: string;
         PathSessionId: string;
+        PathSessionId2: string;
         PathTrialId: string;
         PathUsageEventId: string;
         QueryAccountOnly: "true";
@@ -18282,7 +18426,7 @@ export interface operations {
             };
             path: {
                 billingAccountId: components["parameters"]["PathBillingAccountId3"];
-                sessionId: components["parameters"]["PathSessionId"];
+                sessionId: components["parameters"]["PathSessionId2"];
             };
             cookie?: never;
         };
@@ -18562,7 +18706,7 @@ export interface operations {
     merchantGetV1BillingAccountsByBillingAccountIdRefunds: {
         parameters: {
             query?: {
-                limit?: components["parameters"]["QueryLimit4"];
+                limit?: components["parameters"]["QueryLimit5"];
             };
             header: {
                 "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
@@ -19225,7 +19369,7 @@ export interface operations {
                 from?: components["parameters"]["QueryFrom2"];
                 groupBy?: components["parameters"]["QueryGroupBy"];
                 interval?: components["parameters"]["QueryInterval"];
-                limit?: components["parameters"]["QueryLimit5"];
+                limit?: components["parameters"]["QueryLimit4"];
                 to?: components["parameters"]["QueryTo2"];
                 walletFeatureKey?: components["parameters"]["QueryWalletFeatureKey"];
             };
@@ -32157,6 +32301,164 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    createCustomerSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    entityId?: string;
+                    origin: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            accessExpiresAt: string;
+                            accessToken: string;
+                            expiresAt: string;
+                            refreshToken: string;
+                            /** Format: uuid */
+                            sessionId: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    revokeCustomerSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {boolean} */
+                            revoked: true;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    refreshCustomerSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    refreshToken: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            accessExpiresAt: string;
+                            accessToken: string;
+                            expiresAt: string;
+                            refreshToken: string;
+                            /** Format: uuid */
+                            sessionId: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     getV1BillingAccountsByBillingAccountIdEntities: {
         parameters: {
             query?: {
@@ -32695,7 +32997,7 @@ export interface operations {
             header?: never;
             path: {
                 billingAccountId: components["parameters"]["PathBillingAccountId3"];
-                sessionId: components["parameters"]["PathSessionId"];
+                sessionId: components["parameters"]["PathSessionId2"];
             };
             cookie?: never;
         };
@@ -33344,7 +33646,7 @@ export interface operations {
             header?: never;
             path: {
                 billingAccountId: components["parameters"]["PathBillingAccountId3"];
-                sessionId: components["parameters"]["PathSessionId"];
+                sessionId: components["parameters"]["PathSessionId2"];
             };
             cookie?: never;
         };
@@ -33383,7 +33685,7 @@ export interface operations {
             header?: never;
             path: {
                 billingAccountId: components["parameters"]["PathBillingAccountId3"];
-                sessionId: components["parameters"]["PathSessionId"];
+                sessionId: components["parameters"]["PathSessionId2"];
             };
             cookie?: never;
         };
@@ -33664,7 +33966,7 @@ export interface operations {
     getV1BillingAccountsByBillingAccountIdRefunds: {
         parameters: {
             query?: {
-                limit?: components["parameters"]["QueryLimit4"];
+                limit?: components["parameters"]["QueryLimit5"];
             };
             header?: never;
             path: {
@@ -35238,7 +35540,7 @@ export interface operations {
                 from?: components["parameters"]["QueryFrom2"];
                 groupBy?: components["parameters"]["QueryGroupBy"];
                 interval?: components["parameters"]["QueryInterval"];
-                limit?: components["parameters"]["QueryLimit5"];
+                limit?: components["parameters"]["QueryLimit4"];
                 to?: components["parameters"]["QueryTo2"];
                 walletFeatureKey?: components["parameters"]["QueryWalletFeatureKey"];
             };
@@ -35364,6 +35666,569 @@ export interface operations {
             400: components["responses"]["QuotumError400"];
             401: components["responses"]["QuotumError401"];
             403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listCustomerSessionInvoices: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor"];
+                limit?: components["parameters"]["QueryLimit3"];
+                status?: components["parameters"]["QueryStatus5"];
+            };
+            header: {
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            amountDueMinor: null | number;
+                            amountPaidMinor: number;
+                            createdAt: string;
+                            currency: string;
+                            number: null | string;
+                            paidAt: null | string;
+                            periodEnd: null | string;
+                            periodStart: null | string;
+                            status: string;
+                            totalMinor: null | number;
+                        }[];
+                        pagination: {
+                            nextCursor: null | string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listCustomerSessionInvoicesPreflight: {
+        parameters: {
+            query?: never;
+            header: {
+                "Access-Control-Request-Headers": components["parameters"]["HeaderAccessControlRequestHeaders"];
+                "Access-Control-Request-Method": components["parameters"]["HeaderAccessControlRequestMethod"];
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful preflight */
+            204: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            /** @description Preflight denied */
+            403: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getCustomerSessionSummary: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            balances: {
+                                available: null | string;
+                                expiresAt: null | string;
+                                featureKey: string;
+                                held: string;
+                                /** @enum {string} */
+                                scope?: "account" | "entity";
+                                unit: string;
+                                /** @enum {boolean} */
+                                unlimited?: true;
+                                windowEndAt?: string;
+                                windowStartAt?: string;
+                            }[];
+                            entitlements: {
+                                active: boolean;
+                                expiresAt: string | null;
+                                key: string;
+                            }[];
+                            generatedAt: string;
+                            subscriptions: {
+                                cancelAtPeriodEnd: boolean;
+                                currentPeriodEnd: null | string;
+                                currentPeriodStart: null | string;
+                                planKey: null | string;
+                                status: string;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getCustomerSessionSummaryPreflight: {
+        parameters: {
+            query?: never;
+            header: {
+                "Access-Control-Request-Headers": components["parameters"]["HeaderAccessControlRequestHeaders"];
+                "Access-Control-Request-Method": components["parameters"]["HeaderAccessControlRequestMethod"];
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful preflight */
+            204: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            /** @description Preflight denied */
+            403: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    checkCustomerSessionUsage: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    dimensions?: {
+                        [key: string]: string | number | boolean;
+                    };
+                    featureId: string;
+                    value?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            allowed: boolean;
+                            checkedAt: string;
+                            featureId: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    checkCustomerSessionUsagePreflight: {
+        parameters: {
+            query?: never;
+            header: {
+                "Access-Control-Request-Headers": components["parameters"]["HeaderAccessControlRequestHeaders"];
+                "Access-Control-Request-Method": components["parameters"]["HeaderAccessControlRequestMethod"];
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful preflight */
+            204: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            /** @description Preflight denied */
+            403: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listCustomerSessionEvents: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor"];
+                featureKey?: components["parameters"]["QueryFeatureKey"];
+                from?: components["parameters"]["QueryFrom2"];
+                limit?: components["parameters"]["QueryLimit2"];
+                operation?: components["parameters"]["QueryOperation"];
+                to?: components["parameters"]["QueryTo2"];
+            };
+            header: {
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            featureKey: string;
+                            featureUnit: string;
+                            /** @enum {string} */
+                            operation: "consume" | "track" | "confirm" | "correction";
+                            quantity: string;
+                            recordedAt: string;
+                            walletFeatureKey?: string;
+                            walletQuantity: string;
+                            walletUnit?: string;
+                        }[];
+                        pagination: {
+                            nextCursor: null | string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listCustomerSessionEventsPreflight: {
+        parameters: {
+            query?: never;
+            header: {
+                "Access-Control-Request-Headers": components["parameters"]["HeaderAccessControlRequestHeaders"];
+                "Access-Control-Request-Method": components["parameters"]["HeaderAccessControlRequestMethod"];
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful preflight */
+            204: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            /** @description Preflight denied */
+            403: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getCustomerSessionSeries: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor4"];
+                featureKey?: components["parameters"]["QueryFeatureKey"];
+                from?: components["parameters"]["QueryFrom2"];
+                interval?: components["parameters"]["QueryInterval"];
+                limit?: components["parameters"]["QueryLimit4"];
+                to?: components["parameters"]["QueryTo2"];
+            };
+            header: {
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            eventCount: number;
+                            featureKey: string;
+                            featureUnit: string;
+                            periodStart: string;
+                            quantity: string;
+                            walletFeatureKey?: string;
+                            walletQuantity: string;
+                            walletUnit?: string;
+                        }[];
+                        meta: {
+                            from: string;
+                            /** @enum {string} */
+                            interval: "hour" | "day" | "week" | "month";
+                            nextCursor?: string | null;
+                            retainedFrom?: string;
+                            to: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getCustomerSessionSeriesPreflight: {
+        parameters: {
+            query?: never;
+            header: {
+                "Access-Control-Request-Headers": components["parameters"]["HeaderAccessControlRequestHeaders"];
+                "Access-Control-Request-Method": components["parameters"]["HeaderAccessControlRequestMethod"];
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful preflight */
+            204: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            /** @description Preflight denied */
+            403: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             404: components["responses"]["QuotumError404"];
             409: components["responses"]["QuotumError409"];
             410: components["responses"]["QuotumError410"];

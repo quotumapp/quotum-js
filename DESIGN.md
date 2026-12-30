@@ -47,7 +47,14 @@ The preview exports reservation methods on both account and entity handles. Oper
 commercial factories remain later work.
 Merchant `/api`, provider webhook ingress and MCP transport are not SDK outbound-client surfaces.
 Gateway authentication is deferred. The feature-descriptor generator is a separate CLI package;
-customer-token browser hooks are another package and never accept project API keys.
+customer-token browser hooks remain future work.
+
+The backend client manages customer sessions through `account.sessions`. Creation and
+refresh disclose a new secret once. They disable retries and report failures as
+non-retryable. The merchant backend owns login, scope selection, refresh serialization
+and revocation. The [billing page](examples/billing-page/README.md) uses native fetch.
+Browser reads and preflights are excluded from the trusted operation inventory. They
+require an exact origin and a separate short-lived bearer for customer data.
 
 ## Usage semantics
 

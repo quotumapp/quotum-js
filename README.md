@@ -15,6 +15,36 @@ Use the matching API and worker release for scheduling and operator recovery.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
 remain [planned](SURFACE.md).
 
+## Customer billing page preview
+
+The local `0.1.0-rc.6` preview requires the matching customer sessions API. The published
+v0.49.0 and rc.5 pair predates these endpoints. Run the
+[HTTPS billing page example](examples/billing-page/README.md) to try the flow.
+
+On your backend, use your signed-in user's authorized account and a configured HTTPS origin.
+Keep the full project key and the refresh token on the server.
+
+```ts
+const account = quotum.account("acme");
+const pair = await account.sessions.create({ origin: "https://app.example.com" });
+// Store pair securely against the application login. Return only these fields.
+const { sessionId, accessToken, accessExpiresAt } = pair;
+```
+
+Refresh with `account.sessions.refresh(sessionId, pair.refreshToken)` under a per-login
+lock and atomically save the replacement pair. Revoke with `account.sessions.revoke(sessionId)`
+on logout. Creation and refresh run once even if retries are configured. A lost refresh
+response requires revocation and a new login. Reusing a spent token revokes the session.
+
+For an entity, pass `entityId` alongside `origin`. This limits the browser to its own
+usage events, series and feature checks. Only account sessions can read summaries and
+invoices. A browser uses ordinary `fetch` and holds access in memory for at most five
+minutes. A session expires after 24 hours regardless of refreshes.
+
+For trusted server reads, use `account.billingSummary()`, `account.entitlements()`,
+`account.balances.get(featureKey)` or `account.invoices.list({ limit: 25 })`. Invoice pages
+return `items` and `nextCursor`. These responses contain server-only fields.
+
 ## Inspect recorded usage
 
 Use an account handle with a read-only or full server key. Select a feature before grouping or
@@ -120,7 +150,7 @@ npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-rc.5.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.6.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -361,10 +391,10 @@ reads no environment variables and accepts an explicit `fetch` implementation.
 bun install --frozen-lockfile
 bun run quality
 bun run build
-bun run api:check
+bun run api:check-preview
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.5.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.5.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.6.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.6.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

@@ -9,7 +9,8 @@ import { identifier, object, protocol, segment, timestamp } from "./validation.j
 
 interface RequestSpec<T> {
 	envelope?: boolean;
-	method?: "GET" | "POST" | "PUT" | "PATCH";
+	singleUse?: boolean;
+	method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 	path: string;
 	body?: object;
 	operator?: { key: string; actor: string };
@@ -123,7 +124,7 @@ export class Transport {
 
 	async send<T>(spec: RequestSpec<T>, options: RequestOptions = {}): Promise<T> {
 		const deadlineMs = timeout(options.timeoutMs ?? this.timeoutMs);
-		const maxRetries = retries(options.maxRetries ?? this.maxRetries);
+		const maxRetries = spec.singleUse ? 0 : retries(options.maxRetries ?? this.maxRetries);
 		const headers = new Headers({
 			authorization: `Bearer ${this.apiKey}`,
 			accept: "application/json",
@@ -214,7 +215,7 @@ export class Transport {
 				throw new QuotumError(
 					"NETWORK_ERROR",
 					"The request failed before a response was received",
-					{ retryable: true },
+					{ retryable: !spec.singleUse },
 				);
 			}
 			requestId = response.headers.get("x-request-id") ?? requestId;
@@ -225,7 +226,7 @@ export class Transport {
 				if (error instanceof QuotumError) throw error;
 				ensureActive();
 				throw new QuotumError("NETWORK_ERROR", "The response body could not be read", {
-					retryable: true,
+					retryable: !spec.singleUse,
 					status: response.status,
 					...(requestId ? { requestId } : {}),
 				});
@@ -237,17 +238,17 @@ export class Transport {
 						? envelope.code
 						: "HTTP_ERROR";
 				const message =
-					typeof envelope.message === "string"
+					!spec.singleUse && typeof envelope.message === "string"
 						? [this.apiKey, ...(spec.operator ? [spec.operator.key] : [])]
 								.sort((a, b) => b.length - a.length)
 								.reduce((msg, key) => msg.split(key).join("[redacted]"), envelope.message)
 								.slice(0, 1000)
 						: `Quotum returned HTTP ${response.status}`;
 				requestId = typeof envelope.requestId === "string" ? envelope.requestId : requestId;
-				const delay = retryDelay(response);
+				const delay = spec.singleUse ? undefined : retryDelay(response);
 				throw new QuotumError(code, message, {
 					status: response.status,
-					retryable: retryable(response.status, code),
+					retryable: !spec.singleUse && retryable(response.status, code),
 					...(requestId ? { requestId } : {}),
 					...(delay === undefined ? {} : { retryAfterMs: delay }),
 				});

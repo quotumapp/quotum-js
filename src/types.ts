@@ -192,7 +192,35 @@ export interface UsageSeriesInput extends AnalyticsFilters {
 export interface UsageEventsInput extends AnalyticsFilters {
 	operation?: UsageEvent["operation"];
 }
+export type CustomerSession = Data<operations["createCustomerSession"]>;
+export type SessionInput = Body<"createCustomerSession">;
+export type BillingSummary = Data<
+	operations["getV1BillingAccountsByBillingAccountIdBillingSummary"]
+>;
+export type Entitlements = Data<operations["getV1BillingAccountsByBillingAccountIdEntitlements"]>;
+export type FeatureBalance = Data<
+	operations["getV1BillingAccountsByBillingAccountIdBalancesByFeatureKey"]
+>;
+type ListInvoices = operations["getV1BillingAccountsByBillingAccountIdInvoices"];
+export type InvoicePage = { items: Data<ListInvoices>; nextCursor: string | null };
+export type InvoiceFilters = NonNullable<ListInvoices["parameters"]["query"]>;
 export interface AccountHandle extends UsageHandle {
+	readonly sessions: {
+		create(input: SessionInput, options?: RequestOptions): Promise<CustomerSession>;
+		refresh(
+			sessionId: string,
+			refreshToken: string,
+			options?: RequestOptions,
+		): Promise<CustomerSession>;
+		revoke(sessionId: string, options?: RequestOptions): Promise<{ revoked: true }>;
+	};
+	billingSummary(options?: RequestOptions): Promise<BillingSummary>;
+	entitlements(options?: RequestOptions): Promise<Entitlements>;
+	readonly balances: { get(featureKey: string, options?: RequestOptions): Promise<FeatureBalance> };
+	readonly invoices: {
+		list(filters?: InvoiceFilters, options?: RequestOptions): Promise<InvoicePage>;
+	};
+
 	readonly usage: {
 		series(input?: UsageSeriesInput, options?: RequestOptions): Promise<UsageSeriesPage>;
 		listEvents(input?: UsageEventsInput, options?: RequestOptions): Promise<UsageEventPage>;

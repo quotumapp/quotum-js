@@ -206,6 +206,22 @@ lane("packed public SDK over real HTTP", () => {
    expect(JSON.parse(result.stdout)).toMatchObject({phase, workRuns: scenario === "zero" ? 1 : 0});
   }
  });
+ it("mints, rotates and revokes an account session through the server SDK",async()=>{
+  const target=quotum.account("packed-sessions");
+  await target.create();
+  expect((await target.billingSummary()).billingAccountId).toBe("packed-sessions");
+  expect((await target.entitlements()).entitlements).toBeArray();
+  expect((await target.invoices.list({limit:2})).items).toBeArray();
+  const origin="https://merchant.test";
+  const first=await target.sessions.create({origin});
+  const read=({sessionId,accessToken})=>fetch(server.url.origin+"/v1/customer-sessions/"+sessionId+"/summary",{headers:{origin,authorization:"Bearer "+accessToken}});
+  expect((await read(first)).status).toBe(200);
+  const next=await target.sessions.refresh(first.sessionId,first.refreshToken);
+  expect((await read(first)).status).toBe(401);
+  expect((await read(next)).status).toBe(200);
+  await target.sessions.revoke(next.sessionId);
+  expect((await read(next)).status).toBe(401);
+ });
  it("recovers a lost tracking response and reconciles the receipt with filtered events",async()=>{
   const payer="packed-usage";
   await seedOverageSubscriber(context.sql,{account:payer,provider:"stripe"});
@@ -214,6 +230,7 @@ lane("packed public SDK over real HTTP", () => {
   await subject.create({kind:"worker"});
   const input={featureId:overageFeatureKey(payer),value:"100",operationId:"packed/track"};
   const success=await subject.track(input);
+  expect((await target.balances.get(input.featureId)).featureKey).toBe(input.featureId);
   expect(success).toMatchObject({operation:"track",entityId:"node-a",usage:{value:"100"}});
   expect(success).not.toHaveProperty("allowed");
   expect((await subject.getOperation({operation:"track",operationId:input.operationId})).outcome).toEqual(success);
@@ -407,6 +424,7 @@ lane("packed SDK after the API quickstart", () => {
 					.digest("hex"),
 				scenarios: [
 					"consume recovery",
+					"customer reads, rotation and revocation",
 					"track recovery, receipts and filtered usage",
 					"weekly usage and entity drill-down",
 					"lost idempotency conflict with and without a retry",

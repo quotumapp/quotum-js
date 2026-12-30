@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billing statement · Quotum</title>
+  <link rel="stylesheet" href="/page.css">
+  <script type="module" src="/page.js"></script>
+</head>
+<body>
+  <header><strong>Quotum</strong><span>Customer account</span><button type="button" id="logout" hidden>Sign out</button></header>
+  <main>
+    <h1>Billing statement</h1>
+    <p id="notice" role="status">Checking your session…</p>
+    <form id="login" hidden>
+      <label for="password">Demo password</label>
+      <div><input type="password" id="password" autocomplete="current-password" required><button type="submit">Sign in</button></div>
+    </form>
+    <div id="statement" hidden>
+      <div class="bar"><span id="date"></span><button type="button" id="reload">Refresh</button></div>
+      <div id="sections"></div>
+      <form id="check">
+        <h2>Check access</h2>
+        <label for="feature">Feature ID</label>
+        <div><input id="feature" required maxlength="120" placeholder="e.g. model_tokens"></div><label for="units">Units (leave blank for on/off features)</label><div><input id="units" inputmode="decimal" value="1"><button type="submit">Check access</button></div>
+        <output id="verdict">This checks current access without reserving or spending credit.</output>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

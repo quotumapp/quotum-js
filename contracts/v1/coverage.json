@@ -780,7 +780,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/balances/{featureKey}",
     "operationId": "getV1BillingAccountsByBillingAccountIdBalancesByFeatureKey",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.balances.get"
   },
   {
@@ -796,7 +796,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/billing-summary",
     "operationId": "getV1BillingAccountsByBillingAccountIdBillingSummary",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.billingSummary"
   },
   {
@@ -830,6 +830,30 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.controls.set"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/customer-sessions",
+    "operationId": "createCustomerSession",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.sessions.create"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}",
+    "operationId": "revokeCustomerSession",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.sessions.revoke"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}/refresh",
+    "operationId": "refreshCustomerSession",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.sessions.refresh"
   },
   {
     "method": "GET",
@@ -876,7 +900,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/entitlements",
     "operationId": "getV1BillingAccountsByBillingAccountIdEntitlements",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.entitlements"
   },
   {
@@ -892,7 +916,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/invoices",
     "operationId": "getV1BillingAccountsByBillingAccountIdInvoices",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.invoices.list"
   },
   {
@@ -1286,6 +1310,46 @@
     "client": "application",
     "status": "preview",
     "methodName": "quotum.catalog.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/invoices",
+    "operationId": "listCustomerSessionInvoices",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/summary",
+    "operationId": "getCustomerSessionSummary",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer-sessions/{sessionId}/usage/check",
+    "operationId": "checkCustomerSessionUsage",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/usage/events",
+    "operationId": "listCustomerSessionEvents",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/usage/series",
+    "operationId": "getCustomerSessionSeries",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
   },
   {
     "method": "GET",
