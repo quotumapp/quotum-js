@@ -1,4 +1,5 @@
 import { invalid } from "./errors.js";
+import { accountPlans, privatePlans } from "./plans.js";
 import type { Transport } from "./transport.js";
 import type {
 	AccountHandle,
@@ -143,12 +144,19 @@ export function billing(
 	transport: Transport,
 	account: string,
 	path: string,
-): Pick<AccountHandle, "sessions" | "billingSummary" | "entitlements" | "invoices" | "balances"> {
+): Pick<
+	AccountHandle,
+	"plans" | "sessions" | "billingSummary" | "entitlements" | "invoices" | "balances"
+> {
 	const base = `${path}/customer-sessions`;
 	return {
+		plans: accountPlans(transport, path),
 		sessions: {
 			async create(input, options) {
-				knownKeys(input, ["origin", "entityId"]);
+				knownKeys(input, ["origin", "entityId", "includePrivatePlans"]);
+				const includePrivatePlans = privatePlans(input.includePrivatePlans);
+				if (includePrivatePlans && input.entityId !== undefined)
+					invalid("Private plans require an account session");
 				const origin = identifier(input.origin, "origin", 2048);
 				if (
 					!URL.canParse(origin) ||
@@ -163,7 +171,7 @@ export function billing(
 					{
 						path: base,
 						method: "POST",
-						body: { origin, entityId },
+						body: { origin, entityId, includePrivatePlans },
 						singleUse: true,
 						validate: (value) => grant(value),
 					},

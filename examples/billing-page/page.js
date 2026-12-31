@@ -58,14 +58,170 @@ function section(title, rows, empty) {
 	}
 	sections.append(group);
 }
+function textNode(tag, text) {
+	const node = document.createElement(tag);
+	node.textContent = text;
+	return node;
+}
+function money(n, currency) {
+	if (n === null || !currency) return "Available at checkout";
+	const format = new Intl.NumberFormat(undefined, { style: "currency", currency });
+	return format.format(n / 10 ** format.resolvedOptions().maximumFractionDigits);
+}
+function cadence(unit, count) {
+	return !unit ? "" : count === 1 ? ` / ${unit}` : ` / ${count} ${unit}s`;
+}
+const reasons = {
+	multiple_subscriptions: "Contact support to choose a subscription.",
+	externally_managed: "Manage this subscription with your original provider.",
+	pending_change: "Another plan change is pending.",
+	schedule_managed: "A schedule controls this subscription.",
+	subscription_unavailable: "Resolve the current subscription status first.",
+	provider_unavailable: "Online previews are temporarily unavailable.",
+	currency_unavailable: "Unavailable in your billing currency.",
+	price_unavailable: "Online pricing is unavailable.",
+	period_missing: "The renewal date is unavailable.",
+};
+function comparison(data) {
+	const panel = document.createElement("section");
+	panel.className = "comparison";
+	panel.append(textNode("h2", "Compare plans"));
+	sections.append(panel);
+	if (!data) {
+		panel.append(textNode("small", "Pricing is unavailable. Refresh to try again."));
+		return;
+	}
+	if (data.externallyManaged) panel.append(textNode("small", reasons.externally_managed));
+	if (!data.plans.length) {
+		panel.append(textNode("small", "No plans to compare."));
+		return;
+	}
+	const grid = document.createElement("div");
+	grid.className = "offers";
+	panel.append(grid);
+	for (const plan of data.plans) {
+		const card = document.createElement("form");
+		grid.append(card);
+		card.className = plan.current ? "offer current" : "offer";
+		card.append(textNode("h3", plan.name));
+		if (plan.current) card.append(textNode("span", "Current plan"));
+		if (plan.scheduledAt) card.append(textNode("span", `Scheduled for ${date(plan.scheduledAt)}`));
+		const inputs = new Map();
+		for (const line of plan.prices) {
+			const license = line.kind === "licensed";
+			const price =
+				line.unitAmountMinor === null
+					? "Tiered pricing"
+					: money(line.unitAmountMinor, plan.currency);
+			card.append(
+				textNode(
+					"p",
+					price + (license ? " per seat" : "") + cadence(line.interval, line.intervalCount),
+				),
+			);
+			if (license && plan.action !== "none") {
+				const label = textNode("label", line.featureKey.replaceAll("_", " "));
+				const input = document.createElement("input");
+				input.type = "number";
+				input.required = true;
+				input.min = String(line.minimumQuantity);
+				input.max = String(line.maximumQuantity ?? 2147483647);
+				input.value = input.min;
+				inputs.set(line.featureKey, input);
+				label.append(input);
+				card.append(label);
+			}
+		}
+		if (plan.metered) card.append(textNode("small", "Metered usage billed separately."));
+		if (plan.trialAvailable)
+			card.append(
+				textNode(
+					"small",
+					`${plan.trialDays}-day trial${plan.trialRequiresPaymentMethod ? " · Card required" : ""}`,
+				),
+			);
+		if (plan.action === "none") {
+			if (!plan.current && !plan.scheduledAt && plan.reason && plan.reason !== "externally_managed")
+				card.append(textNode("small", reasons[plan.reason]));
+			continue;
+		}
+		const button = textNode(
+			"button",
+			plan.action === "activate" ? "Preview subscription" : `Preview ${plan.action}`,
+		);
+		const output = document.createElement("output");
+		output.setAttribute("aria-live", "polite");
+		card.append(button, output);
+		let attempt = 0;
+		card.oninput = () => {
+			attempt++;
+			output.replaceChildren();
+			button.disabled = false;
+		};
+		card.onsubmit = async (event) => {
+			event.preventDefault();
+			const selected = ++attempt;
+			const quantities = Object.fromEntries(
+				[...inputs].map(([key, input]) => [key, input.valueAsNumber]),
+			);
+			button.disabled = true;
+			output.textContent = "Calculating…";
+			try {
+				const read = await session();
+				const { data: q } = await read("plans/preview", {
+					planKey: plan.planKey,
+					version: plan.version,
+					quantities,
+				});
+				if (selected !== attempt || !card.isConnected) return;
+				output.replaceChildren(
+					textNode(
+						"b",
+						q.effectiveMode === "period_end"
+							? `Starts ${date(q.effectiveAt)}`
+							: "Starts immediately",
+					),
+				);
+				output.append(
+					textNode(
+						"p",
+						q.dueNowMinor === null
+							? "Due today unavailable"
+							: `Due today · ${money(q.dueNowMinor, q.currency)}`,
+					),
+				);
+				if (q.prorationMinor !== null)
+					output.append(
+						textNode(
+							"p",
+							`${q.prorationMinor < 0 ? "Prorated credit" : "Proration"} · ${money(Math.abs(q.prorationMinor), q.currency)}${q.prorationBehavior === "create_prorations" ? " on invoice" : ""}`,
+						),
+					);
+				output.append(
+					textNode(
+						"p",
+						`Recurring · ${money(q.recurringMinor, q.currency)}${cadence(q.interval, q.intervalCount)}`,
+					),
+					textNode("small", "Estimate only. No changes were made."),
+				);
+			} catch {
+				if (selected === attempt)
+					output.textContent = "Preview unavailable. Refresh your plans and try again.";
+			} finally {
+				if (selected === attempt) button.disabled = false;
+			}
+		};
+	}
+}
 async function load() {
 	const current = ++generation;
 	try {
 		const read = await session();
-		const [{ data: summary }, { data: invoices }, { data: events }] = await Promise.all([
+		const [{ data: summary }, { data: invoices }, { data: events }, offers] = await Promise.all([
 			read("summary"),
 			read("invoices?limit=5"),
 			read("usage/events?limit=10"),
+			read("plans").catch(() => null),
 		]);
 		if (current !== generation) return;
 		notice.textContent = "";
@@ -84,6 +240,7 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
+		comparison(offers?.data);
 		section(
 			"Balances",
 			summary.balances.map((b) => [

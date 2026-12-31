@@ -961,6 +961,22 @@
   },
   {
     "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plans",
+    "operationId": "listAccountPlans",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.plans.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plans/preview",
+    "operationId": "previewAccountPlan",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.plans.preview"
+  },
+  {
+    "method": "GET",
     "path": "/v1/billing-accounts/{billingAccountId}/profile",
     "operationId": "getV1CustomerProfile",
     "client": "application",
@@ -1315,6 +1331,22 @@
     "method": "GET",
     "path": "/v1/customer-sessions/{sessionId}/invoices",
     "operationId": "listCustomerSessionInvoices",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/plans",
+    "operationId": "listCustomerSessionPlans",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer-sessions/{sessionId}/plans/preview",
+    "operationId": "previewCustomerSessionPlan",
     "client": "customer_session",
     "status": "excluded",
     "methodName": null

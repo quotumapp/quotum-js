@@ -204,7 +204,15 @@ export type FeatureBalance = Data<
 type ListInvoices = operations["getV1BillingAccountsByBillingAccountIdInvoices"];
 export type InvoicePage = { items: Data<ListInvoices>; nextCursor: string | null };
 export type InvoiceFilters = NonNullable<ListInvoices["parameters"]["query"]>;
+export type AccountPlans = Data<operations["listAccountPlans"]>;
+export type PlanPreview = Data<operations["previewAccountPlan"]>;
+export type PlanPreviewInput = Body<"previewAccountPlan">;
+export type PlanFilters = Pick<PlanPreviewInput, "currency" | "includePrivatePlans">;
 export interface AccountHandle extends UsageHandle {
+	readonly plans: {
+		list(filters?: PlanFilters, options?: RequestOptions): Promise<AccountPlans>;
+		preview(input: PlanPreviewInput, options?: RequestOptions): Promise<PlanPreview>;
+	};
 	readonly sessions: {
 		create(input: SessionInput, options?: RequestOptions): Promise<CustomerSession>;
 		refresh(

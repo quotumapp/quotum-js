@@ -133,6 +133,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.licenses.revoke | application | planned | `DELETE /v1/billing-accounts/{billingAccountId}/license-assignments/{assignmentId}` |
 | account.licenses.listPools | application | planned | `GET /v1/billing-accounts/{billingAccountId}/license-pools` |
 | account.paymentSetup.getSession | application | planned | `GET /v1/billing-accounts/{billingAccountId}/payment-setup-sessions/{sessionId}` |
+| account.plans.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plans` |
+| account.plans.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plans/preview` |
 | account.getProfile | application | preview | `GET /v1/billing-accounts/{billingAccountId}/profile` |
 | account.promotions.validate | application | planned | `POST /v1/billing-accounts/{billingAccountId}/promotion-codes/validate` |
 | account.promotions.listRedemptions | application | planned | `GET /v1/billing-accounts/{billingAccountId}/promotion-redemptions` |
@@ -178,6 +180,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.track / entity.track | application | preview | `POST /v1/billing-accounts/{billingAccountId}/usage/track` |
 | quotum.catalog.list | application | preview | `GET /v1/catalog` |
 | Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/invoices` |
+| Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/plans` |
+| Browser access token | customer_session | excluded | `POST /v1/customer-sessions/{sessionId}/plans/preview` |
 | Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/summary` |
 | Browser access token | customer_session | excluded | `POST /v1/customer-sessions/{sessionId}/usage/check` |
 | Browser access token | customer_session | excluded | `GET /v1/customer-sessions/{sessionId}/usage/events` |

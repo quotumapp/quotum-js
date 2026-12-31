@@ -17,8 +17,9 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-The local `0.1.0-rc.6` preview targets the [v0.50.0 candidate](https://github.com/quotumapp/quotum/pull/433). The published
-v0.49.0 and rc.5 pair predates these endpoints. Run the
+This working-tree SDK targets the API with customer plan previews. API v0.50.0 added
+customer sessions. The plan routes require a newer API build. Published SDK rc.5
+predates both additions. Run the
 [HTTPS billing page example](examples/billing-page/README.md) to try the flow.
 
 On your backend, use your signed-in user's authorized account and a configured HTTPS origin.
@@ -44,6 +45,34 @@ minutes. A session expires after 24 hours regardless of refreshes.
 For trusted server reads, use `account.billingSummary()`, `account.entitlements()`,
 `account.balances.get(featureKey)` or `account.invoices.list({ limit: 25 })`. Invoice pages
 return `items` and `nextCursor`. These responses contain server-only fields.
+
+### Compare plans and estimate an upgrade
+
+Use `account.plans.list()` with a read-only or full backend key and `account.plans.preview()`
+with a full key. Public plans are the default. Where your application authorizes access
+to negotiated prices, pass `includePrivatePlans: true` to both methods. For direct
+browser reads this choice is made once on the backend in `account.sessions.create`.
+
+```ts
+const { plans } = await account.plans.list();
+const plan = plans.find(p => p.action === "upgrade" && p.planKey === "team");
+if (plan) {
+  const estimate = await account.plans.preview({
+    planKey: plan.planKey,
+    version: plan.version,
+    quantities: { seats: 8 },
+  });
+  // An unavailable amount is null. A negative proration is a credit.
+  console.log(estimate.dueNowMinor, estimate.recurringMinor, estimate.currency);
+}
+```
+
+Use the licensed feature keys and bounds from `plan.prices`. Omit `quantities` for a
+flat base plan. An optional `currency` must match the account's currency lock. Use
+the same currency for the list and the estimate. On `PLAN_NOT_AVAILABLE` reload the
+list. Estimates never authorize a purchase or return an execution token. When the
+customer decides to buy, the trusted backend must obtain a fresh commercial preview
+and confirm the final terms.
 
 ## Inspect recorded usage
 

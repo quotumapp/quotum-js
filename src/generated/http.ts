@@ -4991,6 +4991,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing-accounts/{billingAccountId}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/billing-accounts/{billingAccountId}/plans */
+        get: operations["listAccountPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/plans/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/billing-accounts/{billingAccountId}/plans/preview */
+        post: operations["previewAccountPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing-accounts/{billingAccountId}/profile": {
         parameters: {
             query?: never;
@@ -5720,6 +5754,42 @@ export interface paths {
         delete?: never;
         /** OPTIONS /v1/customer-sessions/{sessionId}/invoices */
         options: operations["listCustomerSessionInvoicesPreflight"];
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer-sessions/{sessionId}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/customer-sessions/{sessionId}/plans */
+        get: operations["listCustomerSessionPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        /** OPTIONS /v1/customer-sessions/{sessionId}/plans */
+        options: operations["listCustomerSessionPlansPreflight"];
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/customer-sessions/{sessionId}/plans/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/customer-sessions/{sessionId}/plans/preview */
+        post: operations["previewCustomerSessionPlan"];
+        delete?: never;
+        /** OPTIONS /v1/customer-sessions/{sessionId}/plans/preview */
+        options: operations["previewCustomerSessionPlanPreflight"];
         head?: never;
         patch?: never;
         trace?: never;
@@ -11926,6 +11996,7 @@ export interface components {
         QueryBillingAccountId2: string;
         QueryChannel: "ios" | "android" | "web";
         QueryChannel2: "web";
+        QueryCurrency: string;
         QueryCursor: string;
         QueryCursor2: string | null;
         QueryCursor3: string;
@@ -32314,6 +32385,7 @@ export interface operations {
             content: {
                 "application/json": {
                     entityId?: string;
+                    includePrivatePlans?: boolean;
                     origin: string;
                 };
             };
@@ -33012,6 +33084,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["getV1BillingAccountsByBillingAccountIdPaymentSetupSessionsBySessionIdResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listAccountPlans: {
+        parameters: {
+            query?: {
+                currency?: components["parameters"]["QueryCurrency"];
+                includePrivatePlans?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            externallyManaged: boolean;
+                            plans: {
+                                /** @enum {string} */
+                                action: "none" | "activate" | "upgrade" | "downgrade";
+                                currency: string | null;
+                                current: boolean;
+                                /** @enum {string|null} */
+                                effectiveMode: "immediate" | "period_end" | null;
+                                metered: boolean;
+                                name: string;
+                                planKey: string;
+                                prices: {
+                                    featureKey: string | null;
+                                    interval: string;
+                                    intervalCount: number;
+                                    /** @enum {string} */
+                                    kind: "base" | "licensed";
+                                    maximumQuantity: number | null;
+                                    minimumQuantity: number;
+                                    /** @enum {string} */
+                                    pricingModel: "flat" | "graduated" | "volume";
+                                    unitAmountMinor: number | null;
+                                }[];
+                                /** @enum {string|null} */
+                                reason: "multiple_subscriptions" | "externally_managed" | "pending_change" | "schedule_managed" | "subscription_unavailable" | "provider_unavailable" | "currency_unavailable" | "price_unavailable" | "period_missing" | null;
+                                scheduledAt: string | null;
+                                trialAvailable: boolean;
+                                trialDays: number | null;
+                                trialRequiresPaymentMethod: boolean;
+                                version: number;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    previewAccountPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    currency?: string;
+                    includePrivatePlans?: boolean;
+                    planKey: string;
+                    quantities?: {
+                        [key: string]: number;
+                    };
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "none" | "activate" | "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            amountStatus: "estimate" | "no_charge" | "unavailable";
+                            currency: string;
+                            dueNowMinor: number | null;
+                            effectiveAt: string | null;
+                            /** @enum {string|null} */
+                            effectiveMode: "immediate" | "period_end" | null;
+                            interval: string | null;
+                            intervalCount: number | null;
+                            planKey: string;
+                            /** @enum {string|null} */
+                            prorationBehavior: "always_invoice" | "create_prorations" | "none" | null;
+                            prorationMinor: number | null;
+                            recurringMinor: number | null;
+                            trialDays: number | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];
@@ -35742,6 +35964,254 @@ export interface operations {
         };
     };
     listCustomerSessionInvoicesPreflight: {
+        parameters: {
+            query?: never;
+            header: {
+                "Access-Control-Request-Headers": components["parameters"]["HeaderAccessControlRequestHeaders"];
+                "Access-Control-Request-Method": components["parameters"]["HeaderAccessControlRequestMethod"];
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful preflight */
+            204: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            /** @description Preflight denied */
+            403: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listCustomerSessionPlans: {
+        parameters: {
+            query?: {
+                currency?: components["parameters"]["QueryCurrency"];
+            };
+            header: {
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            externallyManaged: boolean;
+                            plans: {
+                                /** @enum {string} */
+                                action: "none" | "activate" | "upgrade" | "downgrade";
+                                currency: string | null;
+                                current: boolean;
+                                /** @enum {string|null} */
+                                effectiveMode: "immediate" | "period_end" | null;
+                                metered: boolean;
+                                name: string;
+                                planKey: string;
+                                prices: {
+                                    featureKey: string | null;
+                                    interval: string;
+                                    intervalCount: number;
+                                    /** @enum {string} */
+                                    kind: "base" | "licensed";
+                                    maximumQuantity: number | null;
+                                    minimumQuantity: number;
+                                    /** @enum {string} */
+                                    pricingModel: "flat" | "graduated" | "volume";
+                                    unitAmountMinor: number | null;
+                                }[];
+                                /** @enum {string|null} */
+                                reason: "multiple_subscriptions" | "externally_managed" | "pending_change" | "schedule_managed" | "subscription_unavailable" | "provider_unavailable" | "currency_unavailable" | "price_unavailable" | "period_missing" | null;
+                                scheduledAt: string | null;
+                                trialAvailable: boolean;
+                                trialDays: number | null;
+                                trialRequiresPaymentMethod: boolean;
+                                version: number;
+                            }[];
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listCustomerSessionPlansPreflight: {
+        parameters: {
+            query?: never;
+            header: {
+                "Access-Control-Request-Headers": components["parameters"]["HeaderAccessControlRequestHeaders"];
+                "Access-Control-Request-Method": components["parameters"]["HeaderAccessControlRequestMethod"];
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful preflight */
+            204: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            /** @description Preflight denied */
+            403: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    previewCustomerSessionPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: components["parameters"]["HeaderOrigin"];
+            };
+            path: {
+                sessionId: components["parameters"]["PathSessionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    currency?: string;
+                    planKey: string;
+                    quantities?: {
+                        [key: string]: number;
+                    };
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "none" | "activate" | "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            amountStatus: "estimate" | "no_charge" | "unavailable";
+                            currency: string;
+                            dueNowMinor: number | null;
+                            effectiveAt: string | null;
+                            /** @enum {string|null} */
+                            effectiveMode: "immediate" | "period_end" | null;
+                            interval: string | null;
+                            intervalCount: number | null;
+                            planKey: string;
+                            /** @enum {string|null} */
+                            prorationBehavior: "always_invoice" | "create_prorations" | "none" | null;
+                            prorationMinor: number | null;
+                            recurringMinor: number | null;
+                            trialDays: number | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    previewCustomerSessionPlanPreflight: {
         parameters: {
             query?: never;
             header: {

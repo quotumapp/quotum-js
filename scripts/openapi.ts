@@ -105,6 +105,8 @@ for (const operation of [
 	"executePricing",
 	"getPricing",
 	"previewPricing",
+	"listAccountPlans",
+	"previewAccountPlan",
 	"simulatePricing",
 	"getV1Catalog",
 	"postV1BillingAccountsByBillingAccountIdCommercialActions",

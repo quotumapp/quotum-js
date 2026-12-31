@@ -12,6 +12,67 @@ function client(fetcher: NonNullable<Parameters<typeof createQuotum>[0]["fetch"]
 	}).account("a/b");
 }
 describe("billing sessions", () => {
+	it("lists account offers, sends seat quantities and validates the returned plan", async () => {
+		const input = {
+			planKey: "team",
+			version: 2,
+			quantities: { seats: 8 },
+			includePrivatePlans: true,
+		};
+		const requests: string[] = [];
+		const account = client(async (url, init) => {
+			requests.push(String(url));
+			if (init?.method === "POST") {
+				expect(JSON.parse(String(init.body))).toEqual(input);
+				return Response.json({
+					success: true,
+					data: {
+						planKey: "team",
+						version: 2,
+						action: "upgrade",
+						amountStatus: "estimate",
+						effectiveMode: "immediate",
+						trialDays: null,
+						interval: "month",
+						intervalCount: 1,
+						prorationBehavior: "always_invoice",
+						dueNowMinor: 400,
+						prorationMinor: 400,
+						recurringMinor: 1800,
+						currency: "USD",
+						effectiveAt: "2026-12-31T12:00:00Z",
+					},
+				});
+			}
+			return Response.json({ success: true, data: { plans: [], externallyManaged: false } });
+		});
+		expect(
+			(await account.plans.list({ includePrivatePlans: true, currency: "USD" })).plans,
+		).toEqual([]);
+		expect((await account.plans.preview(input)).dueNowMinor).toBe(400);
+		expect(requests[0]).toEndWith("/a%2Fb/plans?currency=USD&includePrivatePlans=true");
+		expect(requests[1]).toEndWith("/a%2Fb/plans/preview");
+	});
+	it("refuses a preview for a stale version and invalid private plan scope", async () => {
+		let calls = 0;
+		const account = client(async () => {
+			calls++;
+			return Response.json({ success: true, data: { planKey: "team", version: 1 } });
+		});
+		await expect(
+			account.sessions.create({ origin, entityId: "entity", includePrivatePlans: true }),
+		).rejects.toThrow();
+		await expect(account.plans.list({ currency: "US" })).rejects.toThrow();
+		await expect(
+			account.plans.preview({ planKey: "team", version: 2, quantities: { seats: 0 } }),
+		).rejects.toThrow();
+		expect(calls).toBe(0);
+		await expect(account.plans.preview({ planKey: "team", version: 2 })).rejects.toMatchObject({
+			code: "PROTOCOL_ERROR",
+		});
+		expect(calls).toBe(1);
+	});
+
 	it("never retries either secret disclosure, even with an override", async () => {
 		let calls = 0;
 		const { sessions } = client(async () => {

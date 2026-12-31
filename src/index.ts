@@ -5,6 +5,7 @@ export type { operations as HttpOperations, paths as HttpPaths } from "./generat
 export { createOperator } from "./pricing.js";
 export type {
 	AccountHandle,
+	AccountPlans,
 	BillingAccount,
 	BillingSummary,
 	Catalog,
@@ -39,6 +40,9 @@ export type {
 	OperationResult,
 	Operator,
 	OperatorOptions,
+	PlanFilters,
+	PlanPreview,
+	PlanPreviewInput,
 	PricingExecution,
 	PricingReview,
 	PricingStatus,

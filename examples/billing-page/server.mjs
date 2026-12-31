@@ -18,6 +18,7 @@ if (!password || password.length < 16 || !key || !cert || !accountId || !baseUrl
 const api = new URL(baseUrl);
 if (api.protocol !== "https:" || api.origin !== baseUrl)
 	throw Error("Use an exact HTTPS API origin.");
+const includePrivatePlans = process.env.DEMO_INCLUDE_PRIVATE_PLANS === "true";
 const account = createQuotum({ baseUrl, apiKey }).account(accountId);
 const logins = new Map();
 const files = new Map([
@@ -66,7 +67,7 @@ const server = createServer(
 					logins.delete(sid);
 				}
 				const newId = randomBytes(32).toString("hex");
-				const pair = await account.sessions.create({ origin });
+				const pair = await account.sessions.create({ origin, includePrivatePlans });
 				logins.set(newId, { pair });
 				res.setHeader("Set-Cookie", `${cookie}=${newId}${cookieFlags}; Max-Age=86400`);
 				return end(200);

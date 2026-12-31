@@ -249,6 +249,19 @@ lane("packed public SDK over real HTTP", () => {
   const page=await target.usage.listEvents({operation:"track",entityId:"node-a"});
   expect(page.items.map(item=>item.id)).toEqual([success.usageEventId]);
  });
+ it("compares eligible plans and calculates a non-executable seat estimate",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  await linkStripeCustomer(context.sql,"pricing-page");
+  const target=quotum.account("pricing-page");
+  const {plans}=await target.plans.list();
+  expect(plans[0]).toMatchObject({action:"activate",planKey:"migration-plan"});
+  const {planKey,version}=plans[0];
+  const quote=await target.plans.preview({planKey,version,quantities:{licensed_seats:8}});
+  expect(quote).toMatchObject({currency:"USD",recurringMinor:2700,dueNowMinor:2700});
+  expect(quote).not.toHaveProperty("previewToken");
+ });
  it("reviews and queues a future ramp, reads it back and retries a failed step as an operator",async()=>{
   await resetAndSeedIntegrationData(context.sql);
   await seedPhase3ControlCatalog(context.sql);
@@ -425,6 +438,7 @@ lane("packed SDK after the API quickstart", () => {
 				scenarios: [
 					"consume recovery",
 					"customer reads, rotation and revocation",
+					"plan eligibility and seat estimates",
 					"track recovery, receipts and filtered usage",
 					"weekly usage and entity drill-down",
 					"lost idempotency conflict with and without a retry",
