@@ -33150,7 +33150,7 @@ export interface operations {
                                     unitAmountMinor: number | null;
                                 }[];
                                 /** @enum {string|null} */
-                                reason: "multiple_subscriptions" | "externally_managed" | "pending_change" | "schedule_managed" | "subscription_unavailable" | "provider_unavailable" | "currency_unavailable" | "price_unavailable" | "period_missing" | null;
+                                reason: "multiple_subscriptions" | "meter_limit_conflict" | "externally_managed" | "pending_change" | "schedule_managed" | "subscription_unavailable" | "provider_unavailable" | "currency_unavailable" | "price_unavailable" | "period_missing" | null;
                                 scheduledAt: string | null;
                                 trialAvailable: boolean;
                                 trialDays: number | null;
@@ -36060,7 +36060,7 @@ export interface operations {
                                     unitAmountMinor: number | null;
                                 }[];
                                 /** @enum {string|null} */
-                                reason: "multiple_subscriptions" | "externally_managed" | "pending_change" | "schedule_managed" | "subscription_unavailable" | "provider_unavailable" | "currency_unavailable" | "price_unavailable" | "period_missing" | null;
+                                reason: "multiple_subscriptions" | "meter_limit_conflict" | "externally_managed" | "pending_change" | "schedule_managed" | "subscription_unavailable" | "provider_unavailable" | "currency_unavailable" | "price_unavailable" | "period_missing" | null;
                                 scheduledAt: string | null;
                                 trialAvailable: boolean;
                                 trialDays: number | null;

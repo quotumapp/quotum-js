@@ -17,9 +17,9 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-This working-tree SDK targets the API with customer plan previews. API v0.50.0 added
-customer sessions. The plan routes require a newer API build. Published SDK rc.5
-predates both additions. Run the
+This SDK candidate targets Quotum v0.51.0 for plan comparisons and estimates.
+Customer sessions require API v0.50.0 or later. Published SDK rc.5 predates both
+additions. Run the
 [HTTPS billing page example](examples/billing-page/README.md) to try the flow.
 
 On your backend, use your signed-in user's authorized account and a configured HTTPS origin.

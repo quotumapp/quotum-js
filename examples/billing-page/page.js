@@ -72,6 +72,7 @@ function cadence(unit, count) {
 	return !unit ? "" : count === 1 ? ` / ${unit}` : ` / ${count} ${unit}s`;
 }
 const reasons = {
+	meter_limit_conflict: "An add-on uses a different usage limit scope. Contact support.",
 	multiple_subscriptions: "Contact support to choose a subscription.",
 	externally_managed: "Manage this subscription with your original provider.",
 	pending_change: "Another plan change is pending.",

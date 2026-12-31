@@ -6,7 +6,7 @@ in-memory session store are for a single-process demonstration.
 
 ## Run locally
 
-Use Node.js 22 or 24, Bun 1.4, and a matching sandbox API with the plan routes and an
+Use Node.js 22 or 24, Bun 1.4, and Quotum API v0.51.0 in a sandbox with an
 existing billing account. Give the page a trusted certificate with an IP subject
 alternative name for `127.0.0.1`. The API must also use HTTPS and be trusted by Node
 and the browser. For a private development CA, set `NODE_EXTRA_CA_CERTS` to the CA file.
