@@ -23,6 +23,10 @@ const account = createQuotum({ baseUrl, apiKey }).account(accountId);
 const logins = new Map();
 // One demo buyer. In production derive both identity and current spending permission from your app.
 const buyer = "sandbox-buyer";
+// This server has exactly one configured account and buyer. Keep their last
+// confirmation ID across logins, never the hosted payment link.
+let changeId;
+const canChange = process.env.DEMO_ALLOW_PLAN_CHANGES === "true";
 const canBuy = process.env.DEMO_ALLOW_CHECKOUT === "true";
 
 const files = new Map([
@@ -87,6 +91,47 @@ const server = createServer(
 				logins.delete(sid);
 				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
 				return end(200);
+			}
+			if (req.url === "/change") {
+				if (!canChange || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
+				let body = "";
+				for await (const chunk of req) {
+					body += chunk;
+					if (body.length > 8192) return end(413);
+				}
+				const { action, id, planKey, version, quantities, key } = JSON.parse(body);
+				const changes = account.planChanges;
+				let change;
+				if (action === "preview") {
+					change = await changes.preview(
+						{ planKey, version, quantities, includePrivatePlans },
+						buyer,
+					);
+					login.quoteId = change.quoteId;
+				} else if (action === "confirm" && id && id === login.quoteId) {
+					// The quote becomes the receipt. Save its identity before dispatch so a
+					// lost response is recoverable even when payment completes immediately.
+					changeId = id;
+					change = await changes.confirm(id, buyer, key);
+				} else if (action === "status") {
+					const prior = changeId;
+					change = await changes.current(buyer);
+					if (!change && prior) {
+						try {
+							change = await changes.get(prior, buyer);
+						} catch (error) {
+							// An unaccepted quote has no receipt. Other read failures must surface.
+							if (error.code !== "PLAN_CHANGE_NOT_FOUND") throw error;
+						}
+					}
+					if (prior !== changeId) return end(409);
+					if (change) changeId = change.id;
+				} else if (id && id === changeId && action === "resume") {
+					change = await changes.resume(id, buyer);
+				} else if (id && id === changeId && action === "undo") {
+					change = await changes.undo(id, buyer, key);
+				} else return end(400);
+				return end(200, { change });
 			}
 			if (req.url === "/checkout") {
 				if (!canBuy || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);

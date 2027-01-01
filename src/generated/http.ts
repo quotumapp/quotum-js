@@ -1012,6 +1012,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/catalog/plan-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/catalog/plan-changes
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantListPlanChangePermissions"];
+        put?: never;
+        /**
+         * POST /api/billing/admin/catalog/plan-changes
+         * @description Requires catalog.publish.sandbox in sandbox and catalog.publish.production in production. Production requires an action-bound step-up grant.
+         */
+        post: operations["merchantSetPlanChangePermission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/admin/catalog/preview": {
         parameters: {
             query?: never;
@@ -3300,6 +3324,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId} */
+        get: operations["inspectPlanChange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId}/reconcile */
+        post: operations["reconcilePlanChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}": {
         parameters: {
             query?: never;
@@ -3450,6 +3508,24 @@ export interface paths {
         put?: never;
         /** POST /v1/admin/catalog/bindings/adopt */
         post: operations["postV1AdminCatalogBindingsAdopt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/plan-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/catalog/plan-changes */
+        get: operations["listPlanChangePermissions"];
+        put?: never;
+        /** POST /v1/admin/catalog/plan-changes */
+        post: operations["setPlanChangePermission"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5061,6 +5137,126 @@ export interface paths {
         get: operations["getV1BillingAccountsByBillingAccountIdPaymentSetupSessionsBySessionId"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/plan-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/plan-changes
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming or undoing a change also requires Idempotency-Key.
+         */
+        post: operations["confirmPlanChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming or undoing a change also requires Idempotency-Key.
+         */
+        get: operations["getPlanChange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/resume
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming or undoing a change also requires Idempotency-Key.
+         */
+        post: operations["resumePlanChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/undo
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming or undoing a change also requires Idempotency-Key.
+         */
+        post: operations["undoPlanChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/plan-changes/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/billing-accounts/{billingAccountId}/plan-changes/current
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming or undoing a change also requires Idempotency-Key.
+         */
+        get: operations["currentPlanChange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/plan-changes/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/plan-changes/preview
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming or undoing a change also requires Idempotency-Key.
+         */
+        post: operations["previewPlanChange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12138,6 +12334,7 @@ export interface components {
         PathBillingAccountId: string;
         PathBillingAccountId2: string;
         PathBillingAccountId3: string;
+        PathChangeId: string;
         PathCheckoutId: string;
         PathCodeId: string;
         PathCustomerId: string;
@@ -19813,6 +20010,116 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantListPlanChangePermissions: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            planKey: string;
+                            sourceOnly: boolean;
+                            version: number;
+                        }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantSetPlanChangePermission: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                    planKey: string;
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            planKey: string;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantPostV1AdminCatalogPreview: {
         parameters: {
             query?: never;
@@ -27135,6 +27442,170 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    inspectPlanChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                changeId: components["parameters"]["PathChangeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            invoiceId: string | null;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            reason: string | null;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            scheduleId: string | null;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            subscriptionId: string | null;
+                            url: string | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    reconcilePlanChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                changeId: components["parameters"]["PathChangeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            url: string | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     inspectPlanCheckout: {
         parameters: {
             query?: never;
@@ -27697,6 +28168,113 @@ export interface operations {
                             provider: "apple" | "google" | "stripe" | "paddle";
                             /** Format: uuid */
                             storeProductId: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listPlanChangePermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            planKey: string;
+                            sourceOnly: boolean;
+                            version: number;
+                        }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    setPlanChangePermission: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                    planKey: string;
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            planKey: string;
+                            version: number;
                         };
                         /** @enum {boolean} */
                         success: true;
@@ -33612,6 +34190,486 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    confirmPlanChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    quoteId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            url: string | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getPlanChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                changeId: components["parameters"]["PathChangeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            url: string | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    resumePlanChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                changeId: components["parameters"]["PathChangeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            url: string | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    undoPlanChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                changeId: components["parameters"]["PathChangeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            url: string | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    currentPlanChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            url: string | null;
+                            version: number;
+                        } | null;
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    previewPlanChange: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    currency?: string;
+                    includePrivatePlans?: boolean;
+                    planKey: string;
+                    quantities?: {
+                        [key: string]: number;
+                    };
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            action: "upgrade" | "downgrade";
+                            /** @enum {string} */
+                            allowanceEffect: "reset_plan_keep_purchases";
+                            canResume: boolean;
+                            canUndo: boolean;
+                            currency: string;
+                            dueNowMinor: number;
+                            effectiveAt: string;
+                            /** @enum {string} */
+                            effectiveMode: "immediate" | "period_end";
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            interval: string;
+                            intervalCount: number;
+                            planKey: string;
+                            prorationMinor: number;
+                            quantities: {
+                                [key: string]: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                            recurringMinor: number;
+                            renewalAt: string;
+                            sourcePlanKey: string;
+                            sourceVersion: number;
+                            /** @enum {string} */
+                            status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
+                            url: string | null;
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     startPlanCheckout: {
         parameters: {
             query?: never;
@@ -33922,6 +34980,11 @@ export interface operations {
                             plans: {
                                 /** @enum {string} */
                                 action: "none" | "activate" | "upgrade" | "downgrade";
+                                changeBlockedReason: string | null;
+                                changeEligible: boolean;
+                                changeQuantities: {
+                                    [key: string]: number;
+                                };
                                 checkoutEligible: boolean;
                                 currency: string | null;
                                 current: boolean;
@@ -34011,6 +35074,11 @@ export interface operations {
                             action: "none" | "activate" | "upgrade" | "downgrade";
                             /** @enum {string} */
                             amountStatus: "estimate" | "no_charge" | "unavailable";
+                            changeBlockedReason: string | null;
+                            changeEligible: boolean;
+                            changeQuantities: {
+                                [key: string]: number;
+                            };
                             checkoutEligible: boolean;
                             currency: string;
                             dueNowMinor: number | null;
@@ -36837,6 +37905,11 @@ export interface operations {
                             plans: {
                                 /** @enum {string} */
                                 action: "none" | "activate" | "upgrade" | "downgrade";
+                                changeBlockedReason: string | null;
+                                changeEligible: boolean;
+                                changeQuantities: {
+                                    [key: string]: number;
+                                };
                                 checkoutEligible: boolean;
                                 currency: string | null;
                                 current: boolean;
@@ -36975,6 +38048,11 @@ export interface operations {
                             action: "none" | "activate" | "upgrade" | "downgrade";
                             /** @enum {string} */
                             amountStatus: "estimate" | "no_charge" | "unavailable";
+                            changeBlockedReason: string | null;
+                            changeEligible: boolean;
+                            changeQuantities: {
+                                [key: string]: number;
+                            };
                             checkoutEligible: boolean;
                             currency: string;
                             dueNowMinor: number | null;

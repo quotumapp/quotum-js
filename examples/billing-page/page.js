@@ -134,7 +134,67 @@ function checkoutPanel(order) {
 	}
 	sections.append(panel);
 }
-function comparison(data, canBuy) {
+async function changeRequest(action, fields = {}) {
+	const response = await fetch("/change", {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ action, ...fields }),
+		redirect: "error",
+	});
+	if (response.status === 403 && action === "status") return null;
+	if (!response.ok) throw Error("Plan change unavailable");
+	return response.json();
+}
+function changeAction(panel, label, action, id) {
+	const button = textNode("button", label);
+	const key = crypto.randomUUID();
+	button.type = "button";
+	button.onclick = async () => {
+		// Invalidate status timers before awaiting an action. Its result owns the next refresh.
+		const current = ++generation;
+		button.disabled = true;
+		const grid = button.closest(".offers");
+		if (grid) grid.inert = true;
+		try {
+			const { change } = await changeRequest(action, { id, key });
+			if (generation !== current || !button.isConnected) return;
+			if (action === "resume" && change.url) {
+				location.assign(change.url);
+				return;
+			}
+			await load();
+		} catch {
+			if (generation !== current) return;
+			await load();
+			if (generation === current + 1)
+				notice.textContent =
+					"Check your subscription before trying again. Review a fresh quote if it has expired.";
+		}
+	};
+	panel.append(button);
+}
+function changePanel(change) {
+	const panel = document.createElement("section");
+	panel.setAttribute("aria-live", "polite");
+	const copy = {
+		processing: "Checking your plan change. Please do not pay again.",
+		payment_required: "Your current plan stays active while payment is outstanding.",
+		scheduled: `Your downgrade starts on ${date(change.effectiveAt)}. Your current plan stays active until then.`,
+		applied: "Your new plan is active.",
+		cancelled: "Downgrade undone. Your current plan will renew.",
+		expired: "Payment expired. Review a new quote to try again.",
+		failed: "The plan change failed. Review a new quote to try again.",
+		requires_review: "Contact billing support about this change. Please do not pay again.",
+	};
+	panel.append(
+		textNode("h2", `${change.planKey} · ${change.action}`),
+		textNode("p", copy[change.status]),
+	);
+	if (change.canResume) changeAction(panel, "Resume payment", "resume", change.id);
+	if (change.canUndo) changeAction(panel, "Undo downgrade", "undo", change.id);
+	sections.append(panel);
+}
+function comparison(data, canBuy, canChange) {
 	const panel = document.createElement("section");
 	panel.className = "comparison";
 	panel.append(textNode("h2", "Compare plans"));
@@ -150,6 +210,7 @@ function comparison(data, canBuy) {
 	}
 	const grid = document.createElement("div");
 	grid.className = "offers";
+	let quoteOutput;
 	panel.append(grid);
 	for (const plan of data.plans) {
 		const card = document.createElement("form");
@@ -178,7 +239,8 @@ function comparison(data, canBuy) {
 				input.required = true;
 				input.min = String(line.minimumQuantity);
 				input.max = String(line.maximumQuantity ?? 2147483647);
-				input.value = input.min;
+				input.readOnly = canChange && plan.changeEligible;
+				input.value = input.readOnly ? String(plan.changeQuantities[line.featureKey]) : input.min;
 				inputs.set(line.featureKey, input);
 				label.append(input);
 				card.append(label);
@@ -219,6 +281,42 @@ function comparison(data, canBuy) {
 			button.disabled = true;
 			output.textContent = "Calculating…";
 			try {
+				if (canChange && plan.changeEligible) {
+					// Each login has one confirmable quote. Retire the other card before requesting a new one.
+					if (quoteOutput && quoteOutput !== output) quoteOutput.replaceChildren();
+					quoteOutput = output;
+					grid.inert = true;
+					const { change: q } = await changeRequest("preview", {
+						planKey: plan.planKey,
+						version: plan.version,
+						quantities,
+					});
+					if (selected !== attempt || !card.isConnected) return;
+					output.replaceChildren(
+						textNode(
+							"b",
+							q.action === "upgrade" ? "Starts after payment" : `Starts ${date(q.effectiveAt)}`,
+						),
+						textNode("p", `Due today · ${money(q.dueNowMinor, q.currency)}`),
+						textNode("p", `Proration · ${money(q.prorationMinor, q.currency)}`),
+						textNode(
+							"p",
+							`Recurring · ${money(q.recurringMinor, q.currency)}${cadence(q.interval, q.intervalCount)}`,
+						),
+						textNode(
+							"p",
+							"Your seat count stays the same. Unused plan allowances expire when the plan changes. Purchased top-ups stay available.",
+						),
+						textNode("small", `Confirm by ${new Date(q.expiresAt).toLocaleString()}.`),
+					);
+					changeAction(
+						output,
+						q.action === "upgrade" ? "Confirm upgrade" : "Schedule downgrade",
+						"confirm",
+						q.quoteId,
+					);
+					return;
+				}
 				const read = await session();
 				const { data: q } = await read("plans/preview", {
 					planKey: plan.planKey,
@@ -310,6 +408,7 @@ function comparison(data, canBuy) {
 					output.textContent = "Preview unavailable. Refresh your plans and try again.";
 			} finally {
 				if (selected === attempt) button.disabled = false;
+				if (quoteOutput === output) grid.inert = false;
 			}
 		};
 	}
@@ -319,9 +418,12 @@ async function load() {
 	try {
 		const read = await session();
 		// Fetch the statement after observing activation so its balances include the purchase.
-		const status = await checkout("status").catch(() => undefined);
+		const [status, changes] = await Promise.all([
+			checkout("status").catch(() => undefined),
+			changeRequest("status").catch(() => undefined),
+		]);
 		if (current !== generation) return;
-		if (status === undefined) {
+		if (status === undefined || changes === undefined) {
 			notice.textContent = "Could not check your purchase. Retrying shortly.";
 			setTimeout(() => {
 				if (generation === current) load();
@@ -351,10 +453,22 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
+		const change = changes?.change;
+		if (change) changePanel(change);
+		if (["processing", "scheduled", "payment_required"].includes(change?.status))
+			setTimeout(
+				() => {
+					if (generation === current) load();
+				},
+				change.status === "processing" ? 4000 : 30000,
+			);
 		const pending = status?.checkout;
 		if (pending) checkoutPanel(pending);
-		if (!pending || ["activated", "expired", "failed"].includes(pending.status))
-			comparison(offers?.data, !!status);
+		if (
+			(!pending || ["activated", "expired", "failed"].includes(pending.status)) &&
+			(!change || ["applied", "expired", "cancelled", "failed"].includes(change.status))
+		)
+			comparison(offers?.data, !!status, !!changes);
 		if (["creating", "processing", "open"].includes(pending?.status)) {
 			setTimeout(
 				() => {

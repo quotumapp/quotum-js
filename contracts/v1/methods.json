@@ -176,5 +176,15 @@
   "setPlanCheckoutPermission": "operator.catalog.setCheckoutPermission",
   "listPlanCheckoutPermissions": "operator.catalog.listCheckoutPermissions",
   "inspectPlanCheckout": "operator.account.planCheckouts.inspect",
-  "reconcilePlanCheckout": "operator.account.planCheckouts.reconcile"
+  "reconcilePlanCheckout": "operator.account.planCheckouts.reconcile",
+  "previewPlanChange": "account.planChanges.preview",
+  "confirmPlanChange": "account.planChanges.confirm",
+  "currentPlanChange": "account.planChanges.current",
+  "getPlanChange": "account.planChanges.get",
+  "resumePlanChange": "account.planChanges.resume",
+  "undoPlanChange": "account.planChanges.undo",
+  "inspectPlanChange": "operator.account.planChanges.inspect",
+  "reconcilePlanChange": "operator.account.planChanges.reconcile",
+  "listPlanChangePermissions": "operator.catalog.listChangePermissions",
+  "setPlanChangePermission": "operator.catalog.setChangePermission"
 }

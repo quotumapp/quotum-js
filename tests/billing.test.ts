@@ -32,6 +32,9 @@ describe("billing sessions", () => {
 						version: 2,
 						action: unavailable ? "none" : "upgrade",
 						checkoutEligible: false,
+						changeEligible: false,
+						changeBlockedReason: "changes_disabled",
+						changeQuantities: {},
 						reviewFingerprint: "b".repeat(64),
 						amountStatus: "estimate",
 						effectiveMode: unavailable ? null : "immediate",
@@ -209,4 +212,64 @@ it("rejects inconsistent checkout receipts and invalid quantities", async () => 
 	for (link of ["https://", "https://not a url", "https://buyer:password@example.test"]) {
 		await expect(orders.resume(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
 	}
+});
+
+it("binds plan changes to buyer and quote and only accepts an invoice link on resume", async () => {
+	const seen: string[] = [];
+	let url: string | null = null;
+	const changes = client(async (input, init) => {
+		const path = String(input).split("plan-changes")[1] ?? "";
+		seen.push(path);
+		const headers = new Headers(init?.headers);
+		expect(headers.get("x-billing-actor")).toBe("buyer");
+		if (!path) expect(JSON.parse(String(init?.body))).toEqual({ quoteId: id });
+		expect(headers.get("idempotency-key")).toBe(
+			path === "" ? "confirm" : path.endsWith("undo") ? "undo" : null,
+		);
+		const status = path === "/preview" ? "quoted" : "payment_required";
+		return Response.json({
+			success: true,
+			data: {
+				id,
+				quoteId: id,
+				planKey: "team",
+				sourcePlanKey: "pro",
+				version: 2,
+				sourceVersion: 1,
+				action: "upgrade",
+				status,
+				quantities: { seats: 7 },
+				effectiveMode: "immediate",
+				effectiveAt: "2030-01-01T00:00:00Z",
+				renewalAt: "2030-02-01T00:00:00Z",
+				expiresAt: "2030-01-01T00:15:00Z",
+				currency: "USD",
+				interval: "month",
+				intervalCount: 1,
+				dueNowMinor: 350,
+				recurringMinor: 2100,
+				prorationMinor: 350,
+				allowanceEffect: "reset_plan_keep_purchases",
+				canUndo: false,
+				canResume: status === "payment_required",
+				url,
+			},
+		});
+	}).planChanges;
+	const quantities = { seats: 7 };
+	const pending = changes.preview({ planKey: "team", version: 2, quantities }, "buyer");
+	quantities.seats = 8;
+	const q = await pending;
+	expect(q.quantities).toEqual({ seats: 7 });
+	await changes.confirm(q.quoteId, "buyer", "confirm");
+	await changes.get(id, "buyer");
+	await changes.current("buyer");
+	await changes.undo(id, "buyer", "undo");
+	url = "https://invoice.stripe.com/i/test";
+	expect((await changes.resume(id, "buyer")).url).toBe(url);
+	expect(seen).toEqual(["/preview", "", `/${id}`, "/current", `/${id}/undo`, `/${id}/resume`]);
+	await expect(changes.get(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	url = "https://invoice.stripe.com.example.com/i/test";
+	await expect(changes.resume(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	expect(() => changes.confirm(id, "bad actor", "key")).toThrow();
 });

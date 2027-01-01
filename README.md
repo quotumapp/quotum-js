@@ -17,10 +17,11 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-The rc.8 preview uses the unreleased plan checkout API. Quotum v0.51.0 added
+Use SDK `0.1.0-rc.9` with Quotum API v0.53.0 for self-service plan changes.
+API v0.52.0 added first checkout. Quotum v0.51.0 added
 plan comparisons and estimates.
-Customer sessions require API v0.50.0 or later. Published SDK rc.5 predates both
-additions. Run the
+Customer sessions require API v0.50.0 or later. Published SDK rc.5 predates these features.
+Run the
 [HTTPS billing page example](examples/billing-page/README.md) to try the flow.
 
 On your backend, use your signed-in user's authorized account and a configured HTTPS origin.
@@ -72,7 +73,7 @@ Use the licensed feature keys and bounds from `plan.prices`. Omit `quantities` f
 flat base plan. An optional `currency` must match the account's currency lock. Use
 the same currency for the list and the estimate. On `PLAN_NOT_AVAILABLE` reload the
 list. Estimates never authorize a purchase or return an execution token. For a first subscription, follow the checkout flow below.
-Use a fresh commercial preview for a subscription change.
+For an eligible existing subscription, [quote a plan change](#change-an-existing-stripe-plan).
 
 ### Start a Stripe subscription on the backend
 
@@ -100,6 +101,31 @@ Use `current(buyerId)` to recover a pending purchase. Only the original buyer ca
 `expire(id, buyerId)` and must check the returned state. A browser return or local
 expiry timer never proves payment. Wait for `activated` and reload entitlements.
 Route `requires_review` to support and keep the purchase on hold.
+
+## Change an existing Stripe plan
+
+Use a full project key on the server. Check the buyer's billing role on every
+request. Both versions need separate change permission. Choose an offer with
+`changeEligible` and preserve the listed seat counts.
+
+```ts
+const changes = account.planChanges;
+const quote = await changes.preview({
+  planKey: offer.planKey, version: offer.version,
+  quantities: offer.changeQuantities
+}, buyerId);
+
+// After the buyer reviews the amounts, timing, seat counts and allowance reset.
+const receipt = await changes.confirm(quote.quoteId, buyerId, operationKey);
+```
+
+Keep that key and quote ID for retries. Use `changes.current(buyerId)` to find
+an outstanding change or `changes.get(receipt.id, buyerId)` to read its outcome.
+When `canResume` is true the buyer can call `changes.resume(receipt.id, buyerId)`
+for a fresh payment link. Never log or persist the link. Check for `applied`
+before changing access. When `canUndo` is true an authorized manager can send
+`changes.undo(receipt.id, managerId, undoKey)` before renewal. `cancelled`
+confirms that the downgrade was undone. Route `requires_review` to support.
 
 ## Inspect recorded usage
 
@@ -206,7 +232,7 @@ npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-rc.8.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.9.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -449,8 +475,8 @@ bun run quality
 bun run build
 bun run api:check
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.8.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.8.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.9.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.9.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

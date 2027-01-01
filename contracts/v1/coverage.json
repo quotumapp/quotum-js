@@ -57,6 +57,22 @@
   },
   {
     "method": "GET",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId}",
+    "operationId": "inspectPlanChange",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.planChanges.inspect"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId}/reconcile",
+    "operationId": "reconcilePlanChange",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.planChanges.reconcile"
+  },
+  {
+    "method": "GET",
     "path": "/v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}",
     "operationId": "inspectPlanCheckout",
     "client": "operator",
@@ -126,6 +142,22 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.catalog.adoptBindings"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/catalog/plan-changes",
+    "operationId": "listPlanChangePermissions",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.listChangePermissions"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/plan-changes",
+    "operationId": "setPlanChangePermission",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.setChangePermission"
   },
   {
     "method": "POST",
@@ -990,6 +1022,54 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.paymentSetup.getSession"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-changes",
+    "operationId": "confirmPlanChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planChanges.confirm"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}",
+    "operationId": "getPlanChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planChanges.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/resume",
+    "operationId": "resumePlanChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planChanges.resume"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/undo",
+    "operationId": "undoPlanChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planChanges.undo"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-changes/current",
+    "operationId": "currentPlanChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planChanges.current"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-changes/preview",
+    "operationId": "previewPlanChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planChanges.preview"
   },
   {
     "method": "POST",

@@ -13,7 +13,7 @@ import {
 	timestamp,
 } from "./validation.js";
 
-function buyer(actor: string) {
+export function buyer(actor: string) {
 	if (!/^[!-\x7e]{1,200}$/u.test(identifier(actor, "actor", 200)))
 		invalid("Use an opaque billing actor identifier");
 	return actor;
