@@ -97,6 +97,22 @@
   },
   {
     "method": "GET",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId}",
+    "operationId": "inspectPurchase",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.purchases.inspect"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId}/reconcile",
+    "operationId": "reconcilePurchase",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.purchases.reconcile"
+  },
+  {
+    "method": "GET",
     "path": "/v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}",
     "operationId": "inspectRenewalChange",
     "client": "operator",
@@ -230,6 +246,22 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.catalog.publish"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/catalog/purchases",
+    "operationId": "listPurchasePermissions",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.listPurchasePermissions"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/purchases",
+    "operationId": "setPurchasePermission",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.setPurchasePermission"
   },
   {
     "method": "GET",
@@ -1302,6 +1334,62 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.stripe.createPortal"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/purchases",
+    "operationId": "listPurchaseOptions",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.purchases.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/purchases",
+    "operationId": "confirmPurchase",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.purchases.confirm"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}",
+    "operationId": "getPurchase",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.purchases.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/expire",
+    "operationId": "expirePurchase",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.purchases.expire"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/resume",
+    "operationId": "resumePurchase",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.purchases.resume"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/purchases/current",
+    "operationId": "currentPurchase",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.purchases.current"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/purchases/preview",
+    "operationId": "previewPurchase",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.purchases.preview"
   },
   {
     "method": "PUT",

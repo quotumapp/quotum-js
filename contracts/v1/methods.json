@@ -206,5 +206,16 @@
   "reconcileSeatChange": "operator.account.seatChanges.reconcile",
   "listSeatChangePermissions": "operator.catalog.listSeatChangePermissions",
   "setSeatChangePermission": "operator.catalog.setSeatChangePermission",
-  "listSeatOptions": "account.seatChanges.list"
+  "listSeatOptions": "account.seatChanges.list",
+  "listPurchaseOptions": "account.purchases.list",
+  "previewPurchase": "account.purchases.preview",
+  "confirmPurchase": "account.purchases.confirm",
+  "currentPurchase": "account.purchases.current",
+  "getPurchase": "account.purchases.get",
+  "resumePurchase": "account.purchases.resume",
+  "expirePurchase": "account.purchases.expire",
+  "inspectPurchase": "operator.account.purchases.inspect",
+  "reconcilePurchase": "operator.account.purchases.reconcile",
+  "listPurchasePermissions": "operator.catalog.listPurchasePermissions",
+  "setPurchasePermission": "operator.catalog.setPurchasePermission"
 }

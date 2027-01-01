@@ -195,6 +195,125 @@ function changePanel(change) {
 	if (change.canUndo) changeAction(panel, "Undo downgrade", "undo", change.id);
 	sections.append(panel);
 }
+function purchaseDetails(offer) {
+	const details = document.createElement("div");
+	const credits = offer.credits;
+	details.append(textNode("strong", credits ? `${credits.quantity} ${offer.name}` : offer.name));
+	const price = money(offer.unitAmountMinor, offer.currency);
+	details.append(
+		textNode(
+			"p",
+			credits
+				? `${price} · One-time payment`
+				: price + cadence(offer.interval, offer.intervalCount),
+		),
+	);
+	if (!credits) details.append(textNode("p", "Billed separately. Renews until cancelled."));
+	else {
+		const seconds = credits.expiresAfterSeconds;
+		const lifetime = seconds
+			? seconds % 86400 === 0
+				? `${seconds / 86400} day${seconds === 86400 ? "" : "s"}`
+				: `${seconds} seconds`
+			: credits.expiryInterval
+				? `${credits.expiryIntervalCount} ${credits.expiryInterval}${credits.expiryIntervalCount === 1 ? "" : "s"}`
+				: null;
+		details.append(
+			textNode("p", lifetime ? `Valid for ${lifetime} after payment.` : "Credits do not expire."),
+		);
+	}
+	return details;
+}
+function purchasePanel(state) {
+	if (!state || (!state.receipt && !state.offers.length)) return;
+	const panel = document.createElement("section"),
+		grid = document.createElement("div");
+	panel.className = "comparison";
+	panel.setAttribute("aria-live", "polite");
+	panel.append(textNode("h2", "Add-ons and credit packs"));
+	grid.className = "offers";
+	sections.append(panel);
+	function actionButton(label, action, id) {
+		const button = textNode("button", label),
+			operationKey = crypto.randomUUID();
+		button.type = "button";
+		button.onclick = async () => {
+			const current = ++generation;
+			for (const control of panel.querySelectorAll("button")) control.disabled = true;
+			try {
+				const result = await billingRequest("/purchase", action, { id, operationKey });
+				if (current !== generation || !button.isConnected) return;
+				if (result.url && action !== "expire") location.assign(result.url);
+				else await load();
+			} catch {
+				if (current !== generation) return;
+				notice.textContent = "Checking the purchase before another payment.";
+				await load();
+			}
+		};
+		return button;
+	}
+	if (state.receipt) {
+		const r = state.receipt;
+		const descriptions = {
+			open: `Payment is open until ${new Date(r.expiresAt).toLocaleString()}.`,
+			creating: "Preparing Stripe Checkout…",
+			processing: "Checking payment. Please do not pay again.",
+			activated: r.offer.credits ? "Your credits were added." : "Your add-on is active.",
+			expired: "Checkout closed. Review the offer to buy again.",
+			failed: "Purchase failed. Refresh the offer before trying again.",
+			requires_review: "Contact billing support about this purchase. Please do not pay again.",
+		};
+		panel.append(textNode("p", `${r.offer.name} · ${descriptions[r.status]}`));
+		if (r.status === "open") {
+			if (r.canResume) panel.append(actionButton("Resume purchase", "resume", r.id));
+			panel.append(actionButton("Close purchase", "expire", r.id));
+		}
+		if (!["activated", "expired", "failed"].includes(r.status)) return;
+	}
+	panel.append(grid);
+	for (const offer of state.offers) {
+		const card = document.createElement("article");
+		card.className = "offer";
+		const review = textNode("button", offer.credits ? "Review credit pack" : "Review add-on");
+		review.type = "button";
+		card.append(purchaseDetails(offer), review);
+		grid.append(card);
+		review.onclick = async () => {
+			const current = ++generation;
+			review.disabled = true;
+			try {
+				const { kind, key, version } = offer;
+				const q = await billingRequest("/purchase", "preview", { kind, key, version });
+				if (current !== generation || !review.isConnected) return;
+				const cancel = textNode("button", "Back to offers");
+				cancel.type = "button";
+				cancel.onclick = () => load();
+				grid.replaceChildren(card);
+				card.classList.add("current");
+				card.replaceChildren(
+					textNode("h3", "Review purchase"),
+					purchaseDetails(q.offer),
+					textNode(
+						"p",
+						q.automaticTax
+							? "Stripe calculates tax at checkout."
+							: "Payment is collected at checkout.",
+					),
+					textNode("small", `Offer expires ${new Date(q.expiresAt).toLocaleString()}.`),
+					actionButton("Continue to Stripe", "confirm", q.quoteId),
+					cancel,
+				);
+				card.querySelector("button").focus();
+			} catch {
+				if (current !== generation) return;
+				notice.textContent = "This offer is no longer available. Refresh before trying again.";
+				review.disabled = false;
+			}
+		};
+	}
+}
+
 function seatPanel(state) {
 	if (!state || (!state.change && !state.offers.length)) return;
 	const panel = document.createElement("section");
@@ -639,7 +758,8 @@ async function load() {
 	try {
 		const read = await session();
 		// Fetch the statement after observing activation so its balances include the purchase.
-		const [renewals, status, changes, seats] = await Promise.all([
+		const [purchases, renewals, status, changes, seats] = await Promise.all([
+			billingRequest("/purchase", "status").catch(() => undefined),
 			billingRequest("/renewal", "status").catch(() => undefined),
 			checkout("status").catch(() => undefined),
 			changeRequest("status").catch(() => undefined),
@@ -670,12 +790,22 @@ async function load() {
 			"No subscriptions yet.",
 		);
 		// Status failures must not hide usage and invoices or allow a second mutation.
-		if ([renewals, status, changes, seats].includes(undefined)) {
+		if ([purchases, renewals, status, changes, seats].includes(undefined)) {
 			notice.textContent = "Could not check billing actions. Retrying shortly.";
 			setTimeout(() => {
 				if (generation === current) load();
 			}, 4000);
 		} else {
+			purchasePanel(purchases);
+			const purchase = purchases?.receipt;
+			if (["creating", "open", "processing"].includes(purchase?.status))
+				setTimeout(
+					() => {
+						if (generation === current) load();
+					},
+					purchase.status === "open" ? 15000 : 4000,
+				);
+
 			renewalPanel(renewals);
 			if (renewals?.receipt?.status === "processing")
 				setTimeout(() => {
@@ -702,6 +832,7 @@ async function load() {
 			const pending = status?.checkout;
 			if (pending) checkoutPanel(pending);
 			if (
+				(!purchase || ["expired", "activated", "failed"].includes(purchase.status)) &&
 				(!seatChange ||
 					["applied", "expired", "cancelled", "failed"].includes(seatChange.status)) &&
 				!["processing", "requires_review"].includes(renewals?.receipt?.status) &&

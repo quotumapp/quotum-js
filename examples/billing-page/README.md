@@ -4,6 +4,19 @@ This local example uses the backend SDK and a plain browser page. It binds to
 `127.0.0.1` and serves one configured sandbox account. The sign-in password and
 in-memory session store are for a single-process demonstration.
 
+## Buy add-ons and credit packs
+
+Set `DEMO_ALLOW_PURCHASES=true` for this single sandbox billing manager.
+Configure the Stripe Checkout return URLs, run the API and workers and opt
+in a published add-on under Plans or credit pack under Top-ups. The page
+shows the recurring cadence or the pack quantity and expiry before the buyer
+continues to Stripe. A buyer can compare different offers in the same
+login. Each quote has its own ID and only one checkout can be pending.
+The page recovers an unfinished checkout after sign-in and ignores payment
+claims in the return URL. Only verified activation changes
+the account. Store the confirmation ID and operation key durably per buyer
+and account in a real application. Keep payment links out of storage.
+
 ## Stop or keep renewal
 
 Enable renewal on a subscribed Stripe version in **Plans → Subscription

@@ -81,7 +81,7 @@ async function runReferenceApp({baseUrl, apiKey, accountId, stateDirectory, feat
  return {code, stdout, stderr};
 }
 import { seedOverageSubscriber, overageFeatureKey } from ${helper("overage-fixtures.ts")};
-import { linkStripeCustomer, seedPhase3CatalogMigration, seedPhase3ControlCatalog } from ${helper("phase3-fixtures.ts")};
+import { linkStripeCustomer, seedPhase3CatalogMigration, seedPhase3ControlCatalog, seedSelfServicePurchases } from ${helper("phase3-fixtures.ts")};
 let context, server, account, entity, quotum, credential, fixture;
 lane("packed public SDK over real HTTP", () => {
  beforeAll(async () => {
@@ -351,6 +351,51 @@ lane("packed public SDK over real HTTP", () => {
     expect((await changes.confirm(q.id,"buyer","seat-increase")).id).toBe(q.id);
     expect(writes).toBe(1);
   } finally { fixture=previous; }
+ });
+
+ it("pins the buyer, credit pack and paid receipt across retries through the packed SDK",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  await seedSelfServicePurchases(context.sql);
+  const name="starter",customer="cus_"+name;
+  await linkStripeCustomer(context.sql,name);
+  const purchases=quotum.account(name).purchases;
+  const previous=fixture;
+  try {
+    fixture=createIntegrationApp(context);
+    const selection={kind:"credit_pack",key:"credits_10",version:1};
+    expect(await purchases.list("buyer")).toEqual([]);
+    await context.repository.planCheckouts.scope(integrationProjectContext()).setPurchasePermission(
+      {...selection,enabled:true},"publisher");
+    const [offer]=await purchases.list("buyer");
+    expect(offer).toMatchObject({...selection,currency:"USD",unitAmountMinor:499,credits:{quantity:"10",expiresAfterSeconds:86400}});
+    const price={id:"price_credits_10",product:"prod_stripe_credits_10",currency:"usd",unit_amount:499,active:true,type:"one_time",billing_scheme:"per_unit"};
+    const live={id:"cs_test_integration",customer,client_reference_id:name,mode:"payment",url:"https://checkout.stripe.test/session",status:"open",payment_status:"unpaid"};
+    Object.assign(fixture.stripe.client,{
+      prices:{retrieve:async()=>price},
+      retrieveCheckoutSession:async()=>({...live,metadata:fixture.stripe.checkoutSessionParams[0]?.metadata})
+    });
+    const q=await purchases.preview(selection,"buyer");
+    expect(q.offer).toEqual(offer);
+    const purchase=await purchases.confirm(q.quoteId.toUpperCase(),"buyer","pack-once");
+    expect(purchase).toMatchObject({id:q.quoteId,status:"open",canResume:true,url:live.url});
+    expect(await purchases.current("manager")).toMatchObject({id:q.quoteId,status:"open",canResume:false,url:null});
+    await expect(purchases.resume(purchase.id,"manager")).rejects.toMatchObject({code:"CHECKOUT_BUYER_MISMATCH"});
+    expect((await purchases.resume(purchase.id,"buyer")).url).toBe(live.url);
+    Object.assign(live,{status:"complete",payment_status:"paid",amount_subtotal:499,amount_total:499,currency:"usd",
+      payment_intent:{id:"pi_pack",latest_charge:{id:"ch_pack",payment_intent:"pi_pack",customer,paid:true,captured:true,
+        status:"succeeded",currency:"usd",amount:499,amount_captured:499,amount_refunded:0,refunded:false,disputed:false},customer,status:"succeeded",created:Math.floor(Date.now()/1000),amount_received:499,currency:"usd"},
+      line_items:{has_more:false,data:[{quantity:1,price}]}
+    });
+    const paid=await purchases.resume(purchase.id,"buyer");
+    expect(paid).toMatchObject({status:"activated",canResume:false,url:null});
+    expect(await purchases.confirm(q.quoteId,"buyer","pack-once")).toEqual(paid);
+    expect(await purchases.get(purchase.id,"buyer")).toEqual(paid);
+    expect(await purchases.current("buyer")).toBeNull();
+    expect(fixture.stripe.checkoutSessionParams).toHaveLength(1);
+    expect(await context.sql\x60SELECT id FROM balance_allocations WHERE source_kind='topup' AND quantity=10\x60).toHaveLength(1);
+  } finally {fixture=previous;}
  });
 
  it("starts and recovers an opted-in purchase through the packed SDK", async () => {

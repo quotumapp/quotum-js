@@ -103,6 +103,42 @@ Use `current(buyerId)` to recover a pending purchase. Only the original buyer ca
 expiry timer never proves payment. Wait for `activated` and reload entitlements.
 Route `requires_review` to support and keep the purchase on hold.
 
+## Buy a recurring add-on or a credit pack
+
+Enable the published Stripe add-on version or credit pack revision in the
+merchant catalog. Derive the billing account and buyer on your server and
+authorize that buyer for purchases on every call. A fixed-price add-on needs
+a compatible paid base and renews separately. A credit pack is paid once
+and can be offered without a subscription.
+
+```ts
+const purchases = account.purchases;
+const options = await purchases.list(buyerId);
+const chosen = options.find(item => item.kind === "credit_pack" && item.key === packKey);
+if (chosen) {
+  const { kind, key, version } = chosen;
+  const quote = await purchases.preview({ kind, key, version }, buyerId);
+  // Show the price, tax handling, renewal terms or credit quantity and expiry.
+  // After explicit approval, persist the quote ID and operation key before sending.
+  const receipt = await purchases.confirm(quote.quoteId, buyerId, operationKey);
+}
+```
+
+When selecting a price book, pass the same `currency` to `list` and `preview`.
+Use `purchases.list(buyerId, { currency: "EUR" })` and include `currency: "EUR"`
+alongside `kind`, `key` and `version` in the preview input.
+
+A quote expires after ten minutes. Retry uncertain confirmation with the
+same buyer, quote and key. Find a pending checkout with `current(buyerId)`.
+Use `get(id, buyerId)` for the last confirmed purchase even after it finishes.
+Only the initiating buyer can retrieve a fresh link with `resume(id, buyerId)`
+while `canResume` is true. Never save or log the URL. A billing manager can
+request `expire(id, buyerId)`. Read the resulting status because payment may
+already have completed. Wait for `activated` before refreshing access or
+balances. Direct `requires_review` to support and avoid starting a replacement.
+A full refund before fulfillment closes a credit pack without granting credits.
+A later refund can change the balance even if the receipt says `activated`.
+
 ## Cancel or resume renewal
 
 Enable renewal controls on the subscribed Stripe plan or add-on version in

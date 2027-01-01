@@ -25,6 +25,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.account.planCheckouts.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}` |
 | operator.account.planCheckouts.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/reconcile` |
 | operator.account.providerOperations.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile` |
+| operator.account.purchases.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId}` |
+| operator.account.purchases.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId}/reconcile` |
 | operator.account.renewalChanges.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}` |
 | operator.account.renewalChanges.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}/reconcile` |
 | operator.account.schedules.retry | operator | preview | `POST /v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry` |
@@ -42,6 +44,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.pricing.preview | operator | preview | `POST /v1/admin/catalog/pricing/preview` |
 | operator.catalog.listProducts | operator | planned | `GET /v1/admin/catalog/products` |
 | operator.catalog.publish | operator | planned | `POST /v1/admin/catalog/publish` |
+| operator.catalog.listPurchasePermissions | operator | planned | `GET /v1/admin/catalog/purchases` |
+| operator.catalog.setPurchasePermission | operator | planned | `POST /v1/admin/catalog/purchases` |
 | operator.catalog.listRenewalChangePermissions | operator | planned | `GET /v1/admin/catalog/renewal-changes` |
 | operator.catalog.setRenewalChangePermission | operator | planned | `POST /v1/admin/catalog/renewal-changes` |
 | operator.catalog.listSeatChangePermissions | operator | planned | `GET /v1/admin/catalog/seat-changes` |
@@ -176,6 +180,13 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.stripe.getCheckout | application | planned | `GET /v1/billing-accounts/{billingAccountId}/providers/stripe/checkout-sessions/{sessionId}` |
 | account.stripe.expireCheckout | application | planned | `POST /v1/billing-accounts/{billingAccountId}/providers/stripe/checkout-sessions/{sessionId}/expire` |
 | account.stripe.createPortal | application | planned | `POST /v1/billing-accounts/{billingAccountId}/providers/stripe/portal-sessions` |
+| account.purchases.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/purchases` |
+| account.purchases.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/purchases` |
+| account.purchases.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}` |
+| account.purchases.expire | application | preview | `POST /v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/expire` |
+| account.purchases.resume | application | preview | `POST /v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/resume` |
+| account.purchases.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/purchases/current` |
+| account.purchases.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/purchases/preview` |
 | account.referrals.code | application | planned | `PUT /v1/billing-accounts/{billingAccountId}/referral-codes/{programKey}` |
 | account.referrals.redeem | application | planned | `POST /v1/billing-accounts/{billingAccountId}/referral-redemptions` |
 | account.referrals.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/referrals` |
