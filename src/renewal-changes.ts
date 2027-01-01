@@ -81,7 +81,7 @@ export function accountRenewalChanges(
 			knownKeys(input, ["subscriptionId", "action"]);
 			const { action } = input;
 			if (action !== "cancel" && action !== "resume") invalid("Expected cancel or resume");
-			const subscriptionId = identifier(input.subscriptionId, "subscriptionId");
+			const subscriptionId = identifier(input.subscriptionId, "subscriptionId").toLowerCase();
 			return transport.send(
 				{
 					path: `${base}/preview`,
@@ -100,14 +100,15 @@ export function accountRenewalChanges(
 			);
 		},
 		confirm(quoteId, actor, key, options) {
+			const expected = identifier(quoteId, "quoteId").toLowerCase();
 			return transport.send(
 				{
 					path: base,
 					method: "POST",
-					body: { quoteId: identifier(quoteId, "quoteId") },
+					body: { quoteId: expected },
 					actor: buyer(actor),
 					idempotencyKey: operationIdentifier(key),
-					validate: (v) => receipt(v, quoteId),
+					validate: (v) => receipt(v, expected),
 				},
 				options,
 			);
@@ -128,8 +129,13 @@ export function accountRenewalChanges(
 			);
 		},
 		get(id, actor, options) {
+			const expected = identifier(id, "id").toLowerCase();
 			return transport.send(
-				{ path: `${base}/${segment(id)}`, actor: buyer(actor), validate: (v) => receipt(v, id) },
+				{
+					path: `${base}/${segment(expected)}`,
+					actor: buyer(actor),
+					validate: (v) => receipt(v, expected),
+				},
 				options,
 			);
 		},

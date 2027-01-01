@@ -313,10 +313,10 @@ it("previews and recovers a renewal change scoped to its subscription, account a
 	}).renewalChanges;
 	const [first] = await changes.list("buyer");
 	expect(first?.subscriptionId).toBe(id);
-	const q = await changes.preview({ subscriptionId: id, action: "cancel" }, "buyer");
-	const r = await changes.confirm(q.quoteId, "buyer", "stop");
+	const q = await changes.preview({ subscriptionId: id.toUpperCase(), action: "cancel" }, "buyer");
+	const r = await changes.confirm(q.quoteId.toUpperCase(), "buyer", "stop");
 	expect(await changes.current("buyer")).toEqual(r);
-	expect(await changes.get(r.id, "buyer")).toEqual(r);
+	expect(await changes.get(r.id.toUpperCase(), "buyer")).toEqual(r);
 	invalid = true;
 	await expect(changes.get(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
 	expect(() => changes.confirm(id, "bad actor", "key")).toThrow();
