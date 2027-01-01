@@ -2,6 +2,7 @@ import { invalid } from "./errors.js";
 import { accountPlanChanges, accountSeatChanges } from "./plan-changes.js";
 import { accountPlanCheckouts } from "./plan-checkouts.js";
 import { accountPlans, privatePlans } from "./plans.js";
+import { accountPurchases } from "./purchases.js";
 import { accountRenewalChanges } from "./renewal-changes.js";
 import type { Transport } from "./transport.js";
 import type {
@@ -151,6 +152,7 @@ export function billing(
 	AccountHandle,
 	| "planChanges"
 	| "seatChanges"
+	| "purchases"
 	| "renewalChanges"
 	| "planCheckouts"
 	| "plans"
@@ -163,6 +165,7 @@ export function billing(
 	const base = `${path}/customer-sessions`;
 	return {
 		plans: accountPlans(transport, path),
+		purchases: accountPurchases(transport, path),
 		renewalChanges: accountRenewalChanges(transport, path),
 		planChanges: accountPlanChanges(transport, path),
 		seatChanges: accountSeatChanges(transport, path),

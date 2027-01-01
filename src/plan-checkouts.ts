@@ -18,7 +18,7 @@ export function buyer(actor: string) {
 		invalid("Use an opaque billing actor identifier");
 	return actor;
 }
-function hostedLink(value: string) {
+export function hostedLink(value: string) {
 	if (!value.startsWith("https://")) return false;
 	try {
 		const url = new URL(value);

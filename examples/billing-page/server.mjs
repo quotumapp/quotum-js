@@ -26,6 +26,9 @@ const buyer = "sandbox-buyer";
 // This server has exactly one configured account and buyer. Keep their last
 // confirmation ID across logins, never the hosted payment link.
 const changeIds = new Map();
+let purchaseId;
+const canPurchase = process.env.DEMO_ALLOW_PURCHASES === "true";
+
 const canChangeSeats = process.env.DEMO_ALLOW_SEAT_CHANGES === "true";
 let renewalId;
 const canRenew = process.env.DEMO_ALLOW_RENEWAL_CHANGES === "true";
@@ -92,7 +95,7 @@ const server = createServer(
 				}
 				const newId = randomBytes(32).toString("hex");
 				const pair = await account.sessions.create({ origin, includePrivatePlans });
-				logins.set(newId, { pair, changeQuotes: new Map() });
+				logins.set(newId, { pair, changeQuotes: new Map(), purchaseQuotes: new Map() });
 				res.setHeader("Set-Cookie", `${cookie}=${newId}${cookieFlags}; Max-Age=86400`);
 				return end(200);
 			}
@@ -103,6 +106,45 @@ const server = createServer(
 				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
 				return end(200);
 			}
+			if (req.url === "/purchase") {
+				if (!canPurchase || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
+				const { action, id, kind, key, version, operationKey } = await readAction(req);
+				const purchases = account.purchases;
+				if (action === "status") {
+					const prior = purchaseId;
+					let receipt = await purchases.current(buyer);
+					if (!receipt && prior) {
+						try {
+							receipt = await purchases.get(prior, buyer);
+						} catch (error) {
+							if (error.code !== "PLAN_CHECKOUT_NOT_FOUND") throw error;
+						}
+					}
+					const pending = receipt && !["activated", "expired", "failed"].includes(receipt.status);
+					const offers = pending ? [] : await purchases.list(buyer);
+					if (prior !== purchaseId) return end(409);
+					if (receipt) purchaseId = receipt.id;
+					return end(200, { receipt, offers });
+				}
+				if (action === "preview") {
+					const quote = await purchases.preview({ kind, key, version }, buyer);
+					// Buyers may compare several offers across tabs on the same login.
+					// Remember the IDs only. The API checks expiry and current terms on confirm.
+					const now = Date.now();
+					for (const [quoteId, expires] of login.purchaseQuotes)
+						if (expires <= now) login.purchaseQuotes.delete(quoteId);
+					login.purchaseQuotes.set(quote.quoteId, Date.parse(quote.expiresAt));
+					return end(200, quote);
+				}
+				if (action === "confirm" && id && login.purchaseQuotes.has(id)) {
+					purchaseId = id;
+					return end(200, await purchases.confirm(id, buyer, operationKey));
+				}
+				if ((action === "expire" || action === "resume") && id && id === purchaseId)
+					return end(200, await purchases[action](id, buyer));
+				return end(400);
+			}
+
 			if (req.url === "/renewal") {
 				if (!canRenew || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
 				const { action, id, subscriptionId, decision, key } = await readAction(req);

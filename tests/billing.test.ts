@@ -404,3 +404,98 @@ it("checks seat limits, identity, change direction and payment links", async () 
 		});
 	}
 });
+
+it("pins the offer, actor and quote throughout a self-service credit purchase", async () => {
+	const selection = { kind: "credit_pack", key: "credits", version: 2 } as const;
+	const credits = {
+		featureKey: "tokens",
+		quantity: "10.5",
+		expiresAfterSeconds: 86400,
+		expiryInterval: null,
+		expiryIntervalCount: 1,
+	};
+	const pack = {
+		...selection,
+		name: "AI credits",
+		unitAmountMinor: 499,
+		currency: "USD",
+		interval: null,
+		intervalCount: null,
+		credits,
+	};
+	const addon = {
+		...pack,
+		kind: "addon" as const,
+		key: "team_reports",
+		name: "Reports",
+		credits: null,
+		interval: "month",
+		intervalCount: 1,
+	};
+	const expiresAt = "2030-02-01T00:00:00Z",
+		url = "https://checkout.stripe.test/buy";
+	let invalid = "",
+		calls = 0;
+	const purchases = client(async (input, init) => {
+		const path = String(input).split("/purchases")[1] ?? "";
+		const headers = new Headers(init?.headers);
+		expect(headers.get("x-billing-actor")).toBe("buyer");
+		calls++;
+		if (path === "?currency=USD") return Response.json({ success: true, data: [addon, pack] });
+		if (path === "/preview") {
+			expect(JSON.parse(String(init?.body))).toEqual(selection);
+			return Response.json({
+				success: true,
+				data: {
+					quoteId: id,
+					expiresAt,
+					offer: invalid === "swap" ? addon : pack,
+					automaticTax: false,
+				},
+			});
+		}
+		if (path === "") {
+			expect(JSON.parse(String(init?.body))).toEqual({ quoteId: id });
+			expect(headers.get("idempotency-key")).toBe("purchase-once");
+		}
+		const expired = path.endsWith("/expire");
+		return Response.json({
+			success: true,
+			data: {
+				id,
+				status: expired ? "expired" : "open",
+				canResume: !expired,
+				expiresAt,
+				offer: invalid === "quantity" ? { ...pack, credits: { ...credits, quantity: "0" } } : pack,
+				url:
+					invalid === "user"
+						? "https://buyer:password@example.org"
+						: !path || path.endsWith("/resume") || invalid === "url"
+							? url
+							: null,
+			},
+		});
+	}).purchases;
+	expect(() => purchases.preview({ ...selection, version: 0 }, "buyer")).toThrow();
+	expect(() => purchases.confirm("bad", "buyer", "key")).toThrow();
+	expect(() => purchases.list("other buyer")).toThrow();
+	expect(calls).toBe(0);
+	expect(await purchases.list("buyer", { currency: "usd" })).toEqual([addon, pack]);
+	const quote = await purchases.preview(selection, "buyer");
+	expect(quote.offer).toEqual(pack);
+	const purchase = await purchases.confirm(quote.quoteId.toUpperCase(), "buyer", "purchase-once");
+	expect(purchase.url).toBe(url);
+	expect(await purchases.current("buyer")).toEqual({ ...purchase, url: null });
+	expect((await purchases.get(id, "buyer")).url).toBeNull();
+	expect((await purchases.resume(id, "buyer")).url).toBe(url);
+	expect((await purchases.expire(id, "buyer")).status).toBe("expired");
+	invalid = "swap";
+	await expect(purchases.preview(selection, "buyer")).rejects.toMatchObject({
+		code: "PROTOCOL_ERROR",
+	});
+	for (invalid of ["quantity", "url", "user"]) {
+		await expect(
+			invalid === "user" ? purchases.resume(id, "buyer") : purchases.get(id, "buyer"),
+		).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	}
+});

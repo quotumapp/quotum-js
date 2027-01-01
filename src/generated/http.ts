@@ -1136,6 +1136,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/catalog/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /api/billing/admin/catalog/purchases
+         * @description Requires billing.read in sandbox and billing.read in production.
+         */
+        get: operations["merchantListPurchasePermissions"];
+        put?: never;
+        /**
+         * POST /api/billing/admin/catalog/purchases
+         * @description Requires catalog.publish.sandbox in sandbox and catalog.publish.production in production. Production requires an action-bound step-up grant.
+         */
+        post: operations["merchantSetPurchasePermission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/admin/catalog/renewal-changes": {
         parameters: {
             query?: never;
@@ -3460,6 +3484,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId} */
+        get: operations["inspectPurchase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /v1/admin/billing-accounts/{billingAccountId}/purchases/{purchaseId}/reconcile */
+        post: operations["reconcilePurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}": {
         parameters: {
             query?: never;
@@ -3727,6 +3785,24 @@ export interface paths {
         put?: never;
         /** POST /v1/admin/catalog/publish */
         post: operations["postV1AdminCatalogPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /v1/admin/catalog/purchases */
+        get: operations["listPurchasePermissions"];
+        put?: never;
+        /** POST /v1/admin/catalog/purchases */
+        post: operations["setPurchasePermission"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5768,6 +5844,130 @@ export interface paths {
         put?: never;
         /** POST /v1/billing-accounts/{billingAccountId}/providers/stripe/portal-sessions */
         post: operations["postV1BillingAccountsByBillingAccountIdProvidersStripePortalSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/billing-accounts/{billingAccountId}/purchases
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming a purchase also requires Idempotency-Key.
+         */
+        get: operations["listPurchaseOptions"];
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/purchases
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming a purchase also requires Idempotency-Key.
+         */
+        post: operations["confirmPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming a purchase also requires Idempotency-Key.
+         */
+        get: operations["getPurchase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/expire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/expire
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming a purchase also requires Idempotency-Key.
+         */
+        post: operations["expirePurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/purchases/{purchaseId}/resume
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming a purchase also requires Idempotency-Key.
+         */
+        post: operations["resumePurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/purchases/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/billing-accounts/{billingAccountId}/purchases/current
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming a purchase also requires Idempotency-Key.
+         */
+        get: operations["currentPurchase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/purchases/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/purchases/preview
+         * @description Trusted backend only. Supply X-Billing-Actor from the authenticated billing user. Confirming a purchase also requires Idempotency-Key.
+         */
+        post: operations["previewPurchase"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12715,6 +12915,7 @@ export interface components {
         PathProgramKey: string;
         PathProjectKey: string;
         PathPromotionKey: string;
+        PathPurchaseId: string;
         PathReceiptId: string;
         PathRedemptionId: string;
         PathReservationId: string;
@@ -20752,6 +20953,121 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    merchantListPurchasePermissions: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            key: string;
+                            /** @enum {string} */
+                            kind: "addon" | "credit_pack";
+                            version: number;
+                        }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    merchantSetPurchasePermission: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey"];
+                Origin: components["parameters"]["HeaderOrigin"];
+                "X-CSRF-Token": components["parameters"]["HeaderXCSRFToken"];
+                "X-Quotum-Environment": components["parameters"]["HeaderXQuotumEnvironment"];
+                "X-Quotum-Organization": components["parameters"]["HeaderXQuotumOrganization"];
+                "X-Quotum-Project": components["parameters"]["HeaderXQuotumProject"];
+                "X-Quotum-Step-Up-Grant"?: components["parameters"]["HeaderXQuotumStepUpGrant"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                    key: string;
+                    /** @enum {string} */
+                    kind: "addon" | "credit_pack";
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            key: string;
+                            /** @enum {string} */
+                            kind: "addon" | "credit_pack";
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     merchantListRenewalChangePermissions: {
         parameters: {
             query?: never;
@@ -28371,6 +28687,159 @@ export interface operations {
             503: components["responses"]["QuotumError503"];
         };
     };
+    inspectPurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                purchaseId: components["parameters"]["PathPurchaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canResume: boolean;
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            invoiceId: string | null;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            paymentIntentId: string | null;
+                            reason: string | null;
+                            sessionId: string | null;
+                            /** @enum {string} */
+                            status: "creating" | "open" | "processing" | "activated" | "expired" | "failed" | "requires_review";
+                            subscriptionId: string | null;
+                            url: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    reconcilePurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                purchaseId: components["parameters"]["PathPurchaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canResume: boolean;
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            /** @enum {string} */
+                            status: "creating" | "open" | "processing" | "activated" | "expired" | "failed" | "requires_review";
+                            url: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
     inspectRenewalChange: {
         parameters: {
             query?: never;
@@ -29438,6 +29907,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["postV1AdminCatalogPublishResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listPurchasePermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            key: string;
+                            /** @enum {string} */
+                            kind: "addon" | "credit_pack";
+                            version: number;
+                        }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    setPurchasePermission: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    enabled: boolean;
+                    key: string;
+                    /** @enum {string} */
+                    kind: "addon" | "credit_pack";
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Requests remaining in the current rate-limit window. */
+                    "RateLimit-Remaining"?: number;
+                    /** @description Absolute ISO timestamp when the current rate-limit window resets. */
+                    "RateLimit-Reset"?: string;
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            key: string;
+                            /** @enum {string} */
+                            kind: "addon" | "credit_pack";
+                            version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];
@@ -36946,6 +37527,507 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["postV1BillingAccountsByBillingAccountIdProvidersStripePortalSessionsResponse200"];
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listPurchaseOptions: {
+        parameters: {
+            query?: {
+                currency?: components["parameters"]["QueryCurrency"];
+            };
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            credits: {
+                                expiresAfterSeconds: number | null;
+                                expiryInterval: string | null;
+                                expiryIntervalCount: number;
+                                featureKey: string;
+                                quantity: string;
+                            } | null;
+                            currency: string;
+                            interval: string | null;
+                            intervalCount: number | null;
+                            key: string;
+                            /** @enum {string} */
+                            kind: "addon" | "credit_pack";
+                            name: string;
+                            unitAmountMinor: number;
+                            version: number;
+                        }[];
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    confirmPurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["HeaderIdempotencyKey2"];
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    quoteId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canResume: boolean;
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            /** @enum {string} */
+                            status: "creating" | "open" | "processing" | "activated" | "expired" | "failed" | "requires_review";
+                            url: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getPurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                purchaseId: components["parameters"]["PathPurchaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canResume: boolean;
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            /** @enum {string} */
+                            status: "creating" | "open" | "processing" | "activated" | "expired" | "failed" | "requires_review";
+                            url: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    expirePurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                purchaseId: components["parameters"]["PathPurchaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canResume: boolean;
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            /** @enum {string} */
+                            status: "creating" | "open" | "processing" | "activated" | "expired" | "failed" | "requires_review";
+                            url: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    resumePurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                purchaseId: components["parameters"]["PathPurchaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canResume: boolean;
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            /** @enum {string} */
+                            status: "creating" | "open" | "processing" | "activated" | "expired" | "failed" | "requires_review";
+                            url: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    currentPurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            canResume: boolean;
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            /** @enum {string} */
+                            status: "creating" | "open" | "processing" | "activated" | "expired" | "failed" | "requires_review";
+                            url: string | null;
+                        } | null;
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    previewPurchase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    currency?: string;
+                    key: string;
+                    /** @enum {string} */
+                    kind: "addon" | "credit_pack";
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            automaticTax: boolean;
+                            expiresAt: string;
+                            offer: {
+                                credits: {
+                                    expiresAfterSeconds: number | null;
+                                    expiryInterval: string | null;
+                                    expiryIntervalCount: number;
+                                    featureKey: string;
+                                    quantity: string;
+                                } | null;
+                                currency: string;
+                                interval: string | null;
+                                intervalCount: number | null;
+                                key: string;
+                                /** @enum {string} */
+                                kind: "addon" | "credit_pack";
+                                name: string;
+                                unitAmountMinor: number;
+                                version: number;
+                            };
+                            /** Format: uuid */
+                            quoteId: string;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
                 };
             };
             400: components["responses"]["QuotumError400"];
