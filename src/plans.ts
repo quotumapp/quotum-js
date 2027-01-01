@@ -37,6 +37,16 @@ const currencyCode = (value: unknown) => string(value) && /^[A-Z]{3}$/u.test(val
 const timing = (value: unknown) => value === "immediate" || value === "period_end";
 const minor = (x: unknown) => x === null || Number.isSafeInteger(x);
 const action = (x: unknown) => x === "activate" || x === "upgrade" || x === "downgrade";
+function validChange(p: Record<string, unknown>) {
+	return (
+		typeof p.changeEligible === "boolean" &&
+		(p.changeEligible
+			? p.changeBlockedReason === null && ["upgrade", "downgrade"].includes(String(p.action))
+			: string(p.changeBlockedReason)) &&
+		object(p.changeQuantities) &&
+		Object.values(p.changeQuantities).every((n) => Number.isSafeInteger(n) && Number(n) > 0)
+	);
+}
 function plans(value: unknown): AccountPlans {
 	if (!object(value) || typeof value.externallyManaged !== "boolean" || !Array.isArray(value.plans))
 		protocol();
@@ -48,6 +58,7 @@ function plans(value: unknown): AccountPlans {
 			!Number.isSafeInteger(p.version) ||
 			(p.action !== "none" && !action(p.action)) ||
 			typeof p.current !== "boolean" ||
+			!validChange(p) ||
 			typeof p.checkoutEligible !== "boolean" ||
 			(p.trialEndBehavior !== "pause" && p.trialEndBehavior !== "cancel") ||
 			typeof p.metered !== "boolean" ||
@@ -108,6 +119,7 @@ export function accountPlans(transport: Transport, path: string): AccountHandle[
 							value.planKey !== planKey ||
 							value.version !== version ||
 							(value.action !== "none" && !action(value.action)) ||
+							!validChange(value) ||
 							typeof value.checkoutEligible !== "boolean" ||
 							!string(value.reviewFingerprint) ||
 							!/^[a-f0-9]{64}$/u.test(value.reviewFingerprint) ||

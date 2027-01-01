@@ -23,6 +23,7 @@ const account = createQuotum({ baseUrl, apiKey }).account(accountId);
 const logins = new Map();
 // One demo buyer. In production derive both identity and current spending permission from your app.
 const buyer = "sandbox-buyer";
+const canChange = process.env.DEMO_ALLOW_PLAN_CHANGES === "true";
 const canBuy = process.env.DEMO_ALLOW_CHECKOUT === "true";
 
 const files = new Map([
@@ -87,6 +88,36 @@ const server = createServer(
 				logins.delete(sid);
 				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
 				return end(200);
+			}
+			if (req.url === "/change") {
+				if (!canChange || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
+				let body = "";
+				for await (const chunk of req) {
+					body += chunk;
+					if (body.length > 8192) return end(413);
+				}
+				const { action, id, planKey, version, quantities, key } = JSON.parse(body);
+				const changes = account.planChanges;
+				let change;
+				if (action === "preview") {
+					change = await changes.preview(
+						{ planKey, version, quantities, includePrivatePlans },
+						buyer,
+					);
+					login.quoteId = change.quoteId;
+				} else if (action === "confirm" && id && id === login.quoteId) {
+					change = await changes.confirm(id, buyer, key);
+				} else if (action === "status") {
+					change =
+						(await changes.current(buyer)) ??
+						(login.changeId ? await changes.get(login.changeId, buyer) : null);
+				} else if (id && id === login.changeId && action === "resume") {
+					change = await changes.resume(id, buyer);
+				} else if (id && id === login.changeId && action === "undo") {
+					change = await changes.undo(id, buyer, key);
+				} else return end(400);
+				if (change && change.status !== "quoted") login.changeId = change.id;
+				return end(200, { change });
 			}
 			if (req.url === "/checkout") {
 				if (!canBuy || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);

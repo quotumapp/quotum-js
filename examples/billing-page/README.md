@@ -4,9 +4,20 @@ This local example uses the backend SDK and a plain browser page. It binds to
 `127.0.0.1` and serves one configured sandbox account. The sign-in password and
 in-memory session store are for a single-process demonstration.
 
+## Switch a subscription
+
+Set `DEMO_ALLOW_PLAN_CHANGES=true` on the server to opt in independently
+of `DEMO_ALLOW_CHECKOUT`. Use a sandbox account with one active paid Stripe
+subscription. Enable plan changes on both versions in the merchant catalog.
+Sign in, review the preserved seats and quoted amounts, then confirm. A payment
+challenge offers **Resume payment**. Return to the page to check the receipt.
+A scheduled downgrade offers **Undo downgrade** until renewal. In a real app
+derive the actor and spending permission from the authenticated user on each
+request. Never grant access based on a browser redirect.
+
 ## Run locally
 
-Use Node.js 22 or 24, Bun 1.4, and the matching Quotum plan checkout API preview in a sandbox with an
+Use Node.js 22 or 24, Bun 1.4, and Quotum API v0.53.0 in a sandbox with an
 existing billing account. Give the page a trusted certificate with an IP subject
 alternative name for `127.0.0.1`. The API must also use HTTPS and be trusted by Node
 and the browser. For a private development CA, set `NODE_EXTRA_CA_CERTS` to the CA file.

@@ -40,6 +40,8 @@ export type {
 	OperationResult,
 	Operator,
 	OperatorOptions,
+	PlanChange,
+	PlanChangeInput,
 	PlanCheckout,
 	PlanCheckoutInput,
 	PlanFilters,

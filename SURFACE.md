@@ -20,6 +20,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.account.invoices.preview | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/invoice-actions/preview` |
 | operator.account.invoices.getBillingDetails | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
 | operator.account.invoices.setPreferences | operator | planned | `PUT /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
+| operator.account.planChanges.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId}` |
+| operator.account.planChanges.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/plan-changes/{changeId}/reconcile` |
 | operator.account.planCheckouts.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}` |
 | operator.account.planCheckouts.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/reconcile` |
 | operator.account.providerOperations.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile` |
@@ -29,6 +31,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.catalogMigrations.publish | operator | planned | `POST /v1/admin/catalog-migrations/publish` |
 | operator.catalog.listBindings | operator | planned | `GET /v1/admin/catalog/bindings` |
 | operator.catalog.adoptBindings | operator | planned | `POST /v1/admin/catalog/bindings/adopt` |
+| operator.catalog.listChangePermissions | operator | planned | `GET /v1/admin/catalog/plan-changes` |
+| operator.catalog.setChangePermission | operator | planned | `POST /v1/admin/catalog/plan-changes` |
 | operator.catalog.preview | operator | planned | `POST /v1/admin/catalog/preview` |
 | operator.pricing.execute | operator | preview | `POST /v1/admin/catalog/pricing/execute` |
 | operator.pricing.preview | operator | preview | `POST /v1/admin/catalog/pricing/preview` |
@@ -137,6 +141,12 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.licenses.revoke | application | planned | `DELETE /v1/billing-accounts/{billingAccountId}/license-assignments/{assignmentId}` |
 | account.licenses.listPools | application | planned | `GET /v1/billing-accounts/{billingAccountId}/license-pools` |
 | account.paymentSetup.getSession | application | planned | `GET /v1/billing-accounts/{billingAccountId}/payment-setup-sessions/{sessionId}` |
+| account.planChanges.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-changes` |
+| account.planChanges.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}` |
+| account.planChanges.resume | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/resume` |
+| account.planChanges.undo | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}/undo` |
+| account.planChanges.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plan-changes/current` |
+| account.planChanges.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-changes/preview` |
 | account.planCheckouts.start | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-checkouts` |
 | account.planCheckouts.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}` |
 | account.planCheckouts.expire | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/expire` |

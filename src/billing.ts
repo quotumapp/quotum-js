@@ -1,4 +1,5 @@
 import { invalid } from "./errors.js";
+import { accountPlanChanges } from "./plan-changes.js";
 import { accountPlanCheckouts } from "./plan-checkouts.js";
 import { accountPlans, privatePlans } from "./plans.js";
 import type { Transport } from "./transport.js";
@@ -147,6 +148,7 @@ export function billing(
 	path: string,
 ): Pick<
 	AccountHandle,
+	| "planChanges"
 	| "planCheckouts"
 	| "plans"
 	| "sessions"
@@ -158,6 +160,7 @@ export function billing(
 	const base = `${path}/customer-sessions`;
 	return {
 		plans: accountPlans(transport, path),
+		planChanges: accountPlanChanges(transport, path),
 		planCheckouts: accountPlanCheckouts(transport, path),
 		sessions: {
 			async create(input, options) {
