@@ -150,8 +150,11 @@ function changeAction(panel, label, action, id) {
 	const key = crypto.randomUUID();
 	button.type = "button";
 	button.onclick = async () => {
-		const current = generation;
+		// Invalidate status timers before awaiting an action. Its result owns the next refresh.
+		const current = ++generation;
 		button.disabled = true;
+		const grid = button.closest(".offers");
+		if (grid) grid.inert = true;
 		try {
 			const { change } = await changeRequest(action, { id, key });
 			if (generation !== current || !button.isConnected) return;
@@ -207,6 +210,7 @@ function comparison(data, canBuy, canChange) {
 	}
 	const grid = document.createElement("div");
 	grid.className = "offers";
+	let quoteOutput;
 	panel.append(grid);
 	for (const plan of data.plans) {
 		const card = document.createElement("form");
@@ -278,6 +282,10 @@ function comparison(data, canBuy, canChange) {
 			output.textContent = "Calculating…";
 			try {
 				if (canChange && plan.changeEligible) {
+					// Each login has one confirmable quote. Retire the other card before requesting a new one.
+					if (quoteOutput && quoteOutput !== output) quoteOutput.replaceChildren();
+					quoteOutput = output;
+					grid.inert = true;
 					const { change: q } = await changeRequest("preview", {
 						planKey: plan.planKey,
 						version: plan.version,
@@ -400,6 +408,7 @@ function comparison(data, canBuy, canChange) {
 					output.textContent = "Preview unavailable. Refresh your plans and try again.";
 			} finally {
 				if (selected === attempt) button.disabled = false;
+				if (quoteOutput === output) grid.inert = false;
 			}
 		};
 	}

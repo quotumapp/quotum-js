@@ -31,7 +31,7 @@ export function validatedSelection(input: PlanPreviewInput) {
 			if (!Number.isSafeInteger(n) || n < 1 || n > 2147483647) invalid("Invalid licensed quantity");
 		}
 	}
-	return { planKey, version, quantities, ...filters(input) };
+	return { planKey, version, quantities: quantities && { ...quantities }, ...filters(input) };
 }
 const currencyCode = (value: unknown) => string(value) && /^[A-Z]{3}$/u.test(value);
 const timing = (value: unknown) => value === "immediate" || value === "period_end";

@@ -15,6 +15,12 @@ A scheduled downgrade offers **Undo downgrade** until renewal. In a real app
 derive the actor and spending permission from the authenticated user on each
 request. Never grant access based on a browser redirect.
 
+The demo keeps one confirmation ID for its configured account and buyer across
+logins until the server stops. In an application, persist the receipt ID and
+idempotency key before dispatch, scoped by account and buyer. Check for a
+current change first and look up the saved ID to recover a completed receipt.
+Never persist the payment URL.
+
 ## Run locally
 
 Use Node.js 22 or 24, Bun 1.4, and Quotum API v0.53.0 in a sandbox with an

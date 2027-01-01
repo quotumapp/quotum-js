@@ -256,10 +256,11 @@ it("binds plan changes to buyer and quote and only accepts an invoice link on re
 			},
 		});
 	}).planChanges;
-	const q = await changes.preview(
-		{ planKey: "team", version: 2, quantities: { seats: 7 } },
-		"buyer",
-	);
+	const quantities = { seats: 7 };
+	const pending = changes.preview({ planKey: "team", version: 2, quantities }, "buyer");
+	quantities.seats = 8;
+	const q = await pending;
+	expect(q.quantities).toEqual({ seats: 7 });
 	await changes.confirm(q.quoteId, "buyer", "confirm");
 	await changes.get(id, "buyer");
 	await changes.current("buyer");
