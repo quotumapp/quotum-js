@@ -186,5 +186,14 @@
   "inspectPlanChange": "operator.account.planChanges.inspect",
   "reconcilePlanChange": "operator.account.planChanges.reconcile",
   "listPlanChangePermissions": "operator.catalog.listChangePermissions",
-  "setPlanChangePermission": "operator.catalog.setChangePermission"
+  "setPlanChangePermission": "operator.catalog.setChangePermission",
+  "listRenewalOptions": "account.renewalChanges.list",
+  "previewRenewalChange": "account.renewalChanges.preview",
+  "confirmRenewalChange": "account.renewalChanges.confirm",
+  "getRenewalChange": "account.renewalChanges.get",
+  "currentRenewalChange": "account.renewalChanges.current",
+  "inspectRenewalChange": "operator.account.renewalChanges.inspect",
+  "reconcileRenewalChange": "operator.account.renewalChanges.reconcile",
+  "listRenewalChangePermissions": "operator.catalog.listRenewalChangePermissions",
+  "setRenewalChangePermission": "operator.catalog.setRenewalChangePermission"
 }

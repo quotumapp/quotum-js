@@ -26,6 +26,16 @@ const buyer = "sandbox-buyer";
 // This server has exactly one configured account and buyer. Keep their last
 // confirmation ID across logins, never the hosted payment link.
 let changeId;
+let renewalId;
+const canRenew = process.env.DEMO_ALLOW_RENEWAL_CHANGES === "true";
+async function readAction(req) {
+	let body = "";
+	for await (const chunk of req) {
+		body += chunk;
+		if (body.length > 8192) throw Error("Request too large");
+	}
+	return JSON.parse(body);
+}
 const canChange = process.env.DEMO_ALLOW_PLAN_CHANGES === "true";
 const canBuy = process.env.DEMO_ALLOW_CHECKOUT === "true";
 
@@ -91,6 +101,36 @@ const server = createServer(
 				logins.delete(sid);
 				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
 				return end(200);
+			}
+			if (req.url === "/renewal") {
+				if (!canRenew || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
+				const { action, id, subscriptionId, decision, key } = await readAction(req);
+				const changes = account.renewalChanges;
+				if (action === "status") {
+					const prior = renewalId;
+					let receipt = await changes.current(buyer);
+					if (!receipt && prior) {
+						try {
+							receipt = await changes.get(prior, buyer);
+						} catch (error) {
+							if (error.code !== "RENEWAL_CHANGE_NOT_FOUND") throw error;
+						}
+					}
+					const offers = await changes.list(buyer);
+					if (prior !== renewalId) return end(409);
+					if (receipt) renewalId = receipt.id;
+					return end(200, { offers, receipt });
+				}
+				if (action === "preview") {
+					const quote = await changes.preview({ subscriptionId, action: decision }, buyer);
+					login.renewalQuote = quote.id;
+					return end(200, quote);
+				}
+				if (action === "confirm" && id && id === login.renewalQuote) {
+					renewalId = id;
+					return end(200, await changes.confirm(id, buyer, key));
+				}
+				return end(400);
 			}
 			if (req.url === "/change") {
 				if (!canChange || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);

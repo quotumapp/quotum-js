@@ -134,15 +134,16 @@ function checkoutPanel(order) {
 	}
 	sections.append(panel);
 }
-async function changeRequest(action, fields = {}) {
-	const response = await fetch("/change", {
+const changeRequest = (action, fields) => billingRequest("/change", action, fields);
+async function billingRequest(path, action, fields = {}) {
+	const response = await fetch(path, {
 		method: "POST",
 		headers: { "content-type": "application/json" },
 		body: JSON.stringify({ action, ...fields }),
 		redirect: "error",
 	});
 	if (response.status === 403 && action === "status") return null;
-	if (!response.ok) throw Error("Plan change unavailable");
+	if (!response.ok) throw Error("Billing action unavailable");
 	return response.json();
 }
 function changeAction(panel, label, action, id) {
@@ -193,6 +194,113 @@ function changePanel(change) {
 	if (change.canResume) changeAction(panel, "Resume payment", "resume", change.id);
 	if (change.canUndo) changeAction(panel, "Undo downgrade", "undo", change.id);
 	sections.append(panel);
+}
+function renewalPanel(state) {
+	if (!state || (!state.offers.length && !state.receipt)) return;
+	const panel = document.createElement("section");
+	panel.className = "comparison";
+	panel.setAttribute("aria-live", "polite");
+	panel.append(textNode("h2", "Subscription renewal"));
+	sections.append(panel);
+	const receipt = state.receipt;
+	if (receipt?.status === "processing" || receipt?.status === "requires_review") {
+		panel.append(
+			textNode(
+				"p",
+				receipt.status === "processing"
+					? "Checking renewal with Stripe. Please wait."
+					: "Contact billing support to check this renewal.",
+			),
+		);
+		return;
+	}
+	if (receipt?.status === "failed")
+		panel.append(textNode("p", "The renewal change was not applied."));
+	const grid = document.createElement("div");
+	grid.className = "offers";
+	panel.append(grid);
+	const reasons = {
+		cancel_addons_first: "Cancel each recurring add-on before cancelling the base plan.",
+		addon_ends_later:
+			"An add-on ends after this billing period. Contact billing support before renewal.",
+		resume_base_first: "Keep your base subscription first.",
+		pending_change: "Resolve any pending payment, plan change or scheduled downgrade first.",
+	};
+	for (const item of state.offers) {
+		const cancel = item.action === "cancel";
+		const card = document.createElement("div");
+		card.className = "offer";
+		grid.append(card);
+		card.append(
+			textNode("h3", item.planKey),
+			textNode("small", item.kind === "base" ? "Base subscription" : "Recurring add-on"),
+		);
+		if (item.periodEnd)
+			card.append(textNode("p", `${cancel ? "Renews" : "Ends"} ${date(item.periodEnd)}`));
+		if (item.blockedReason) {
+			card.append(
+				textNode("p", reasons[item.blockedReason] ?? "Contact billing support to manage renewal."),
+			);
+			continue;
+		}
+		const review = textNode("button", cancel ? "Cancel subscription" : "Keep subscription");
+		review.type = "button";
+		card.append(review);
+		review.onclick = async () => {
+			const current = ++generation;
+			grid.inert = true;
+			try {
+				const q = await billingRequest("/renewal", "preview", {
+					subscriptionId: item.subscriptionId,
+					decision: item.action,
+				});
+				if (generation !== current || !review.isConnected) return;
+				const details = document.createElement("output");
+				const end = new Date(q.periodEnd).toLocaleString();
+				details.append(
+					textNode(
+						"strong",
+						cancel
+							? `Access ends ${end}. No refund will be issued.`
+							: `Your subscription will renew on ${end}.`,
+					),
+					textNode("small", "Granted credits keep their original expiry."),
+				);
+				if (q.postpaidUsageSettlesAt)
+					details.append(
+						textNode("small", `Outstanding usage settles on ${date(q.postpaidUsageSettlesAt)}.`),
+					);
+				const confirm = textNode("button", cancel ? "Confirm cancellation" : "Confirm renewal");
+				const back = textNode("button", "Go back");
+				back.type = confirm.type = "button";
+				back.onclick = load;
+				const key = crypto.randomUUID();
+				confirm.onclick = async () => {
+					const pending = ++generation;
+					grid.inert = true;
+					try {
+						await billingRequest("/renewal", "confirm", { id: q.id, key });
+						if (pending === generation) await load();
+					} catch {
+						if (pending !== generation) return;
+						await load();
+						if (generation === pending + 1)
+							notice.textContent = "Check the renewal date before trying again.";
+					}
+				};
+				for (const other of grid.children) if (other !== card) other.inert = true;
+				review.replaceWith(details, confirm, back);
+				grid.inert = false;
+				confirm.focus();
+			} catch {
+				if (current === generation) {
+					await load();
+					if (generation === current + 1)
+						notice.textContent = "Renewal details changed. Review your subscription again.";
+				}
+			}
+		};
+	}
 }
 function comparison(data, canBuy, canChange) {
 	const panel = document.createElement("section");
@@ -418,7 +526,8 @@ async function load() {
 	try {
 		const read = await session();
 		// Fetch the statement after observing activation so its balances include the purchase.
-		const [status, changes] = await Promise.all([
+		const [renewals, status, changes] = await Promise.all([
+			billingRequest("/renewal", "status").catch(() => undefined),
 			checkout("status").catch(() => undefined),
 			changeRequest("status").catch(() => undefined),
 		]);
@@ -453,6 +562,13 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
+		if (renewals === undefined)
+			notice.textContent = "Could not check renewal options. Refresh before making changes.";
+		renewalPanel(renewals);
+		if (renewals?.receipt?.status === "processing")
+			setTimeout(() => {
+				if (generation === current) load();
+			}, 4000);
 		const change = changes?.change;
 		if (change) changePanel(change);
 		if (["processing", "scheduled", "payment_required"].includes(change?.status))
@@ -465,6 +581,8 @@ async function load() {
 		const pending = status?.checkout;
 		if (pending) checkoutPanel(pending);
 		if (
+			renewals !== undefined &&
+			!["processing", "requires_review"].includes(renewals?.receipt?.status) &&
 			(!pending || ["activated", "expired", "failed"].includes(pending.status)) &&
 			(!change || ["applied", "expired", "cancelled", "failed"].includes(change.status))
 		)

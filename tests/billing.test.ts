@@ -273,3 +273,51 @@ it("binds plan changes to buyer and quote and only accepts an invoice link on re
 	await expect(changes.resume(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
 	expect(() => changes.confirm(id, "bad actor", "key")).toThrow();
 });
+
+it("previews and recovers a renewal change scoped to its subscription, account and buyer", async () => {
+	const end = "2027-03-01T00:00:00Z";
+	const offer = {
+		subscriptionId: id,
+		planKey: "starter",
+		version: 1,
+		kind: "base",
+		action: "cancel",
+		periodEnd: end,
+		postpaidUsageSettlesAt: null,
+	};
+	let invalid = false;
+	const changes = client(async (url, init) => {
+		const path = String(url).split("renewal-changes")[1];
+		const headers = new Headers(init?.headers);
+		expect(headers.get("x-billing-actor")).toBe("buyer");
+		if (path === "" && init?.method !== "POST")
+			return Response.json({ success: true, data: [{ ...offer, blockedReason: null }] });
+		if (path === "") {
+			expect(headers.get("idempotency-key")).toBe("stop");
+			expect(JSON.parse(String(init?.body))).toEqual({ quoteId: id });
+		}
+		if (path === "/preview")
+			expect(JSON.parse(String(init?.body))).toEqual({ subscriptionId: id, action: "cancel" });
+		return Response.json({
+			success: true,
+			data: {
+				...offer,
+				id,
+				quoteId: id,
+				expiresAt: end,
+				accessEndsAt: invalid ? null : end,
+				keepsGrantedAllocations: true,
+				status: path === "/preview" ? "quoted" : "processing",
+			},
+		});
+	}).renewalChanges;
+	const [first] = await changes.list("buyer");
+	expect(first?.subscriptionId).toBe(id);
+	const q = await changes.preview({ subscriptionId: id.toUpperCase(), action: "cancel" }, "buyer");
+	const r = await changes.confirm(q.quoteId.toUpperCase(), "buyer", "stop");
+	expect(await changes.current("buyer")).toEqual(r);
+	expect(await changes.get(r.id.toUpperCase(), "buyer")).toEqual(r);
+	invalid = true;
+	await expect(changes.get(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	expect(() => changes.confirm(id, "bad actor", "key")).toThrow();
+});

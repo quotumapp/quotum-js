@@ -25,6 +25,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.account.planCheckouts.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}` |
 | operator.account.planCheckouts.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/reconcile` |
 | operator.account.providerOperations.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile` |
+| operator.account.renewalChanges.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}` |
+| operator.account.renewalChanges.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}/reconcile` |
 | operator.account.schedules.retry | operator | preview | `POST /v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry` |
 | quotum.catalog.getPublished | application | planned | `GET /v1/admin/catalog` |
 | operator.catalogMigrations.preview | operator | planned | `POST /v1/admin/catalog-migrations/preview` |
@@ -38,6 +40,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.pricing.preview | operator | preview | `POST /v1/admin/catalog/pricing/preview` |
 | operator.catalog.listProducts | operator | planned | `GET /v1/admin/catalog/products` |
 | operator.catalog.publish | operator | planned | `POST /v1/admin/catalog/publish` |
+| operator.catalog.listRenewalChangePermissions | operator | planned | `GET /v1/admin/catalog/renewal-changes` |
+| operator.catalog.setRenewalChangePermission | operator | planned | `POST /v1/admin/catalog/renewal-changes` |
 | operator.catalog.listCheckoutPermissions | operator | planned | `GET /v1/admin/catalog/self-service` |
 | operator.catalog.setCheckoutPermission | operator | planned | `POST /v1/admin/catalog/self-service` |
 | operator.catalog.listStoreProducts | operator | planned | `GET /v1/admin/catalog/store-products` |
@@ -172,6 +176,11 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.referrals.redeem | application | planned | `POST /v1/billing-accounts/{billingAccountId}/referral-redemptions` |
 | account.referrals.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/referrals` |
 | account.refunds.list | application | planned | `GET /v1/billing-accounts/{billingAccountId}/refunds` |
+| account.renewalChanges.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/renewal-changes` |
+| account.renewalChanges.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/renewal-changes` |
+| account.renewalChanges.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/renewal-changes/{changeId}` |
+| account.renewalChanges.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/renewal-changes/current` |
+| account.renewalChanges.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/renewal-changes/preview` |
 | account.schedules.operation | application | preview | `GET /v1/billing-accounts/{billingAccountId}/schedule-operations/{operationId}` |
 | account.schedules.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules` |
 | account.schedules.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}` |
