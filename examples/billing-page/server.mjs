@@ -92,7 +92,7 @@ const server = createServer(
 				}
 				const newId = randomBytes(32).toString("hex");
 				const pair = await account.sessions.create({ origin, includePrivatePlans });
-				logins.set(newId, { pair });
+				logins.set(newId, { pair, changeQuotes: new Map() });
 				res.setHeader("Set-Cookie", `${cookie}=${newId}${cookieFlags}; Max-Age=86400`);
 				return end(200);
 			}
@@ -149,8 +149,8 @@ const server = createServer(
 							: { planKey, version, quantities, includePrivatePlans },
 						buyer,
 					);
-					login.quoteId = change.quoteId;
-				} else if (action === "confirm" && id && id === login.quoteId) {
+					login.changeQuotes.set(receiptKey, change.quoteId);
+				} else if (action === "confirm" && id && id === login.changeQuotes.get(receiptKey)) {
 					// The quote becomes the receipt. Save its identity before dispatch so a
 					// lost response is recoverable even when payment completes immediately.
 					changeIds.set(receiptKey, id);

@@ -503,7 +503,7 @@ function comparison(data, canBuy, canChange) {
 			output.textContent = "Calculating…";
 			try {
 				if (canChange && plan.changeEligible) {
-					// Each login has one confirmable quote. Retire the other card before requesting a new one.
+					// Each login has one confirmable plan quote. Retire the other card before requesting a new one.
 					if (quoteOutput && quoteOutput !== output) quoteOutput.replaceChildren();
 					quoteOutput = output;
 					grid.inert = true;
@@ -646,13 +646,6 @@ async function load() {
 			billingRequest("/seats", "status").catch(() => undefined),
 		]);
 		if (current !== generation) return;
-		if (status === undefined || changes === undefined || seats === undefined) {
-			notice.textContent = "Could not check your purchase. Retrying shortly.";
-			setTimeout(() => {
-				if (generation === current) load();
-			}, 4000);
-			return;
-		}
 		const [{ data: summary }, { data: invoices }, { data: events }, offers] = await Promise.all([
 			read("summary"),
 			read("invoices?limit=5"),
@@ -676,48 +669,54 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
-		if (renewals === undefined)
-			notice.textContent = "Could not check renewal options. Refresh before making changes.";
-		renewalPanel(renewals);
-		if (renewals?.receipt?.status === "processing")
+		// Status failures must not hide usage and invoices or allow a second mutation.
+		if ([renewals, status, changes, seats].includes(undefined)) {
+			notice.textContent = "Could not check billing actions. Retrying shortly.";
 			setTimeout(() => {
 				if (generation === current) load();
 			}, 4000);
-		seatPanel(seats);
-		const seatChange = seats?.change;
-		if (["processing", "scheduled", "payment_required"].includes(seatChange?.status))
-			setTimeout(
-				() => {
-					if (current === generation) load();
-				},
-				seatChange.status === "processing" ? 4000 : 30000,
-			);
-		const change = changes?.change;
-		if (change) changePanel(change);
-		if (["processing", "scheduled", "payment_required"].includes(change?.status))
-			setTimeout(
-				() => {
+		} else {
+			renewalPanel(renewals);
+			if (renewals?.receipt?.status === "processing")
+				setTimeout(() => {
 					if (generation === current) load();
-				},
-				change.status === "processing" ? 4000 : 30000,
-			);
-		const pending = status?.checkout;
-		if (pending) checkoutPanel(pending);
-		if (
-			renewals !== undefined &&
-			(!seatChange || ["applied", "expired", "cancelled", "failed"].includes(seatChange.status)) &&
-			!["processing", "requires_review"].includes(renewals?.receipt?.status) &&
-			(!pending || ["activated", "expired", "failed"].includes(pending.status)) &&
-			(!change || ["applied", "expired", "cancelled", "failed"].includes(change.status))
-		)
-			comparison(offers?.data, !!status, !!changes);
-		if (["creating", "processing", "open"].includes(pending?.status)) {
-			setTimeout(
-				() => {
-					if (generation === current) load();
-				},
-				pending.status === "open" ? 15000 : 4000,
-			);
+				}, 4000);
+			seatPanel(seats);
+			const seatChange = seats?.change;
+			if (["processing", "scheduled", "payment_required"].includes(seatChange?.status))
+				setTimeout(
+					() => {
+						if (current === generation) load();
+					},
+					seatChange.status === "processing" ? 4000 : 30000,
+				);
+			const change = changes?.change;
+			if (change) changePanel(change);
+			if (["processing", "scheduled", "payment_required"].includes(change?.status))
+				setTimeout(
+					() => {
+						if (generation === current) load();
+					},
+					change.status === "processing" ? 4000 : 30000,
+				);
+			const pending = status?.checkout;
+			if (pending) checkoutPanel(pending);
+			if (
+				(!seatChange ||
+					["applied", "expired", "cancelled", "failed"].includes(seatChange.status)) &&
+				!["processing", "requires_review"].includes(renewals?.receipt?.status) &&
+				(!pending || ["activated", "expired", "failed"].includes(pending.status)) &&
+				(!change || ["applied", "expired", "cancelled", "failed"].includes(change.status))
+			)
+				comparison(offers?.data, !!status, !!changes);
+			if (["creating", "processing", "open"].includes(pending?.status)) {
+				setTimeout(
+					() => {
+						if (generation === current) load();
+					},
+					pending.status === "open" ? 15000 : 4000,
+				);
+			}
 		}
 
 		section(
