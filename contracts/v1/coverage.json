@@ -121,6 +121,22 @@
   },
   {
     "method": "GET",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/seat-changes/{changeId}",
+    "operationId": "inspectSeatChange",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.seatChanges.inspect"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/seat-changes/{changeId}/reconcile",
+    "operationId": "reconcileSeatChange",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.seatChanges.reconcile"
+  },
+  {
+    "method": "GET",
     "path": "/v1/admin/catalog",
     "operationId": "getV1AdminCatalog",
     "client": "application",
@@ -230,6 +246,22 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.catalog.setRenewalChangePermission"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/catalog/seat-changes",
+    "operationId": "listSeatChangePermissions",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.listSeatChangePermissions"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/seat-changes",
+    "operationId": "setSeatChangePermission",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.setSeatChangePermission"
   },
   {
     "method": "GET",
@@ -1350,6 +1382,62 @@
     "client": "application",
     "status": "preview",
     "methodName": "account.schedules.operation"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/seat-changes",
+    "operationId": "listSeatOptions",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.seatChanges.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/seat-changes",
+    "operationId": "confirmSeatChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.seatChanges.confirm"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/seat-changes/{changeId}",
+    "operationId": "getSeatChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.seatChanges.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/seat-changes/{changeId}/resume",
+    "operationId": "resumeSeatChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.seatChanges.resume"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/seat-changes/{changeId}/undo",
+    "operationId": "undoSeatChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.seatChanges.undo"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/seat-changes/current",
+    "operationId": "currentSeatChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.seatChanges.current"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/seat-changes/preview",
+    "operationId": "previewSeatChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.seatChanges.preview"
   },
   {
     "method": "GET",

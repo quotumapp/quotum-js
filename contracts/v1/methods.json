@@ -195,5 +195,16 @@
   "inspectRenewalChange": "operator.account.renewalChanges.inspect",
   "reconcileRenewalChange": "operator.account.renewalChanges.reconcile",
   "listRenewalChangePermissions": "operator.catalog.listRenewalChangePermissions",
-  "setRenewalChangePermission": "operator.catalog.setRenewalChangePermission"
+  "setRenewalChangePermission": "operator.catalog.setRenewalChangePermission",
+  "previewSeatChange": "account.seatChanges.preview",
+  "confirmSeatChange": "account.seatChanges.confirm",
+  "currentSeatChange": "account.seatChanges.current",
+  "getSeatChange": "account.seatChanges.get",
+  "resumeSeatChange": "account.seatChanges.resume",
+  "undoSeatChange": "account.seatChanges.undo",
+  "inspectSeatChange": "operator.account.seatChanges.inspect",
+  "reconcileSeatChange": "operator.account.seatChanges.reconcile",
+  "listSeatChangePermissions": "operator.catalog.listSeatChangePermissions",
+  "setSeatChangePermission": "operator.catalog.setSeatChangePermission",
+  "listSeatOptions": "account.seatChanges.list"
 }

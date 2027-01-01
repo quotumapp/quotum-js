@@ -321,3 +321,86 @@ it("previews and recovers a renewal change scoped to its subscription, account a
 	await expect(changes.get(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
 	expect(() => changes.confirm(id, "bad actor", "key")).toThrow();
 });
+it("checks seat limits, identity, change direction and payment links", async () => {
+	const end = "2027-04-01T00:00:00.000Z";
+	const offer = {
+		planKey: "team",
+		featureKey: "seats",
+		version: 1,
+		quantity: 7,
+		assigned: 3,
+		minimumQuantity: 3,
+		maximumQuantity: 20,
+		currency: "USD",
+		unitAmountMinor: 100,
+		interval: "month",
+		intervalCount: 1,
+		renewalAt: end,
+		blockedReason: null,
+	};
+	let invalid = "";
+	const changes = client(async (url, init) => {
+		const path = String(url).split("seat-changes")[1] ?? "";
+		const headers = new Headers(init?.headers);
+		expect(headers.get("x-billing-actor")).toBe("manager");
+		if (!path && init?.method !== "POST") return Response.json({ success: true, data: [offer] });
+		if (path === "/preview")
+			expect(JSON.parse(String(init?.body))).toEqual({ featureKey: "seats", quantity: 9 });
+		if (!path) expect(headers.get("idempotency-key")).toBe("approve");
+		if (path.endsWith("/undo")) expect(headers.get("idempotency-key")).toBe("undo");
+		const status =
+			path === "/preview" ? "quoted" : path.endsWith("/undo") ? "cancelled" : "payment_required";
+		const receipt = {
+			...offer,
+			id,
+			quoteId: id,
+			previousQuantity: 7,
+			quantity: 9,
+			quantities: { seats: 9 },
+			status,
+			sourcePlanKey: "team",
+			sourceVersion: 1,
+			action: "increase",
+			effectiveMode: "immediate",
+			dueNowMinor: 75,
+			prorationMinor: 75,
+			recurringMinor: 1900,
+			expiresAt: end,
+			effectiveAt: end,
+			canResume: status === "payment_required",
+			canUndo: false,
+			allowanceEffect: "preserve",
+			url: path.endsWith("/resume") ? "https://invoice.stripe.com/i/paid" : null,
+		};
+		return Response.json({
+			success: true,
+			data: { ...receipt, ...(invalid ? { [invalid]: null } : {}) },
+		});
+	}).seatChanges;
+	expect(await changes.list("manager")).toEqual([offer]);
+	const input = { featureKey: "seats", quantity: 9 };
+	for (const n of [0, 1.5, 1_000_001])
+		expect(() => changes.preview({ ...input, quantity: n }, "manager")).toThrow();
+	const q = await changes.preview(input, "manager");
+	expect((await changes.confirm(q.id.toUpperCase(), "manager", "approve")).status).toBe(
+		"payment_required",
+	);
+	expect((await changes.current("manager"))?.quantity).toBe(9);
+	expect((await changes.get(q.id.toUpperCase(), "manager")).url).toBeNull();
+	expect((await changes.resume(q.id.toUpperCase(), "manager")).url).toBe(
+		"https://invoice.stripe.com/i/paid",
+	);
+	for (invalid of [
+		"featureKey",
+		"allowanceEffect",
+		"quantity",
+		"previousQuantity",
+		"assigned",
+		"action",
+		"sourcePlanKey",
+	]) {
+		await expect(changes.preview(input, "manager")).rejects.toMatchObject({
+			code: "PROTOCOL_ERROR",
+		});
+	}
+});

@@ -146,7 +146,7 @@ async function billingRequest(path, action, fields = {}) {
 	if (!response.ok) throw Error("Billing action unavailable");
 	return response.json();
 }
-function changeAction(panel, label, action, id) {
+function changeAction(panel, label, action, id, path = "/change") {
 	const button = textNode("button", label);
 	const key = crypto.randomUUID();
 	button.type = "button";
@@ -157,7 +157,7 @@ function changeAction(panel, label, action, id) {
 		const grid = button.closest(".offers");
 		if (grid) grid.inert = true;
 		try {
-			const { change } = await changeRequest(action, { id, key });
+			const { change } = await billingRequest(path, action, { id, key });
 			if (generation !== current || !button.isConnected) return;
 			if (action === "resume" && change.url) {
 				location.assign(change.url);
@@ -195,6 +195,119 @@ function changePanel(change) {
 	if (change.canUndo) changeAction(panel, "Undo downgrade", "undo", change.id);
 	sections.append(panel);
 }
+function seatPanel(state) {
+	if (!state || (!state.change && !state.offers.length)) return;
+	const panel = document.createElement("section");
+	panel.className = "comparison";
+	panel.setAttribute("aria-live", "polite");
+	panel.append(textNode("h2", "Licensed seats"));
+	sections.append(panel);
+	const change = state.change;
+	if (change) {
+		const status = {
+			processing: "Checking your seat change. Please do not pay again.",
+			payment_required: "Your current seats stay active while payment is outstanding.",
+			scheduled: `Your seat count changes to ${change.quantity} on ${date(change.effectiveAt)}.`,
+			applied: `Your subscription now has ${change.quantity} seats.`,
+			cancelled: "Seat reduction undone. Your current seats will renew.",
+			expired: "Payment expired. Review a fresh quantity before trying again.",
+			failed: "The seat change failed. Your current seats remain available.",
+			requires_review: "Contact billing support to verify this seat change.",
+		};
+		panel.append(textNode("p", status[change.status]));
+		if (change.canResume) changeAction(panel, "Resume seat payment", "resume", change.id, "/seats");
+		if (change.canUndo) changeAction(panel, "Undo seat reduction", "undo", change.id, "/seats");
+		if (["processing", "payment_required", "scheduled", "requires_review"].includes(change.status))
+			return;
+	}
+	const grid = document.createElement("div");
+	grid.className = "offers";
+	panel.append(grid);
+	for (const offer of state.offers) {
+		const card = document.createElement("form");
+		card.className = "offer";
+		card.append(
+			textNode("h3", offer.featureKey),
+			textNode("p", `${offer.quantity} current · ${offer.assigned} assigned`),
+			textNode(
+				"p",
+				`${money(offer.unitAmountMinor, offer.currency)} per seat${cadence(offer.interval, offer.intervalCount)}`,
+			),
+		);
+		grid.append(card);
+		if (offer.blockedReason) {
+			card.append(textNode("p", "Finish the pending billing change first."));
+			continue;
+		}
+		const label = textNode("label", "New seat count");
+		const input = document.createElement("input");
+		input.type = "number";
+		input.required = true;
+		input.min = String(offer.minimumQuantity);
+		input.max = String(Math.min(offer.maximumQuantity ?? 1_000_000, 1_000_000));
+		input.step = "1";
+		input.value = String(offer.quantity);
+		label.append(input);
+		const review = textNode("button", "Review seat change");
+		review.disabled = true;
+		const output = document.createElement("output");
+		output.setAttribute("aria-live", "polite");
+		card.append(label, review, output);
+		card.oninput = () => {
+			output.replaceChildren();
+			review.disabled = !input.validity.valid || input.valueAsNumber === offer.quantity;
+		};
+		card.onsubmit = async (event) => {
+			event.preventDefault();
+			const current = ++generation;
+			grid.inert = true;
+			try {
+				const { change: q } = await billingRequest("/seats", "preview", {
+					featureKey: offer.featureKey,
+					quantity: input.valueAsNumber,
+				});
+				if (current !== generation || !card.isConnected) return;
+				for (const other of grid.children) if (other !== card) other.inert = true;
+				input.readOnly = true;
+				review.hidden = true;
+				const back = textNode("button", "Edit quantity");
+				back.type = "button";
+				back.onclick = load;
+				output.replaceChildren(
+					textNode("b", `${q.previousQuantity} → ${q.quantity} seats`),
+					textNode(
+						"p",
+						q.action === "increase"
+							? "Additional seats start after payment."
+							: `Reduction starts on ${date(q.effectiveAt)}. New assignments must fit the reduced count.`,
+					),
+					textNode("p", `Due today · ${money(q.dueNowMinor, q.currency)}`),
+					textNode("p", `Proration · ${money(q.prorationMinor, q.currency)}`),
+					textNode(
+						"p",
+						`Recurring total · ${money(q.recurringMinor, q.currency)}${cadence(q.interval, q.intervalCount)}`,
+					),
+					textNode(
+						"p",
+						`Renewal · ${date(q.renewalAt)}. Your plan and current allowance stay the same.`,
+					),
+					textNode("small", `Quote expires ${new Date(q.expiresAt).toLocaleString()}.`),
+				);
+				changeAction(output, "Confirm seat change", "confirm", q.id, "/seats");
+				output.append(back);
+				grid.inert = false;
+				output.querySelector("button").focus();
+			} catch {
+				if (current === generation) {
+					await load();
+					if (generation === current + 1)
+						notice.textContent = "Seat availability changed. Review your subscription again.";
+				}
+			}
+		};
+	}
+}
+
 function renewalPanel(state) {
 	if (!state || (!state.offers.length && !state.receipt)) return;
 	const panel = document.createElement("section");
@@ -390,7 +503,7 @@ function comparison(data, canBuy, canChange) {
 			output.textContent = "Calculating…";
 			try {
 				if (canChange && plan.changeEligible) {
-					// Each login has one confirmable quote. Retire the other card before requesting a new one.
+					// Each login has one confirmable plan quote. Retire the other card before requesting a new one.
 					if (quoteOutput && quoteOutput !== output) quoteOutput.replaceChildren();
 					quoteOutput = output;
 					grid.inert = true;
@@ -526,19 +639,13 @@ async function load() {
 	try {
 		const read = await session();
 		// Fetch the statement after observing activation so its balances include the purchase.
-		const [renewals, status, changes] = await Promise.all([
+		const [renewals, status, changes, seats] = await Promise.all([
 			billingRequest("/renewal", "status").catch(() => undefined),
 			checkout("status").catch(() => undefined),
 			changeRequest("status").catch(() => undefined),
+			billingRequest("/seats", "status").catch(() => undefined),
 		]);
 		if (current !== generation) return;
-		if (status === undefined || changes === undefined) {
-			notice.textContent = "Could not check your purchase. Retrying shortly.";
-			setTimeout(() => {
-				if (generation === current) load();
-			}, 4000);
-			return;
-		}
 		const [{ data: summary }, { data: invoices }, { data: events }, offers] = await Promise.all([
 			read("summary"),
 			read("invoices?limit=5"),
@@ -562,38 +669,54 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
-		if (renewals === undefined)
-			notice.textContent = "Could not check renewal options. Refresh before making changes.";
-		renewalPanel(renewals);
-		if (renewals?.receipt?.status === "processing")
+		// Status failures must not hide usage and invoices or allow a second mutation.
+		if ([renewals, status, changes, seats].includes(undefined)) {
+			notice.textContent = "Could not check billing actions. Retrying shortly.";
 			setTimeout(() => {
 				if (generation === current) load();
 			}, 4000);
-		const change = changes?.change;
-		if (change) changePanel(change);
-		if (["processing", "scheduled", "payment_required"].includes(change?.status))
-			setTimeout(
-				() => {
+		} else {
+			renewalPanel(renewals);
+			if (renewals?.receipt?.status === "processing")
+				setTimeout(() => {
 					if (generation === current) load();
-				},
-				change.status === "processing" ? 4000 : 30000,
-			);
-		const pending = status?.checkout;
-		if (pending) checkoutPanel(pending);
-		if (
-			renewals !== undefined &&
-			!["processing", "requires_review"].includes(renewals?.receipt?.status) &&
-			(!pending || ["activated", "expired", "failed"].includes(pending.status)) &&
-			(!change || ["applied", "expired", "cancelled", "failed"].includes(change.status))
-		)
-			comparison(offers?.data, !!status, !!changes);
-		if (["creating", "processing", "open"].includes(pending?.status)) {
-			setTimeout(
-				() => {
-					if (generation === current) load();
-				},
-				pending.status === "open" ? 15000 : 4000,
-			);
+				}, 4000);
+			seatPanel(seats);
+			const seatChange = seats?.change;
+			if (["processing", "scheduled", "payment_required"].includes(seatChange?.status))
+				setTimeout(
+					() => {
+						if (current === generation) load();
+					},
+					seatChange.status === "processing" ? 4000 : 30000,
+				);
+			const change = changes?.change;
+			if (change) changePanel(change);
+			if (["processing", "scheduled", "payment_required"].includes(change?.status))
+				setTimeout(
+					() => {
+						if (generation === current) load();
+					},
+					change.status === "processing" ? 4000 : 30000,
+				);
+			const pending = status?.checkout;
+			if (pending) checkoutPanel(pending);
+			if (
+				(!seatChange ||
+					["applied", "expired", "cancelled", "failed"].includes(seatChange.status)) &&
+				!["processing", "requires_review"].includes(renewals?.receipt?.status) &&
+				(!pending || ["activated", "expired", "failed"].includes(pending.status)) &&
+				(!change || ["applied", "expired", "cancelled", "failed"].includes(change.status))
+			)
+				comparison(offers?.data, !!status, !!changes);
+			if (["creating", "processing", "open"].includes(pending?.status)) {
+				setTimeout(
+					() => {
+						if (generation === current) load();
+					},
+					pending.status === "open" ? 15000 : 4000,
+				);
+			}
 		}
 
 		section(
