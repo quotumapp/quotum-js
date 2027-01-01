@@ -281,6 +281,7 @@ function purchasePanel(state) {
 		grid.append(card);
 		review.onclick = async () => {
 			const current = ++generation;
+			notice.textContent = "";
 			review.disabled = true;
 			try {
 				const { kind, key, version } = offer;
@@ -306,9 +307,10 @@ function purchasePanel(state) {
 				);
 				card.querySelector("button").focus();
 			} catch {
-				if (current !== generation) return;
-				notice.textContent = "This offer is no longer available. Refresh before trying again.";
-				review.disabled = false;
+				if (current === generation)
+					notice.textContent = "Could not load the offer. Try again or refresh the page.";
+			} finally {
+				if (review.isConnected) review.disabled = false;
 			}
 		};
 	}
