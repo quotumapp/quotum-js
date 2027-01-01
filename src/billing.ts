@@ -1,5 +1,5 @@
 import { invalid } from "./errors.js";
-import { accountPlanChanges } from "./plan-changes.js";
+import { accountPlanChanges, accountSeatChanges } from "./plan-changes.js";
 import { accountPlanCheckouts } from "./plan-checkouts.js";
 import { accountPlans, privatePlans } from "./plans.js";
 import { accountRenewalChanges } from "./renewal-changes.js";
@@ -150,6 +150,7 @@ export function billing(
 ): Pick<
 	AccountHandle,
 	| "planChanges"
+	| "seatChanges"
 	| "renewalChanges"
 	| "planCheckouts"
 	| "plans"
@@ -164,6 +165,7 @@ export function billing(
 		plans: accountPlans(transport, path),
 		renewalChanges: accountRenewalChanges(transport, path),
 		planChanges: accountPlanChanges(transport, path),
+		seatChanges: accountSeatChanges(transport, path),
 		planCheckouts: accountPlanCheckouts(transport, path),
 		sessions: {
 			async create(input, options) {

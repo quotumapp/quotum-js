@@ -211,6 +211,9 @@ export type PlanFilters = Pick<PlanPreviewInput, "currency" | "includePrivatePla
 export type RenewalChange = Data<operations["getRenewalChange"]>;
 export type RenewalInput = Body<"previewRenewalChange">;
 export type RenewalOption = Data<operations["listRenewalOptions"]>[number];
+export type SeatOption = Data<operations["listSeatOptions"]>[number];
+export type SeatChange = Data<operations["getSeatChange"]>;
+export type SeatChangeInput = Body<"previewSeatChange">;
 export type PlanChange = Data<operations["getPlanChange"]>;
 export type PlanChangeInput = Body<"previewPlanChange">;
 export type PlanCheckout = Data<operations["getPlanCheckout"]>;
@@ -245,6 +248,25 @@ export interface AccountHandle extends UsageHandle {
 			idempotencyKey: string,
 			options?: RequestOptions,
 		): Promise<PlanChange>;
+	};
+	readonly seatChanges: {
+		list(actor: string, options?: RequestOptions): Promise<SeatOption[]>;
+		preview(input: SeatChangeInput, actor: string, options?: RequestOptions): Promise<SeatChange>;
+		confirm(
+			quoteId: string,
+			actor: string,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<SeatChange>;
+		current(actor: string, options?: RequestOptions): Promise<SeatChange | null>;
+		get(id: string, actor: string, options?: RequestOptions): Promise<SeatChange>;
+		resume(id: string, actor: string, options?: RequestOptions): Promise<SeatChange>;
+		undo(
+			id: string,
+			actor: string,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<SeatChange>;
 	};
 	readonly planCheckouts: {
 		start(

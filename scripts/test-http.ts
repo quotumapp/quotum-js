@@ -304,6 +304,55 @@ lane("packed public SDK over real HTTP", () => {
   } finally { fixture=previous; }
  });
 
+ it("recovers a pending seat increase on the subscribed version through the packed SDK",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  const name="migration-stripe",external="sub_migrate_stripe",customer="cus_"+name;
+  await linkStripeCustomer(context.sql,name);
+  const changes=quotum.account(name).seatChanges;
+  expect(await changes.list("buyer")).toEqual([]);
+  const end=Math.floor(Date.now()/1000)+864000;
+  await context.sql\x60UPDATE subscriptions SET current_period_end=to_timestamp(\${end}) WHERE external_subscription_id=\${external}\x60;
+  await context.repository.planChanges.scope(integrationProjectContext()).seatPermission(
+    {planKey:"migration-plan",version:1,enabled:true},"publisher");
+  const previous=fixture;
+  try {
+    fixture=createIntegrationApp(context);
+    let writes=0;
+    const price=id=>({id,active:true,product:id.replace("price_","prod_"),currency:"usd",billing_scheme:"per_unit",
+      unit_amount:id.endsWith("base")?1000:100,recurring:{interval:"month",interval_count:1,usage_type:"licensed"}});
+    const lines=n=>["base","seats"].map(k=>({id:"si_migrate_"+k,quantity:k==="base"?1:n,
+      price:price("price_migrate_v1_"+k),current_period_start:end-2592000,current_period_end:end}));
+    const live={id:external,customer,currency:"usd",created:end-2592000,status:"active",collection_method:"charge_automatically",
+      metadata:{billingAccountId:name},items:{data:lines(7)},latest_invoice:{id:"in_before",status:"paid",amount_remaining:0,customer}};
+    Object.assign(fixture.stripe.client,{
+      prices:{retrieve:async id=>price(id)},retrieveSubscription:async()=>live,
+      previewPlanInvoice:async p=>({amount_due:150,starting_balance:0,collection_method:"charge_automatically",
+        due_date:null,automatic_tax:{enabled:false},customer,currency:"usd",lines:{data:[{amount:150,
+          period:{start:p.subscription_details.proration_date},parent:{subscription_item_details:{proration:true,subscription:external}}}]}}),
+      updateSubscription:async(id,p)=>{
+        expect(id).toBe(external);writes++;
+        Object.assign(live,{pending_update:{subscription_items:lines(9),metadata:p.metadata},latest_invoice:{id:"in_increase",
+          created:Math.floor(Date.now()/1000),billing_reason:"subscription_update",subscription:external,customer,
+          status:"open",amount_due:150,amount_paid:0,amount_remaining:150,currency:"usd",hosted_invoice_url:"https://invoice.stripe.com/i/test"}});
+        throw Error("Response lost");
+      }
+    });
+    const [offer]=await changes.list("buyer");
+    expect(offer).toMatchObject({featureKey:"licensed_seats",quantity:7,version:1});
+    const q=await changes.preview({featureKey:offer.featureKey,quantity:9},"buyer");
+    expect(q).toMatchObject({status:"quoted",action:"increase",previousQuantity:7,quantity:9,dueNowMinor:150,recurringMinor:1900});
+    const r=await changes.confirm(q.id.toUpperCase(),"buyer","seat-increase");
+    expect(r.status).toBe("payment_required");
+    expect(await changes.get(q.id,"buyer")).toEqual(r);
+    expect(await changes.current("buyer")).toEqual(r);
+    expect((await changes.resume(q.id,"buyer")).url).toBe("https://invoice.stripe.com/i/test");
+    expect((await changes.confirm(q.id,"buyer","seat-increase")).id).toBe(q.id);
+    expect(writes).toBe(1);
+  } finally { fixture=previous; }
+ });
+
  it("starts and recovers an opted-in purchase through the packed SDK", async () => {
   await resetAndSeedIntegrationData(context.sql);
   await seedPhase3ControlCatalog(context.sql);

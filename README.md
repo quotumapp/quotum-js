@@ -129,6 +129,30 @@ and key. Use `renewals.current(buyerId)` for an unresolved attempt and
 `renewals.get(quoteId, buyerId)` for its receipt. Only `applied` confirms the
 change. Route `requires_review` to support and reload access from Quotum.
 
+## Change licensed seat quantities
+
+Enable **Seat changes** on the subscribed version and authorize the buyer on
+your backend before every request. Use the total seats the customer wants.
+
+```ts
+const seats = account.seatChanges;
+const options = await seats.list(buyerId);
+const quote = await seats.preview({ featureKey: "licensed_seats", quantity: 9 }, buyerId);
+// After the buyer approves the new total, charges and timing.
+const receipt = await seats.confirm(quote.quoteId, buyerId, operationKey);
+```
+
+Show the assigned count and allowed range from `options`. Increases require
+payment before new seats become available. Reductions take effect at renewal.
+New assignments must fit a scheduled reduction. The plan version and current
+allowance stay the same. Use `seats.current(buyerId)` and
+`seats.get(receipt.id, buyerId)` for recovery. Reuse the same quote, buyer and
+key on an uncertain confirmation. Only the buyer can call
+`seats.resume(receipt.id, buyerId)` for payment. Never store the link.
+When `canUndo` is true, a billing manager can use
+`seats.undo(receipt.id, managerId, undoKey)`. Check the resulting receipt
+before refreshing capacity. Route `requires_review` to support.
+
 ## Change an existing Stripe plan
 
 Use a full project key on the server. Check the buyer's billing role on every

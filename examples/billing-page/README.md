@@ -14,6 +14,15 @@ The server remembers the last receipt across logins during this process.
 Persist the quote ID and retry key per account and buyer in your own backend.
 A lost response can still mean success. Read the receipt before retrying.
 
+## Adjust seats
+
+Set `DEMO_ALLOW_SEAT_CHANGES=true` independently of plan switching and enable
+**Seat changes** on the subscribed version. Choose a total within the limits.
+Review the current seats, assignments, amount due and renewal total. An increase
+can require **Resume seat payment** after signing back in. A scheduled reduction
+offers **Undo seat reduction** until renewal. Always check the receipt after
+returning from payment.
+
 ## Switch a subscription
 
 Set `DEMO_ALLOW_PLAN_CHANGES=true` on the server to opt in independently

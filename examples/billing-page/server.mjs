@@ -25,7 +25,8 @@ const logins = new Map();
 const buyer = "sandbox-buyer";
 // This server has exactly one configured account and buyer. Keep their last
 // confirmation ID across logins, never the hosted payment link.
-let changeId;
+const changeIds = new Map();
+const canChangeSeats = process.env.DEMO_ALLOW_SEAT_CHANGES === "true";
 let renewalId;
 const canRenew = process.env.DEMO_ALLOW_RENEWAL_CHANGES === "true";
 async function readAction(req) {
@@ -132,46 +133,51 @@ const server = createServer(
 				}
 				return end(400);
 			}
-			if (req.url === "/change") {
-				if (!canChange || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
-				let body = "";
-				for await (const chunk of req) {
-					body += chunk;
-					if (body.length > 8192) return end(413);
-				}
-				const { action, id, planKey, version, quantities, key } = JSON.parse(body);
-				const changes = account.planChanges;
+			if (req.url === "/change" || req.url === "/seats") {
+				const seats = req.url === "/seats";
+				if (!(seats ? canChangeSeats : canChange) || Date.parse(login.pair.expiresAt) <= Date.now())
+					return end(403);
+				const { action, id, planKey, version, quantities, key, featureKey, quantity } =
+					await readAction(req);
+				const changes = seats ? account.seatChanges : account.planChanges;
+				const receiptKey = seats ? "seats" : "plan";
 				let change;
 				if (action === "preview") {
 					change = await changes.preview(
-						{ planKey, version, quantities, includePrivatePlans },
+						seats
+							? { featureKey, quantity }
+							: { planKey, version, quantities, includePrivatePlans },
 						buyer,
 					);
 					login.quoteId = change.quoteId;
 				} else if (action === "confirm" && id && id === login.quoteId) {
 					// The quote becomes the receipt. Save its identity before dispatch so a
 					// lost response is recoverable even when payment completes immediately.
-					changeId = id;
+					changeIds.set(receiptKey, id);
 					change = await changes.confirm(id, buyer, key);
 				} else if (action === "status") {
-					const prior = changeId;
+					const prior = changeIds.get(receiptKey);
 					change = await changes.current(buyer);
 					if (!change && prior) {
 						try {
 							change = await changes.get(prior, buyer);
 						} catch (error) {
 							// An unaccepted quote has no receipt. Other read failures must surface.
-							if (error.code !== "PLAN_CHANGE_NOT_FOUND") throw error;
+							if (error.code !== (seats ? "SEAT_CHANGE_NOT_FOUND" : "PLAN_CHANGE_NOT_FOUND"))
+								throw error;
 						}
 					}
-					if (prior !== changeId) return end(409);
-					if (change) changeId = change.id;
-				} else if (id && id === changeId && action === "resume") {
+					if (prior !== changeIds.get(receiptKey)) return end(409);
+					if (change) changeIds.set(receiptKey, change.id);
+				} else if (id && id === changeIds.get(receiptKey) && action === "resume") {
 					change = await changes.resume(id, buyer);
-				} else if (id && id === changeId && action === "undo") {
+				} else if (id && id === changeIds.get(receiptKey) && action === "undo") {
 					change = await changes.undo(id, buyer, key);
 				} else return end(400);
-				return end(200, { change });
+				return end(200, {
+					change,
+					...(seats && action === "status" ? { offers: await changes.list(buyer) } : {}),
+				});
 			}
 			if (req.url === "/checkout") {
 				if (!canBuy || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);

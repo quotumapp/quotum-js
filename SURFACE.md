@@ -28,6 +28,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.account.renewalChanges.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}` |
 | operator.account.renewalChanges.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}/reconcile` |
 | operator.account.schedules.retry | operator | preview | `POST /v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry` |
+| operator.account.seatChanges.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/seat-changes/{changeId}` |
+| operator.account.seatChanges.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/seat-changes/{changeId}/reconcile` |
 | quotum.catalog.getPublished | application | planned | `GET /v1/admin/catalog` |
 | operator.catalogMigrations.preview | operator | planned | `POST /v1/admin/catalog-migrations/preview` |
 | operator.catalogMigrations.publish | operator | planned | `POST /v1/admin/catalog-migrations/publish` |
@@ -42,6 +44,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.catalog.publish | operator | planned | `POST /v1/admin/catalog/publish` |
 | operator.catalog.listRenewalChangePermissions | operator | planned | `GET /v1/admin/catalog/renewal-changes` |
 | operator.catalog.setRenewalChangePermission | operator | planned | `POST /v1/admin/catalog/renewal-changes` |
+| operator.catalog.listSeatChangePermissions | operator | planned | `GET /v1/admin/catalog/seat-changes` |
+| operator.catalog.setSeatChangePermission | operator | planned | `POST /v1/admin/catalog/seat-changes` |
 | operator.catalog.listCheckoutPermissions | operator | planned | `GET /v1/admin/catalog/self-service` |
 | operator.catalog.setCheckoutPermission | operator | planned | `POST /v1/admin/catalog/self-service` |
 | operator.catalog.listStoreProducts | operator | planned | `GET /v1/admin/catalog/store-products` |
@@ -182,6 +186,13 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.renewalChanges.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/renewal-changes/current` |
 | account.renewalChanges.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/renewal-changes/preview` |
 | account.schedules.operation | application | preview | `GET /v1/billing-accounts/{billingAccountId}/schedule-operations/{operationId}` |
+| account.seatChanges.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/seat-changes` |
+| account.seatChanges.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/seat-changes` |
+| account.seatChanges.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/seat-changes/{changeId}` |
+| account.seatChanges.resume | application | preview | `POST /v1/billing-accounts/{billingAccountId}/seat-changes/{changeId}/resume` |
+| account.seatChanges.undo | application | preview | `POST /v1/billing-accounts/{billingAccountId}/seat-changes/{changeId}/undo` |
+| account.seatChanges.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/seat-changes/current` |
+| account.seatChanges.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/seat-changes/preview` |
 | account.schedules.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules` |
 | account.schedules.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}` |
 | account.subscriptions.change | application | planned | `POST /v1/billing-accounts/{billingAccountId}/subscriptions/{subscriptionId}/changes` |
