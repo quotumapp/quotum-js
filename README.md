@@ -17,7 +17,8 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-Use SDK `0.1.0-rc.9` with Quotum API v0.53.0 for self-service plan changes.
+The `0.1.0-rc.10` source candidate targets Quotum API v0.54.0 for renewal controls.
+SDK `0.1.0-rc.9` and Quotum API v0.53.0 added self-service plan changes.
 API v0.52.0 added first checkout. Quotum v0.51.0 added
 plan comparisons and estimates.
 Customer sessions require API v0.50.0 or later. Published SDK rc.5 predates these features.
@@ -101,6 +102,32 @@ Use `current(buyerId)` to recover a pending purchase. Only the original buyer ca
 `expire(id, buyerId)` and must check the returned state. A browser return or local
 expiry timer never proves payment. Wait for `activated` and reload entitlements.
 Route `requires_review` to support and keep the purchase on hold.
+
+## Cancel or resume renewal
+
+Enable renewal controls on the subscribed Stripe plan or add-on version in
+**Plans → Subscription controls**. Check the signed-in buyer's billing role
+on the backend before every call. Show the period end, remaining access and
+postpaid settlement date before asking for confirmation.
+
+```ts
+const renewals = account.renewalChanges;
+const options = await renewals.list(buyerId);
+const selected = options.find(item => item.subscriptionId === selection);
+if (selected && !selected.blockedReason) {
+  const { subscriptionId, action } = selected;
+  const quote = await renewals.preview({ subscriptionId, action }, buyerId);
+  // After explicit approval, persist the quote ID and operation key before sending.
+  const receipt = await renewals.confirm(quote.quoteId, buyerId, operationKey);
+}
+```
+
+`cancel` stops renewal at period end. `resume` keeps the subscription before
+that date. Neither issues a refund. Cancel dependent add-ons first and resume
+the base first. Retry an uncertain confirmation with the same buyer, quote
+and key. Use `renewals.current(buyerId)` for an unresolved attempt and
+`renewals.get(quoteId, buyerId)` for its receipt. Only `applied` confirms the
+change. Route `requires_review` to support and reload access from Quotum.
 
 ## Change an existing Stripe plan
 
@@ -232,7 +259,7 @@ npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-rc.9.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.10.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -475,8 +502,8 @@ bun run quality
 bun run build
 bun run api:check
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.9.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.9.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.10.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.10.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

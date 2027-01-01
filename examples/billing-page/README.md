@@ -4,6 +4,16 @@ This local example uses the backend SDK and a plain browser page. It binds to
 `127.0.0.1` and serves one configured sandbox account. The sign-in password and
 in-memory session store are for a single-process demonstration.
 
+## Stop or keep renewal
+
+Enable renewal on a subscribed Stripe version in **Plans → Subscription
+controls** and set `DEMO_ALLOW_RENEWAL_CHANGES=true` on the demo server.
+Review **Cancel subscription**, check the end date and confirm. Reload the
+page and use **Keep subscription** to restore renewal before the period ends.
+The server remembers the last receipt across logins during this process.
+Persist the quote ID and retry key per account and buyer in your own backend.
+A lost response can still mean success. Read the receipt before retrying.
+
 ## Switch a subscription
 
 Set `DEMO_ALLOW_PLAN_CHANGES=true` on the server to opt in independently
@@ -23,7 +33,7 @@ Never persist the payment URL.
 
 ## Run locally
 
-Use Node.js 22 or 24, Bun 1.4, and Quotum API v0.53.0 in a sandbox with an
+Use Node.js 22 or 24, Bun 1.4, and the matching Quotum API v0.54.0 candidate in a sandbox with an
 existing billing account. Give the page a trusted certificate with an IP subject
 alternative name for `127.0.0.1`. The API must also use HTTPS and be trusted by Node
 and the browser. For a private development CA, set `NODE_EXTRA_CA_CERTS` to the CA file.

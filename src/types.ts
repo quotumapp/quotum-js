@@ -208,11 +208,26 @@ export type AccountPlans = Data<operations["listAccountPlans"]>;
 export type PlanPreview = Data<operations["previewAccountPlan"]>;
 export type PlanPreviewInput = Body<"previewAccountPlan">;
 export type PlanFilters = Pick<PlanPreviewInput, "currency" | "includePrivatePlans">;
+export type RenewalChange = Data<operations["getRenewalChange"]>;
+export type RenewalInput = Body<"previewRenewalChange">;
+export type RenewalOption = Data<operations["listRenewalOptions"]>[number];
 export type PlanChange = Data<operations["getPlanChange"]>;
 export type PlanChangeInput = Body<"previewPlanChange">;
 export type PlanCheckout = Data<operations["getPlanCheckout"]>;
 export type PlanCheckoutInput = Body<"startPlanCheckout">;
 export interface AccountHandle extends UsageHandle {
+	readonly renewalChanges: {
+		list(actor: string, options?: RequestOptions): Promise<RenewalOption[]>;
+		preview(input: RenewalInput, actor: string, options?: RequestOptions): Promise<RenewalChange>;
+		confirm(
+			quoteId: string,
+			actor: string,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<RenewalChange>;
+		current(actor: string, options?: RequestOptions): Promise<RenewalChange | null>;
+		get(id: string, actor: string, options?: RequestOptions): Promise<RenewalChange>;
+	};
 	readonly planChanges: {
 		preview(input: PlanChangeInput, actor: string, options?: RequestOptions): Promise<PlanChange>;
 		confirm(

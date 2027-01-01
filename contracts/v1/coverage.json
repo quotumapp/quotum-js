@@ -96,6 +96,22 @@
     "methodName": "operator.account.providerOperations.reconcile"
   },
   {
+    "method": "GET",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}",
+    "operationId": "inspectRenewalChange",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.renewalChanges.inspect"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/renewal-changes/{changeId}/reconcile",
+    "operationId": "reconcileRenewalChange",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.renewalChanges.reconcile"
+  },
+  {
     "method": "POST",
     "path": "/v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry",
     "operationId": "retryScheduleOperation",
@@ -198,6 +214,22 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.catalog.publish"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/catalog/renewal-changes",
+    "operationId": "listRenewalChangePermissions",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.listRenewalChangePermissions"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/renewal-changes",
+    "operationId": "setRenewalChangePermission",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.setRenewalChangePermission"
   },
   {
     "method": "GET",
@@ -1270,6 +1302,46 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.refunds.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/renewal-changes",
+    "operationId": "listRenewalOptions",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.renewalChanges.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/renewal-changes",
+    "operationId": "confirmRenewalChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.renewalChanges.confirm"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/renewal-changes/{changeId}",
+    "operationId": "getRenewalChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.renewalChanges.get"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/renewal-changes/current",
+    "operationId": "currentRenewalChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.renewalChanges.current"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/renewal-changes/preview",
+    "operationId": "previewRenewalChange",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.renewalChanges.preview"
   },
   {
     "method": "GET",

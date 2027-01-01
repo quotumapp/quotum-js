@@ -262,6 +262,48 @@ lane("packed public SDK over real HTTP", () => {
   expect(quote).toMatchObject({currency:"USD",recurringMinor:2700,dueNowMinor:2700});
   expect(quote).not.toHaveProperty("previewToken");
  });
+ it("changes renewal once per confirmed buyer decision through the packed SDK",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  const name="migration-stripe", external="sub_migrate_stripe";
+  await linkStripeCustomer(context.sql,name);
+  const changes=quotum.account(name).renewalChanges;
+  expect(await changes.list("buyer")).toEqual([]);
+  const end=Math.floor(Date.now()/1000)+864000;
+  await context.sql\x60UPDATE subscriptions SET current_period_end=to_timestamp(\${end}) WHERE external_subscription_id=\${external}\x60;
+  await context.repository.renewalChanges.scope(integrationProjectContext()).permission(
+    {planKey:"migration-plan",version:1,enabled:true},"publisher");
+  const previous=fixture;
+  try {
+    fixture=createIntegrationApp(context);
+    let writes=0;
+    const live={id:external,customer:"cus_migration-stripe",currency:"usd",created:end-2592000,status:"active",
+      cancel_at_period_end:false,metadata:{billingAccountId:name},
+      items:{data:["base","seats"].map(k=>({id:"si_migrate_"+k,quantity:k==="base"?1:7,
+       price:{id:"price_migrate_v1_"+k,product:"prod_migrate_v1_"+k,currency:"usd",unit_amount:k==="base"?1000:100},
+       current_period_start:end-2592000,current_period_end:end}))}};
+    Object.assign(fixture.stripe.client,{
+      retrieveSubscription:async()=>live,listCustomerSubscriptions:async()=>[live],
+      updateSubscription:async(id,change)=>{if(id!==external)throw Error("wrong subscription");
+        writes++;Object.assign(live,change);throw Error("Response lost");}
+    });
+    for(const action of ["cancel","resume"]){
+      const [option]=await changes.list("buyer");
+      expect(option).toMatchObject({action,blockedReason:null,version:1});
+      const q=await changes.preview({subscriptionId:option.subscriptionId,action},"buyer");
+      expect(q.status).toBe("quoted");
+      await expect(changes.confirm(q.id,"other",action)).rejects.toMatchObject({code:"RENEWAL_BUYER_MISMATCH"});
+      const receipt=await changes.confirm(q.id,"buyer",action);
+      expect(receipt).toMatchObject({status:"applied",action});
+      expect(await changes.confirm(q.id,"buyer",action)).toEqual(receipt);
+      expect(await changes.get(q.id,"buyer")).toEqual(receipt);
+      expect(await changes.current("buyer")).toBeNull();
+    }
+    expect(writes).toBe(2);
+  } finally { fixture=previous; }
+ });
+
  it("starts and recovers an opted-in purchase through the packed SDK", async () => {
   await resetAndSeedIntegrationData(context.sql);
   await seedPhase3ControlCatalog(context.sql);
