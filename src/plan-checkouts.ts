@@ -18,6 +18,15 @@ function buyer(actor: string) {
 		invalid("Use an opaque billing actor identifier");
 	return actor;
 }
+function hostedLink(value: string) {
+	if (!value.startsWith("https://")) return false;
+	try {
+		const url = new URL(value);
+		return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
+	} catch {
+		return false;
+	}
+}
 function receipt(value: unknown, expected?: string, allowUrl = false): PlanCheckout {
 	if (
 		!object(value) ||
@@ -41,7 +50,7 @@ function receipt(value: unknown, expected?: string, allowUrl = false): PlanCheck
 		(value.url !== null &&
 			(!allowUrl ||
 				!string(value.url) ||
-				!value.url.startsWith("https://") ||
+				!hostedLink(value.url) ||
 				!value.canResume ||
 				value.status !== "open"))
 	)

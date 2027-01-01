@@ -116,12 +116,15 @@ function checkoutPanel(order) {
 		const button = textNode("button", action === "resume" ? "Resume checkout" : "Close checkout");
 		button.type = "button";
 		button.onclick = async () => {
+			const current = generation;
 			button.disabled = true;
 			try {
 				const { checkout: next } = await checkout(action, { id: order.id });
+				if (current !== generation || !button.isConnected) return;
 				if (next.url && action === "resume") location.assign(next.url);
 				else await load();
 			} catch {
+				if (current !== generation) return;
 				notice.textContent = "Refresh to check your purchase before trying again.";
 			} finally {
 				button.disabled = false;
@@ -277,6 +280,7 @@ function comparison(data, canBuy) {
 					const proceed = textNode("button", "Continue to Stripe");
 					proceed.type = "button";
 					proceed.onclick = async () => {
+						const current = generation;
 						proceed.disabled = true;
 						button.disabled = true;
 						for (const field of inputs.values()) field.disabled = true;
@@ -288,11 +292,13 @@ function comparison(data, canBuy) {
 								quantities,
 								reviewFingerprint: q.reviewFingerprint,
 							});
-							if (!card.isConnected) return;
+							if (current !== generation || !card.isConnected) return;
 							if (order.url) location.assign(order.url);
 							else await load();
 						} catch {
+							if (current !== generation) return;
 							await load();
+							if (generation !== current + 1) return;
 							notice.textContent =
 								"Check your pending purchase or refresh the offer before trying again.";
 						}
@@ -312,6 +318,16 @@ async function load() {
 	const current = ++generation;
 	try {
 		const read = await session();
+		// Fetch the statement after observing activation so its balances include the purchase.
+		const status = await checkout("status").catch(() => undefined);
+		if (current !== generation) return;
+		if (status === undefined) {
+			notice.textContent = "Could not check your purchase. Retrying shortly.";
+			setTimeout(() => {
+				if (generation === current) load();
+			}, 4000);
+			return;
+		}
 		const [{ data: summary }, { data: invoices }, { data: events }, offers] = await Promise.all([
 			read("summary"),
 			read("invoices?limit=5"),
@@ -335,8 +351,6 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
-		const status = await checkout("status").catch(() => null);
-		if (current !== generation) return;
 		const pending = status?.checkout;
 		if (pending) checkoutPanel(pending);
 		if (!pending || ["activated", "expired", "failed"].includes(pending.status))

@@ -206,7 +206,7 @@ npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-rc.6.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.8.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -449,8 +449,8 @@ bun run quality
 bun run build
 bun run api:check
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.6.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.6.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.8.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.8.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

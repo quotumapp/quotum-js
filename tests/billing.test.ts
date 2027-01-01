@@ -19,6 +19,7 @@ describe("billing sessions", () => {
 			quantities: { seats: 8 },
 			includePrivatePlans: true,
 		};
+		let unavailable = false;
 		const requests: string[] = [];
 		const account = client(async (url, init) => {
 			requests.push(String(url));
@@ -29,11 +30,11 @@ describe("billing sessions", () => {
 					data: {
 						planKey: "team",
 						version: 2,
-						action: "upgrade",
+						action: unavailable ? "none" : "upgrade",
 						checkoutEligible: false,
 						reviewFingerprint: "b".repeat(64),
 						amountStatus: "estimate",
-						effectiveMode: "immediate",
+						effectiveMode: unavailable ? null : "immediate",
 						trialDays: null,
 						interval: "month",
 						intervalCount: 1,
@@ -52,6 +53,11 @@ describe("billing sessions", () => {
 			(await account.plans.list({ includePrivatePlans: true, currency: "USD" })).plans,
 		).toEqual([]);
 		expect((await account.plans.preview(input)).dueNowMinor).toBe(400);
+		unavailable = true;
+		expect(await account.plans.preview(input)).toMatchObject({
+			action: "none",
+			effectiveMode: null,
+		});
 		expect(requests[0]).toEndWith("/a%2Fb/plans?currency=USD&includePrivatePlans=true");
 		expect(requests[1]).toEndWith("/a%2Fb/plans/preview");
 	});
@@ -175,6 +181,7 @@ it("binds checkout operations to a trusted account and actor and uses the start 
 
 it("rejects inconsistent checkout receipts and invalid quantities", async () => {
 	let requests = 0;
+	let link = "https://checkout.stripe.test/secret";
 	const orders = client(async () => {
 		requests++;
 		return Response.json({
@@ -185,7 +192,7 @@ it("rejects inconsistent checkout receipts and invalid quantities", async () => 
 				planKey: "team",
 				status: "open",
 				canResume: true,
-				url: "https://checkout.stripe.test/secret",
+				url: link,
 				expiresAt: "2030-01-01T00:00:00Z",
 			},
 		});
@@ -199,4 +206,7 @@ it("rejects inconsistent checkout receipts and invalid quantities", async () => 
 		code: "PROTOCOL_ERROR",
 	});
 	expect((await orders.resume(id, "buyer")).url).toBe("https://checkout.stripe.test/secret");
+	for (link of ["https://", "https://not a url", "https://buyer:password@example.test"]) {
+		await expect(orders.resume(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	}
 });

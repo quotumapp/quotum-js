@@ -107,13 +107,13 @@ export function accountPlans(transport: Transport, path: string): AccountHandle[
 							!object(value) ||
 							value.planKey !== planKey ||
 							value.version !== version ||
-							!action(value.action) ||
+							(value.action !== "none" && !action(value.action)) ||
 							typeof value.checkoutEligible !== "boolean" ||
 							!string(value.reviewFingerprint) ||
 							!/^[a-f0-9]{64}$/u.test(value.reviewFingerprint) ||
 							!currencyCode(value.currency) ||
 							(input.currency !== undefined && value.currency !== input.currency.toUpperCase()) ||
-							!timing(value.effectiveMode) ||
+							(value.effectiveMode !== null && !timing(value.effectiveMode)) ||
 							!minor(value.trialDays) ||
 							(value.interval !== null && !string(value.interval)) ||
 							!minor(value.intervalCount) ||
