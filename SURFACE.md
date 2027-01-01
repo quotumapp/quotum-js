@@ -20,6 +20,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.account.invoices.preview | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/invoice-actions/preview` |
 | operator.account.invoices.getBillingDetails | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
 | operator.account.invoices.setPreferences | operator | planned | `PUT /v1/admin/billing-accounts/{billingAccountId}/invoice-preferences` |
+| operator.account.planCheckouts.inspect | operator | planned | `GET /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}` |
+| operator.account.planCheckouts.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/reconcile` |
 | operator.account.providerOperations.reconcile | operator | planned | `POST /v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile` |
 | operator.account.schedules.retry | operator | preview | `POST /v1/admin/billing-accounts/{billingAccountId}/schedule-operations/{operationId}/retry` |
 | quotum.catalog.getPublished | application | planned | `GET /v1/admin/catalog` |
@@ -32,6 +34,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.pricing.preview | operator | preview | `POST /v1/admin/catalog/pricing/preview` |
 | operator.catalog.listProducts | operator | planned | `GET /v1/admin/catalog/products` |
 | operator.catalog.publish | operator | planned | `POST /v1/admin/catalog/publish` |
+| operator.catalog.listCheckoutPermissions | operator | planned | `GET /v1/admin/catalog/self-service` |
+| operator.catalog.setCheckoutPermission | operator | planned | `POST /v1/admin/catalog/self-service` |
 | operator.catalog.listStoreProducts | operator | planned | `GET /v1/admin/catalog/store-products` |
 | operator.account.contracts.list | operator | planned | `GET /v1/admin/contracts/{billingAccountId}` |
 | operator.account.contracts.remove | operator | planned | `DELETE /v1/admin/contracts/{billingAccountId}/{contractId}` |
@@ -133,6 +137,11 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.licenses.revoke | application | planned | `DELETE /v1/billing-accounts/{billingAccountId}/license-assignments/{assignmentId}` |
 | account.licenses.listPools | application | planned | `GET /v1/billing-accounts/{billingAccountId}/license-pools` |
 | account.paymentSetup.getSession | application | planned | `GET /v1/billing-accounts/{billingAccountId}/payment-setup-sessions/{sessionId}` |
+| account.planCheckouts.start | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-checkouts` |
+| account.planCheckouts.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}` |
+| account.planCheckouts.expire | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/expire` |
+| account.planCheckouts.resume | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/resume` |
+| account.planCheckouts.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plan-checkouts/current` |
 | account.plans.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plans` |
 | account.plans.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plans/preview` |
 | account.getProfile | application | preview | `GET /v1/billing-accounts/{billingAccountId}/profile` |

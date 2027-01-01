@@ -17,7 +17,8 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-This SDK candidate targets Quotum v0.51.0 for plan comparisons and estimates.
+The rc.8 preview uses the unreleased plan checkout API. Quotum v0.51.0 added
+plan comparisons and estimates.
 Customer sessions require API v0.50.0 or later. Published SDK rc.5 predates both
 additions. Run the
 [HTTPS billing page example](examples/billing-page/README.md) to try the flow.
@@ -70,9 +71,35 @@ if (plan) {
 Use the licensed feature keys and bounds from `plan.prices`. Omit `quantities` for a
 flat base plan. An optional `currency` must match the account's currency lock. Use
 the same currency for the list and the estimate. On `PLAN_NOT_AVAILABLE` reload the
-list. Estimates never authorize a purchase or return an execution token. When the
-customer decides to buy, the trusted backend must obtain a fresh commercial preview
-and confirm the final terms.
+list. Estimates never authorize a purchase or return an execution token. For a first subscription, follow the checkout flow below.
+Use a fresh commercial preview for a subscription change.
+
+### Start a Stripe subscription on the backend
+
+Use a full project key. Enable the current base plan version in the merchant catalog.
+Show the preview and trial terms first. After explicit confirmation, authorize the
+account and purchase again on your backend. Derive a stable buyer ID from the signed-in
+user. Keep a unique request key for each confirmed selection and reuse it on retries.
+
+```ts
+// Values captured from the reviewed preview and your authenticated server context.
+const receipt = await account.planCheckouts.start(
+  { planKey, version, quantities, reviewFingerprint },
+  buyerId,
+  requestKey,
+);
+if (receipt.status === "open" && receipt.url) {
+  // Redirect this buyer privately. Never log or persist the URL.
+}
+const latest = await account.planCheckouts.get(receipt.id, buyerId);
+```
+
+Carry over the same optional currency and server-approved private plan permission.
+Use `current(buyerId)` to recover a pending purchase. Only the original buyer can
+`resume(id, buyerId)` to retrieve a link. An authorized billing user can request
+`expire(id, buyerId)` and must check the returned state. A browser return or local
+expiry timer never proves payment. Wait for `activated` and reload entitlements.
+Route `requires_review` to support and keep the purchase on hold.
 
 ## Inspect recorded usage
 

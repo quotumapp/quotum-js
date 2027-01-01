@@ -30,6 +30,8 @@ describe("billing sessions", () => {
 						planKey: "team",
 						version: 2,
 						action: "upgrade",
+						checkoutEligible: false,
+						reviewFingerprint: "b".repeat(64),
 						amountStatus: "estimate",
 						effectiveMode: "immediate",
 						trialDays: null,
@@ -135,4 +137,66 @@ describe("billing sessions", () => {
 			message: "Quotum returned HTTP 401",
 		});
 	});
+});
+
+it("binds checkout operations to a trusted account and actor and uses the start key only once", async () => {
+	const seen: string[] = [];
+	const account = client(async (url, init) => {
+		const headers = new Headers(init?.headers);
+		expect(headers.get("x-billing-actor")).toBe("buyer");
+		seen.push(String(url).split("plan-checkouts")[1] ?? "");
+		expect(headers.get("idempotency-key")).toBe(seen.length === 1 ? "order-1" : null);
+		return Response.json({
+			success: true,
+			data: {
+				id,
+				version: 2,
+				planKey: "team",
+				status: "open",
+				canResume: true,
+				url: null,
+				expiresAt: "2030-01-01T00:00:00Z",
+			},
+		});
+	});
+	const orders = account.planCheckouts;
+	await orders.start(
+		{ planKey: "team", version: 2, reviewFingerprint: "a".repeat(64) },
+		"buyer",
+		"order-1",
+	);
+	await orders.current("buyer");
+	await orders.get(id, "buyer");
+	await orders.resume(id, "buyer");
+	await orders.expire(id, "buyer");
+	expect(seen).toEqual(["", "/current", `/${id}`, `/${id}/resume`, `/${id}/expire`]);
+	expect(() => orders.get("..", "buyer")).toThrow();
+});
+
+it("rejects inconsistent checkout receipts and invalid quantities", async () => {
+	let requests = 0;
+	const orders = client(async () => {
+		requests++;
+		return Response.json({
+			success: true,
+			data: {
+				id,
+				version: 2,
+				planKey: "team",
+				status: "open",
+				canResume: true,
+				url: "https://checkout.stripe.test/secret",
+				expiresAt: "2030-01-01T00:00:00Z",
+			},
+		});
+	}).planCheckouts;
+	const input = { planKey: "team", version: 2, reviewFingerprint: "a".repeat(64) };
+	expect(() => orders.start({ ...input, quantities: { seats: 0 } }, "buyer", "key")).toThrow();
+	expect(() => orders.start(input, "bad\nactor", "key")).toThrow();
+	expect(requests).toBe(0);
+	await expect(orders.get(id, "buyer")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	await expect(orders.start({ ...input, version: 3 }, "buyer", "key")).rejects.toMatchObject({
+		code: "PROTOCOL_ERROR",
+	});
+	expect((await orders.resume(id, "buyer")).url).toBe("https://checkout.stripe.test/secret");
 });

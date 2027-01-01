@@ -83,7 +83,55 @@ const reasons = {
 	price_unavailable: "Online pricing is unavailable.",
 	period_missing: "The renewal date is unavailable.",
 };
-function comparison(data) {
+async function checkout(action, fields = {}) {
+	const response = await fetch("/checkout", {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ action, ...fields }),
+		redirect: "error",
+	});
+	if (response.status === 403 && action === "status") return null;
+	if (!response.ok) throw Error("Checkout unavailable");
+	return response.json();
+}
+function checkoutPanel(order) {
+	const panel = document.createElement("section");
+	panel.setAttribute("aria-live", "polite");
+	panel.append(textNode("h2", order.planKey + " subscription"));
+	const descriptions = {
+		open: "Checkout is open until " + new Date(order.expiresAt).toLocaleString() + ".",
+		processing: "Verifying payment and access. Please do not pay again.",
+		creating: "Preparing Stripe Checkout…",
+		activated: "Your subscription was activated.",
+		expired: "Checkout expired. Review your plan to start again.",
+		failed: "Checkout could not be completed. Review your plan to retry.",
+		requires_review: "Contact billing support about this purchase. Please do not pay again.",
+	};
+	panel.append(textNode("p", descriptions[order.status]));
+	for (const action of order.status === "open"
+		? order.canResume
+			? ["resume", "expire"]
+			: ["expire"]
+		: []) {
+		const button = textNode("button", action === "resume" ? "Resume checkout" : "Close checkout");
+		button.type = "button";
+		button.onclick = async () => {
+			button.disabled = true;
+			try {
+				const { checkout: next } = await checkout(action, { id: order.id });
+				if (next.url && action === "resume") location.assign(next.url);
+				else await load();
+			} catch {
+				notice.textContent = "Refresh to check your purchase before trying again.";
+			} finally {
+				button.disabled = false;
+			}
+		};
+		panel.append(button);
+	}
+	sections.append(panel);
+}
+function comparison(data, canBuy) {
 	const panel = document.createElement("section");
 	panel.className = "comparison";
 	panel.append(textNode("h2", "Compare plans"));
@@ -178,9 +226,11 @@ function comparison(data) {
 				output.replaceChildren(
 					textNode(
 						"b",
-						q.effectiveMode === "period_end"
-							? `Starts ${date(q.effectiveAt)}`
-							: "Starts immediately",
+						q.checkoutEligible && canBuy
+							? "Starts after Stripe confirmation"
+							: q.effectiveMode === "period_end"
+								? `Starts ${date(q.effectiveAt)}`
+								: "Starts immediately",
 					),
 				);
 				output.append(
@@ -205,6 +255,50 @@ function comparison(data) {
 					),
 					textNode("small", "Estimate only. No changes were made."),
 				);
+				if (canBuy && q.checkoutEligible) {
+					const key = crypto.randomUUID();
+					if (q.trialDays)
+						output.append(
+							textNode(
+								"p",
+								q.trialDays +
+									" days free. " +
+									(plan.trialRequiresPaymentMethod
+										? "Card required. "
+										: "Card optional. Without a payment method the subscription will " +
+											plan.trialEndBehavior +
+											". ") +
+									"Billing starts after the trial with a payment method.",
+							),
+						);
+					output.append(
+						textNode("p", "Stripe shows the final total including applicable taxes and credits."),
+					);
+					const proceed = textNode("button", "Continue to Stripe");
+					proceed.type = "button";
+					proceed.onclick = async () => {
+						proceed.disabled = true;
+						button.disabled = true;
+						for (const field of inputs.values()) field.disabled = true;
+						try {
+							const { checkout: order } = await checkout("start", {
+								key,
+								planKey: plan.planKey,
+								version: plan.version,
+								quantities,
+								reviewFingerprint: q.reviewFingerprint,
+							});
+							if (!card.isConnected) return;
+							if (order.url) location.assign(order.url);
+							else await load();
+						} catch {
+							await load();
+							notice.textContent =
+								"Check your pending purchase or refresh the offer before trying again.";
+						}
+					};
+					output.append(proceed);
+				}
 			} catch {
 				if (selected === attempt)
 					output.textContent = "Preview unavailable. Refresh your plans and try again.";
@@ -241,7 +335,21 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
-		comparison(offers?.data);
+		const status = await checkout("status").catch(() => null);
+		if (current !== generation) return;
+		const pending = status?.checkout;
+		if (pending) checkoutPanel(pending);
+		if (!pending || ["activated", "expired", "failed"].includes(pending.status))
+			comparison(offers?.data, !!status);
+		if (["creating", "processing", "open"].includes(pending?.status)) {
+			setTimeout(
+				() => {
+					if (generation === current) load();
+				},
+				pending.status === "open" ? 15000 : 4000,
+			);
+		}
+
 		section(
 			"Balances",
 			summary.balances.map((b) => [

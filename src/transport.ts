@@ -13,6 +13,7 @@ interface RequestSpec<T> {
 	method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 	path: string;
 	body?: object;
+	actor?: string;
 	operator?: { key: string; actor: string };
 	idempotencyKey?: string;
 	validate: (value: unknown) => T;
@@ -135,6 +136,7 @@ export class Transport {
 				invalid("requestId accepts letters, digits, dots, underscores, colons and hyphens");
 			headers.set("x-request-id", id);
 		}
+		if (spec.actor) headers.set("x-billing-actor", spec.actor);
 		if (spec.operator) {
 			headers.set("x-billing-operator-key", spec.operator.key);
 			headers.set("x-billing-actor", spec.operator.actor);

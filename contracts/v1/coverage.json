@@ -56,6 +56,22 @@
     "methodName": "operator.account.invoices.setPreferences"
   },
   {
+    "method": "GET",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}",
+    "operationId": "inspectPlanCheckout",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.planCheckouts.inspect"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/reconcile",
+    "operationId": "reconcilePlanCheckout",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.planCheckouts.reconcile"
+  },
+  {
     "method": "POST",
     "path": "/v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile",
     "operationId": "postV1AdminBillingAccountsByBillingAccountIdProviderOperationsByOperationIdReconcile",
@@ -150,6 +166,22 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.catalog.publish"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/catalog/self-service",
+    "operationId": "listPlanCheckoutPermissions",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.listCheckoutPermissions"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/self-service",
+    "operationId": "setPlanCheckoutPermission",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.setCheckoutPermission"
   },
   {
     "method": "GET",
@@ -958,6 +990,46 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.paymentSetup.getSession"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts",
+    "operationId": "startPlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.start"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}",
+    "operationId": "getPlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/expire",
+    "operationId": "expirePlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.expire"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/resume",
+    "operationId": "resumePlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.resume"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/current",
+    "operationId": "currentPlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.current"
   },
   {
     "method": "GET",

@@ -167,5 +167,14 @@
   "previewAccountPlan": "account.plans.preview",
   "createCustomerSession": "account.sessions.create",
   "refreshCustomerSession": "account.sessions.refresh",
-  "revokeCustomerSession": "account.sessions.revoke"
+  "revokeCustomerSession": "account.sessions.revoke",
+  "startPlanCheckout": "account.planCheckouts.start",
+  "getPlanCheckout": "account.planCheckouts.get",
+  "resumePlanCheckout": "account.planCheckouts.resume",
+  "expirePlanCheckout": "account.planCheckouts.expire",
+  "currentPlanCheckout": "account.planCheckouts.current",
+  "setPlanCheckoutPermission": "operator.catalog.setCheckoutPermission",
+  "listPlanCheckoutPermissions": "operator.catalog.listCheckoutPermissions",
+  "inspectPlanCheckout": "operator.account.planCheckouts.inspect",
+  "reconcilePlanCheckout": "operator.account.planCheckouts.reconcile"
 }

@@ -1,6 +1,12 @@
 import { invalid } from "./errors.js";
 import type { Transport } from "./transport.js";
-import type { AccountHandle, AccountPlans, PlanFilters, PlanPreview } from "./types.js";
+import type {
+	AccountHandle,
+	AccountPlans,
+	PlanFilters,
+	PlanPreview,
+	PlanPreviewInput,
+} from "./types.js";
 import { identifier, knownKeys, object, protocol, string, timestamp } from "./validation.js";
 
 export function privatePlans(value?: boolean) {
@@ -13,6 +19,19 @@ function filters(input: PlanFilters) {
 	if (currency !== undefined && (!string(currency) || !/^[a-z]{3}$/iu.test(currency)))
 		invalid("Expected a three-letter currency");
 	return { currency, includePrivatePlans: privatePlans(input.includePrivatePlans) };
+}
+export function validatedSelection(input: PlanPreviewInput) {
+	const planKey = identifier(input.planKey, "planKey");
+	const { version, quantities } = input;
+	if (!Number.isSafeInteger(version) || version < 1) invalid("Expected a positive plan version");
+	if (quantities !== undefined) {
+		if (!object(quantities)) invalid("Expected licensed quantities");
+		for (const [key, n] of Object.entries(quantities)) {
+			identifier(key, "featureKey");
+			if (!Number.isSafeInteger(n) || n < 1 || n > 2147483647) invalid("Invalid licensed quantity");
+		}
+	}
+	return { planKey, version, quantities, ...filters(input) };
 }
 const currencyCode = (value: unknown) => string(value) && /^[A-Z]{3}$/u.test(value);
 const timing = (value: unknown) => value === "immediate" || value === "period_end";
@@ -29,6 +48,8 @@ function plans(value: unknown): AccountPlans {
 			!Number.isSafeInteger(p.version) ||
 			(p.action !== "none" && !action(p.action)) ||
 			typeof p.current !== "boolean" ||
+			typeof p.checkoutEligible !== "boolean" ||
+			(p.trialEndBehavior !== "pause" && p.trialEndBehavior !== "cancel") ||
 			typeof p.metered !== "boolean" ||
 			!(p.currency === null || currencyCode(p.currency)) ||
 			!(p.reason === null || string(p.reason)) ||
@@ -74,23 +95,12 @@ export function accountPlans(transport: Transport, path: string): AccountHandle[
 		},
 		async preview(input, options) {
 			knownKeys(input, ["planKey", "version", "quantities", "currency", "includePrivatePlans"]);
-			const planKey = identifier(input.planKey, "planKey");
-			const { version, quantities } = input;
-			if (!Number.isSafeInteger(version) || version < 1)
-				invalid("Expected a positive plan version");
-			if (quantities !== undefined) {
-				if (!object(quantities)) invalid("Expected licensed quantities");
-				for (const [key, n] of Object.entries(quantities)) {
-					identifier(key, "featureKey");
-					if (!Number.isSafeInteger(n) || n < 1 || n > 2147483647)
-						invalid("Invalid licensed quantity");
-				}
-			}
+			const { planKey, version, ...terms } = validatedSelection(input);
 			return transport.send(
 				{
 					method: "POST",
 					path: `${base}/preview`,
-					body: { planKey, version, quantities, ...filters(input) },
+					body: { planKey, version, ...terms },
 					singleUse: true,
 					validate(value): PlanPreview {
 						if (
@@ -98,6 +108,9 @@ export function accountPlans(transport: Transport, path: string): AccountHandle[
 							value.planKey !== planKey ||
 							value.version !== version ||
 							!action(value.action) ||
+							typeof value.checkoutEligible !== "boolean" ||
+							!string(value.reviewFingerprint) ||
+							!/^[a-f0-9]{64}$/u.test(value.reviewFingerprint) ||
 							!currencyCode(value.currency) ||
 							(input.currency !== undefined && value.currency !== input.currency.toUpperCase()) ||
 							!timing(value.effectiveMode) ||

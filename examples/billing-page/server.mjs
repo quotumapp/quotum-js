@@ -21,6 +21,10 @@ if (api.protocol !== "https:" || api.origin !== baseUrl)
 const includePrivatePlans = process.env.DEMO_INCLUDE_PRIVATE_PLANS === "true";
 const account = createQuotum({ baseUrl, apiKey }).account(accountId);
 const logins = new Map();
+// One demo buyer. In production derive both identity and current spending permission from your app.
+const buyer = "sandbox-buyer";
+const canBuy = process.env.DEMO_ALLOW_CHECKOUT === "true";
+
 const files = new Map([
 	["/", ["text/html", "index.html"]],
 	["/page.js", ["text/javascript", "page.js"]],
@@ -45,6 +49,11 @@ const server = createServer(
 		}
 		try {
 			if (req.headers.host !== new URL(origin).host) return end(403);
+			if (req.method === "GET" && req.url?.split("?")[0] === "/return") {
+				res.writeHead(303, { Location: "/" });
+				res.end();
+				return;
+			}
 			const file = files.get(req.url);
 			if (req.method === "GET" && file) {
 				res.writeHead(200, { "Content-Type": `${file[0]}; charset=utf-8` });
@@ -78,6 +87,37 @@ const server = createServer(
 				logins.delete(sid);
 				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
 				return end(200);
+			}
+			if (req.url === "/checkout") {
+				if (!canBuy || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
+				let body = "";
+				for await (const chunk of req) {
+					body += chunk;
+					if (body.length > 8192) return end(413);
+				}
+				const input = JSON.parse(body);
+				const checkout = account.planCheckouts;
+				let result;
+				if (input.action === "start") {
+					const { planKey, version, quantities, reviewFingerprint } = input;
+					result = await checkout.start(
+						{ planKey, version, quantities, reviewFingerprint, includePrivatePlans },
+						buyer,
+						input.key,
+					);
+				} else if (input.action === "status") {
+					result =
+						(await checkout.current(buyer)) ??
+						(login.checkoutId ? await checkout.get(login.checkoutId, buyer) : null);
+				} else if (
+					login.checkoutId &&
+					input.id === login.checkoutId &&
+					(input.action === "expire" || input.action === "resume")
+				) {
+					result = await checkout[input.action](login.checkoutId, buyer);
+				} else return end(400);
+				if (result) login.checkoutId = result.id;
+				return end(200, { checkout: result });
 			}
 			if (req.url !== "/session") return end(404);
 			if (Date.parse(login.pair.accessExpiresAt) <= Date.now() + 15000) {

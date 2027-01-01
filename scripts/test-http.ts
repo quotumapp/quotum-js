@@ -262,6 +262,47 @@ lane("packed public SDK over real HTTP", () => {
   expect(quote).toMatchObject({currency:"USD",recurringMinor:2700,dueNowMinor:2700});
   expect(quote).not.toHaveProperty("previewToken");
  });
+ it("starts and recovers an opted-in purchase through the packed SDK", async () => {
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  await linkStripeCustomer(context.sql, "first");
+  const account = quotum.account("first");
+  const selection = {planKey:"migration-plan", version:2, quantities:{licensed_seats:8}};
+  expect((await account.plans.preview(selection)).checkoutEligible).toBe(false);
+  await context.repository.planCheckouts.scope(integrationProjectContext()).permission(
+    {planKey:selection.planKey, version:selection.version, enabled:true}, "publisher");
+  const previous = fixture;
+  try {
+    fixture = createIntegrationApp(context);
+    let session;
+    let calls=0;
+    Object.assign(fixture.stripe.client, {
+      prices:{retrieve:async id=>({id, product:id.replace("price_","prod_"), active:true, currency:"usd",
+        unit_amount:id.endsWith("_seats")?150:1500, recurring:{interval:"month",interval_count:1,usage_type:"licensed"}})},
+      createCheckoutSession: async params => {
+        calls++;
+        session = {...params,id:"cs_sdk",status:"open",payment_status:"unpaid",url:"https://checkout.stripe.test/sdk"};
+        return session;
+      },
+      retrieveCheckoutSession: async () => session,
+      expireCheckoutSession: async () => {session.status="expired";},
+    });
+    const quote=await account.plans.preview(selection);
+    expect(quote.checkoutEligible).toBe(true);
+    const input={...selection,reviewFingerprint:quote.reviewFingerprint};
+    const orders=account.planCheckouts;
+    const order=await orders.start(input,"buyer","purchase-1");
+    expect(order).toMatchObject({status:"open",url:session.url});
+    expect((await orders.start(input,"buyer","purchase-1")).id).toBe(order.id);
+    expect(await orders.current("colleague")).toMatchObject({id:order.id,url:null,canResume:false});
+    expect((await orders.get(order.id,"buyer")).url).toBeNull();
+    expect((await orders.resume(order.id,"buyer")).url).toBe(session.url);
+    expect((await orders.expire(order.id,"buyer")).status).toBe("expired");
+    expect(await orders.current("buyer")).toBeNull();
+    expect(calls).toBe(1);
+  } finally { fixture=previous; }
+ });
  it("reviews and queues a future ramp, reads it back and retries a failed step as an operator",async()=>{
   await resetAndSeedIntegrationData(context.sql);
   await seedPhase3ControlCatalog(context.sql);

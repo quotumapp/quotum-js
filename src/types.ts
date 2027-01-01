@@ -208,7 +208,21 @@ export type AccountPlans = Data<operations["listAccountPlans"]>;
 export type PlanPreview = Data<operations["previewAccountPlan"]>;
 export type PlanPreviewInput = Body<"previewAccountPlan">;
 export type PlanFilters = Pick<PlanPreviewInput, "currency" | "includePrivatePlans">;
+export type PlanCheckout = Data<operations["getPlanCheckout"]>;
+export type PlanCheckoutInput = Body<"startPlanCheckout">;
 export interface AccountHandle extends UsageHandle {
+	readonly planCheckouts: {
+		start(
+			input: PlanCheckoutInput,
+			actor: string,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<PlanCheckout>;
+		current(actor: string, options?: RequestOptions): Promise<PlanCheckout | null>;
+		get(id: string, actor: string, options?: RequestOptions): Promise<PlanCheckout>;
+		resume(id: string, actor: string, options?: RequestOptions): Promise<PlanCheckout>;
+		expire(id: string, actor: string, options?: RequestOptions): Promise<PlanCheckout>;
+	};
 	readonly plans: {
 		list(filters?: PlanFilters, options?: RequestOptions): Promise<AccountPlans>;
 		preview(input: PlanPreviewInput, options?: RequestOptions): Promise<PlanPreview>;
