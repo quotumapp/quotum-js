@@ -1,0 +1,152 @@
+// A single-account, single-process demo. Replace the demo login and Map with your app's
+// authenticated session and a per-login lock shared by all your backend instances.
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:https";
+import { createQuotum } from "@quotumapp/sdk";
+
+const {
+	QUOTUM_BASE_URL: baseUrl,
+	QUOTUM_ACCOUNT_ID: accountId,
+	QUOTUM_API_KEY: apiKey,
+	DEMO_PASSWORD: password,
+	TLS_KEY: key,
+	TLS_CERT: cert,
+} = process.env;
+if (!password || password.length < 16 || !key || !cert || !accountId || !baseUrl)
+	throw Error("Set the demo password, TLS files and Quotum account settings.");
+const api = new URL(baseUrl);
+if (api.protocol !== "https:" || api.origin !== baseUrl)
+	throw Error("Use an exact HTTPS API origin.");
+const includePrivatePlans = process.env.DEMO_INCLUDE_PRIVATE_PLANS === "true";
+const account = createQuotum({ baseUrl, apiKey }).account(accountId);
+const logins = new Map();
+// One demo buyer. In production derive both identity and current spending permission from your app.
+const buyer = "sandbox-buyer";
+const canBuy = process.env.DEMO_ALLOW_CHECKOUT === "true";
+
+const files = new Map([
+	["/", ["text/html", "index.html"]],
+	["/page.js", ["text/javascript", "page.js"]],
+	["/page.css", ["text/css", "page.css"]],
+]);
+const cookie = "__Host-demo";
+const cookieFlags = "; HttpOnly; Secure; Path=/; SameSite=Strict";
+const port = Number(process.env.PORT ?? 8443);
+let origin;
+const server = createServer(
+	{ key: readFileSync(key), cert: readFileSync(cert) },
+	async (req, res) => {
+		res.setHeader("Cache-Control", "no-store");
+		res.setHeader("Referrer-Policy", "no-referrer");
+		res.setHeader(
+			"Content-Security-Policy",
+			`default-src 'self'; connect-src 'self' ${api.origin}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`,
+		);
+		function end(status, data = {}) {
+			res.writeHead(status, { "Content-Type": "application/json" });
+			res.end(JSON.stringify(data));
+		}
+		try {
+			if (req.headers.host !== new URL(origin).host) return end(403);
+			if (req.method === "GET" && req.url?.split("?")[0] === "/return") {
+				res.writeHead(303, { Location: "/" });
+				res.end();
+				return;
+			}
+			const file = files.get(req.url);
+			if (req.method === "GET" && file) {
+				res.writeHead(200, { "Content-Type": `${file[0]}; charset=utf-8` });
+				res.end(readFileSync(new URL(file[1], import.meta.url)));
+				return;
+			}
+			if (req.method !== "POST" || req.headers.origin !== origin) return end(403);
+			const sid = req.headers.cookie
+				?.split(/;\s*/)
+				.find((part) => part.startsWith(`${cookie}=`))
+				?.slice(cookie.length + 1);
+			const login = logins.get(sid);
+			if (req.url === "/login") {
+				const supplied = Buffer.from(req.headers["x-demo-password"] ?? "");
+				const expected = Buffer.from(password);
+				if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied))
+					return end(401);
+				if (login) {
+					await account.sessions.revoke(login.pair.sessionId);
+					logins.delete(sid);
+				}
+				const newId = randomBytes(32).toString("hex");
+				const pair = await account.sessions.create({ origin, includePrivatePlans });
+				logins.set(newId, { pair });
+				res.setHeader("Set-Cookie", `${cookie}=${newId}${cookieFlags}; Max-Age=86400`);
+				return end(200);
+			}
+			if (!login) return end(401);
+			if (req.url === "/logout") {
+				await account.sessions.revoke(login.pair.sessionId);
+				logins.delete(sid);
+				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
+				return end(200);
+			}
+			if (req.url === "/checkout") {
+				if (!canBuy || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
+				let body = "";
+				for await (const chunk of req) {
+					body += chunk;
+					if (body.length > 8192) return end(413);
+				}
+				const input = JSON.parse(body);
+				const checkout = account.planCheckouts;
+				let result;
+				if (input.action === "start") {
+					const { planKey, version, quantities, reviewFingerprint } = input;
+					result = await checkout.start(
+						{ planKey, version, quantities, reviewFingerprint, includePrivatePlans },
+						buyer,
+						input.key,
+					);
+				} else if (input.action === "status") {
+					result =
+						(await checkout.current(buyer)) ??
+						(login.checkoutId ? await checkout.get(login.checkoutId, buyer) : null);
+				} else if (
+					login.checkoutId &&
+					input.id === login.checkoutId &&
+					(input.action === "expire" || input.action === "resume")
+				) {
+					result = await checkout[input.action](login.checkoutId, buyer);
+				} else return end(400);
+				if (result) login.checkoutId = result.id;
+				return end(200, { checkout: result });
+			}
+			if (req.url !== "/session") return end(404);
+			if (Date.parse(login.pair.accessExpiresAt) <= Date.now() + 15000) {
+				// Never resend a refresh token after a lost response. Force a new login instead.
+				login.rotating ??= account.sessions
+					.refresh(login.pair.sessionId, login.pair.refreshToken)
+					.then((pair) => {
+						login.pair = pair;
+						login.rotating = undefined;
+					})
+					.catch(async () => {
+						logins.delete(sid);
+						await account.sessions.revoke(login.pair.sessionId);
+					});
+				await login.rotating;
+				if (!logins.has(sid)) return end(401);
+			}
+			const { sessionId, accessToken, accessExpiresAt } = login.pair;
+			return end(200, { sessionId, accessToken, accessExpiresAt, baseUrl });
+		} catch {
+			return end(502);
+		}
+	},
+);
+setInterval(() => {
+	for (const [id, { pair }] of logins)
+		if (Date.parse(pair.expiresAt) <= Date.now()) logins.delete(id);
+}, 60000).unref();
+server.listen(port, "127.0.0.1", () => {
+	origin = `https://127.0.0.1:${server.address().port}`;
+	process.stdout.write(`Open ${origin}\n`);
+});

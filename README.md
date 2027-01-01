@@ -15,6 +15,92 @@ Use the matching API and worker release for scheduling and operator recovery.
 The generated HTTP types include affiliates and referrals. Runtime helpers for those operations
 remain [planned](SURFACE.md).
 
+## Customer billing page preview
+
+The rc.8 preview uses the unreleased plan checkout API. Quotum v0.51.0 added
+plan comparisons and estimates.
+Customer sessions require API v0.50.0 or later. Published SDK rc.5 predates both
+additions. Run the
+[HTTPS billing page example](examples/billing-page/README.md) to try the flow.
+
+On your backend, use your signed-in user's authorized account and a configured HTTPS origin.
+Keep the full project key and the refresh token on the server.
+
+```ts
+const account = quotum.account("acme");
+const pair = await account.sessions.create({ origin: "https://app.example.com" });
+// Store pair securely against the application login. Return only these fields.
+const { sessionId, accessToken, accessExpiresAt } = pair;
+```
+
+Refresh with `account.sessions.refresh(sessionId, pair.refreshToken)` under a per-login
+lock and atomically save the replacement pair. Revoke with `account.sessions.revoke(sessionId)`
+on logout. Creation and refresh run once even if retries are configured. A lost refresh
+response requires revocation and a new login. Reusing a spent token revokes the session.
+
+For an entity, pass `entityId` alongside `origin`. This limits the browser to its own
+usage events, series and feature checks. Only account sessions can read summaries and
+invoices. A browser uses ordinary `fetch` and holds access in memory for at most five
+minutes. A session expires after 24 hours regardless of refreshes.
+
+For trusted server reads, use `account.billingSummary()`, `account.entitlements()`,
+`account.balances.get(featureKey)` or `account.invoices.list({ limit: 25 })`. Invoice pages
+return `items` and `nextCursor`. These responses contain server-only fields.
+
+### Compare plans and estimate an upgrade
+
+Use `account.plans.list()` with a read-only or full backend key and `account.plans.preview()`
+with a full key. Public plans are the default. Where your application authorizes access
+to negotiated prices, pass `includePrivatePlans: true` to both methods. For direct
+browser reads this choice is made once on the backend in `account.sessions.create`.
+
+```ts
+const { plans } = await account.plans.list();
+const plan = plans.find(p => p.action === "upgrade" && p.planKey === "team");
+if (plan) {
+  const estimate = await account.plans.preview({
+    planKey: plan.planKey,
+    version: plan.version,
+    quantities: { seats: 8 },
+  });
+  // An unavailable amount is null. A negative proration is a credit.
+  console.log(estimate.dueNowMinor, estimate.recurringMinor, estimate.currency);
+}
+```
+
+Use the licensed feature keys and bounds from `plan.prices`. Omit `quantities` for a
+flat base plan. An optional `currency` must match the account's currency lock. Use
+the same currency for the list and the estimate. On `PLAN_NOT_AVAILABLE` reload the
+list. Estimates never authorize a purchase or return an execution token. For a first subscription, follow the checkout flow below.
+Use a fresh commercial preview for a subscription change.
+
+### Start a Stripe subscription on the backend
+
+Use a full project key. Enable the current base plan version in the merchant catalog.
+Show the preview and trial terms first. After explicit confirmation, authorize the
+account and purchase again on your backend. Derive a stable buyer ID from the signed-in
+user. Keep a unique request key for each confirmed selection and reuse it on retries.
+
+```ts
+// Values captured from the reviewed preview and your authenticated server context.
+const receipt = await account.planCheckouts.start(
+  { planKey, version, quantities, reviewFingerprint },
+  buyerId,
+  requestKey,
+);
+if (receipt.status === "open" && receipt.url) {
+  // Redirect this buyer privately. Never log or persist the URL.
+}
+const latest = await account.planCheckouts.get(receipt.id, buyerId);
+```
+
+Carry over the same optional currency and server-approved private plan permission.
+Use `current(buyerId)` to recover a pending purchase. Only the original buyer can
+`resume(id, buyerId)` to retrieve a link. An authorized billing user can request
+`expire(id, buyerId)` and must check the returned state. A browser return or local
+expiry timer never proves payment. Wait for `activated` and reload entitlements.
+Route `requires_review` to support and keep the purchase on hold.
+
 ## Inspect recorded usage
 
 Use an account handle with a read-only or full server key. Select a feature before grouping or
@@ -120,7 +206,7 @@ npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-rc.5.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.8.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -363,8 +449,8 @@ bun run quality
 bun run build
 bun run api:check
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.5.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.5.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.8.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.8.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

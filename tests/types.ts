@@ -1,5 +1,26 @@
 import type { CheckResult, ConsumeResult, HttpOperations, Quotum } from "../src/index.js";
 
+export async function previewUpgrade(quotum: Quotum) {
+	const account = quotum.account("payer");
+	const { plans } = await account.plans.list({ includePrivatePlans: true });
+	const choice = plans.find((p) => p.action === "upgrade");
+	if (!choice) return;
+	const { planKey, version } = choice;
+	const estimate = await account.plans.preview({
+		planKey,
+		version,
+		includePrivatePlans: true,
+		quantities: { seats: 8 },
+	});
+	estimate.dueNowMinor satisfies number | null;
+	// @ts-expect-error Advisory estimates carry no execution token.
+	estimate.previewToken;
+	// @ts-expect-error The selected version is required to detect catalog changes.
+	await account.plans.preview({ planKey });
+	// @ts-expect-error Entity sessions cannot access account pricing.
+	await account.entity("member").plans.list();
+}
+
 export async function reporting(quotum: Quotum) {
 	const account = quotum.account("billing");
 	const input = { featureId: "requests", value: 25n, operationId: "job" };

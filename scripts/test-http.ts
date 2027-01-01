@@ -206,6 +206,22 @@ lane("packed public SDK over real HTTP", () => {
    expect(JSON.parse(result.stdout)).toMatchObject({phase, workRuns: scenario === "zero" ? 1 : 0});
   }
  });
+ it("mints, rotates and revokes an account session through the server SDK",async()=>{
+  const target=quotum.account("packed-sessions");
+  await target.create();
+  expect((await target.billingSummary()).billingAccountId).toBe("packed-sessions");
+  expect((await target.entitlements()).entitlements).toBeArray();
+  expect((await target.invoices.list({limit:2})).items).toBeArray();
+  const origin="https://merchant.test";
+  const first=await target.sessions.create({origin});
+  const read=({sessionId,accessToken})=>fetch(server.url.origin+"/v1/customer-sessions/"+sessionId+"/summary",{headers:{origin,authorization:"Bearer "+accessToken}});
+  expect((await read(first)).status).toBe(200);
+  const next=await target.sessions.refresh(first.sessionId,first.refreshToken);
+  expect((await read(first)).status).toBe(401);
+  expect((await read(next)).status).toBe(200);
+  await target.sessions.revoke(next.sessionId);
+  expect((await read(next)).status).toBe(401);
+ });
  it("recovers a lost tracking response and reconciles the receipt with filtered events",async()=>{
   const payer="packed-usage";
   await seedOverageSubscriber(context.sql,{account:payer,provider:"stripe"});
@@ -214,6 +230,7 @@ lane("packed public SDK over real HTTP", () => {
   await subject.create({kind:"worker"});
   const input={featureId:overageFeatureKey(payer),value:"100",operationId:"packed/track"};
   const success=await subject.track(input);
+  expect((await target.balances.get(input.featureId)).featureKey).toBe(input.featureId);
   expect(success).toMatchObject({operation:"track",entityId:"node-a",usage:{value:"100"}});
   expect(success).not.toHaveProperty("allowed");
   expect((await subject.getOperation({operation:"track",operationId:input.operationId})).outcome).toEqual(success);
@@ -231,6 +248,60 @@ lane("packed public SDK over real HTTP", () => {
   expect(stdout.trim()).toBe(success.receiptId);
   const page=await target.usage.listEvents({operation:"track",entityId:"node-a"});
   expect(page.items.map(item=>item.id)).toEqual([success.usageEventId]);
+ });
+ it("compares eligible plans and calculates a non-executable seat estimate",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  await linkStripeCustomer(context.sql,"pricing-page");
+  const target=quotum.account("pricing-page");
+  const {plans}=await target.plans.list();
+  expect(plans[0]).toMatchObject({action:"activate",planKey:"migration-plan"});
+  const {planKey,version}=plans[0];
+  const quote=await target.plans.preview({planKey,version,quantities:{licensed_seats:8}});
+  expect(quote).toMatchObject({currency:"USD",recurringMinor:2700,dueNowMinor:2700});
+  expect(quote).not.toHaveProperty("previewToken");
+ });
+ it("starts and recovers an opted-in purchase through the packed SDK", async () => {
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  await linkStripeCustomer(context.sql, "first");
+  const account = quotum.account("first");
+  const selection = {planKey:"migration-plan", version:2, quantities:{licensed_seats:8}};
+  expect((await account.plans.preview(selection)).checkoutEligible).toBe(false);
+  await context.repository.planCheckouts.scope(integrationProjectContext()).permission(
+    {planKey:selection.planKey, version:selection.version, enabled:true}, "publisher");
+  const previous = fixture;
+  try {
+    fixture = createIntegrationApp(context);
+    let session;
+    let calls=0;
+    Object.assign(fixture.stripe.client, {
+      prices:{retrieve:async id=>({id, product:id.replace("price_","prod_"), active:true, currency:"usd",
+        unit_amount:id.endsWith("_seats")?150:1500, recurring:{interval:"month",interval_count:1,usage_type:"licensed"}})},
+      createCheckoutSession: async params => {
+        calls++;
+        session = {...params,id:"cs_sdk",status:"open",payment_status:"unpaid",url:"https://checkout.stripe.test/sdk"};
+        return session;
+      },
+      retrieveCheckoutSession: async () => session,
+      expireCheckoutSession: async () => {session.status="expired";},
+    });
+    const quote=await account.plans.preview(selection);
+    expect(quote.checkoutEligible).toBe(true);
+    const input={...selection,reviewFingerprint:quote.reviewFingerprint};
+    const orders=account.planCheckouts;
+    const order=await orders.start(input,"buyer","purchase-1");
+    expect(order).toMatchObject({status:"open",url:session.url});
+    expect((await orders.start(input,"buyer","purchase-1")).id).toBe(order.id);
+    expect(await orders.current("colleague")).toMatchObject({id:order.id,url:null,canResume:false});
+    expect((await orders.get(order.id,"buyer")).url).toBeNull();
+    expect((await orders.resume(order.id,"buyer")).url).toBe(session.url);
+    expect((await orders.expire(order.id,"buyer")).status).toBe("expired");
+    expect(await orders.current("buyer")).toBeNull();
+    expect(calls).toBe(1);
+  } finally { fixture=previous; }
  });
  it("reviews and queues a future ramp, reads it back and retries a failed step as an operator",async()=>{
   await resetAndSeedIntegrationData(context.sql);
@@ -407,6 +478,8 @@ lane("packed SDK after the API quickstart", () => {
 					.digest("hex"),
 				scenarios: [
 					"consume recovery",
+					"customer reads, rotation and revocation",
+					"plan eligibility and seat estimates",
 					"track recovery, receipts and filtered usage",
 					"weekly usage and entity drill-down",
 					"lost idempotency conflict with and without a retry",

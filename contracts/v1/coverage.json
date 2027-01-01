@@ -56,6 +56,22 @@
     "methodName": "operator.account.invoices.setPreferences"
   },
   {
+    "method": "GET",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}",
+    "operationId": "inspectPlanCheckout",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.planCheckouts.inspect"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/reconcile",
+    "operationId": "reconcilePlanCheckout",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.account.planCheckouts.reconcile"
+  },
+  {
     "method": "POST",
     "path": "/v1/admin/billing-accounts/{billingAccountId}/provider-operations/{operationId}/reconcile",
     "operationId": "postV1AdminBillingAccountsByBillingAccountIdProviderOperationsByOperationIdReconcile",
@@ -150,6 +166,22 @@
     "client": "operator",
     "status": "planned",
     "methodName": "operator.catalog.publish"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/admin/catalog/self-service",
+    "operationId": "listPlanCheckoutPermissions",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.listCheckoutPermissions"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/self-service",
+    "operationId": "setPlanCheckoutPermission",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.setCheckoutPermission"
   },
   {
     "method": "GET",
@@ -780,7 +812,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/balances/{featureKey}",
     "operationId": "getV1BillingAccountsByBillingAccountIdBalancesByFeatureKey",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.balances.get"
   },
   {
@@ -796,7 +828,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/billing-summary",
     "operationId": "getV1BillingAccountsByBillingAccountIdBillingSummary",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.billingSummary"
   },
   {
@@ -830,6 +862,30 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.controls.set"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/customer-sessions",
+    "operationId": "createCustomerSession",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.sessions.create"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}",
+    "operationId": "revokeCustomerSession",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.sessions.revoke"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/customer-sessions/{sessionId}/refresh",
+    "operationId": "refreshCustomerSession",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.sessions.refresh"
   },
   {
     "method": "GET",
@@ -876,7 +932,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/entitlements",
     "operationId": "getV1BillingAccountsByBillingAccountIdEntitlements",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.entitlements"
   },
   {
@@ -892,7 +948,7 @@
     "path": "/v1/billing-accounts/{billingAccountId}/invoices",
     "operationId": "getV1BillingAccountsByBillingAccountIdInvoices",
     "client": "application",
-    "status": "planned",
+    "status": "preview",
     "methodName": "account.invoices.list"
   },
   {
@@ -934,6 +990,62 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.paymentSetup.getSession"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts",
+    "operationId": "startPlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.start"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}",
+    "operationId": "getPlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/expire",
+    "operationId": "expirePlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.expire"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/{checkoutId}/resume",
+    "operationId": "resumePlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.resume"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plan-checkouts/current",
+    "operationId": "currentPlanCheckout",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.planCheckouts.current"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/plans",
+    "operationId": "listAccountPlans",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.plans.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/plans/preview",
+    "operationId": "previewAccountPlan",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.plans.preview"
   },
   {
     "method": "GET",
@@ -1286,6 +1398,62 @@
     "client": "application",
     "status": "preview",
     "methodName": "quotum.catalog.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/invoices",
+    "operationId": "listCustomerSessionInvoices",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/plans",
+    "operationId": "listCustomerSessionPlans",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer-sessions/{sessionId}/plans/preview",
+    "operationId": "previewCustomerSessionPlan",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/summary",
+    "operationId": "getCustomerSessionSummary",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer-sessions/{sessionId}/usage/check",
+    "operationId": "checkCustomerSessionUsage",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/usage/events",
+    "operationId": "listCustomerSessionEvents",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer-sessions/{sessionId}/usage/series",
+    "operationId": "getCustomerSessionSeries",
+    "client": "customer_session",
+    "status": "excluded",
+    "methodName": null
   },
   {
     "method": "GET",

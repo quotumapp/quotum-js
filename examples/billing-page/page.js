@@ -1,0 +1,443 @@
+const el = (id) => document.getElementById(id);
+const login = el("login"),
+	notice = el("notice"),
+	sections = el("sections");
+const post = (path, headers = {}) => fetch(path, { method: "POST", headers, redirect: "error" });
+const date = (value) =>
+	new Date(value).toLocaleDateString(undefined, {
+		month: "short",
+		year: "numeric",
+		day: "numeric",
+	});
+let generation = 0;
+function clear() {
+	generation++;
+	sections.replaceChildren();
+	el("verdict").textContent = "";
+	el("logout").hidden = el("statement").hidden = true;
+	login.hidden = false;
+}
+async function session() {
+	const response = await post("/session");
+	if (!response.ok) throw Error("Sign in to see your billing statement.");
+	const { sessionId, accessToken, baseUrl } = await response.json();
+	return async (path, body) => {
+		const response = await fetch(`${baseUrl}/v1/customer-sessions/${sessionId}/${path}`, {
+			credentials: "omit",
+			redirect: "error",
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+				...(body ? { "Content-Type": "application/json" } : {}),
+			},
+			...(body ? { method: "POST", body: JSON.stringify(body) } : {}),
+		});
+		if (!response.ok) throw Error("Refresh your statement or sign in again.");
+		return response.json();
+	};
+}
+function section(title, rows, empty) {
+	const group = document.createElement("section"),
+		heading = document.createElement("h2"),
+		list = document.createElement("dl");
+	heading.textContent = title;
+	for (const [name, value] of rows) {
+		const row = document.createElement("div"),
+			label = document.createElement("dt"),
+			amount = document.createElement("dd");
+		label.textContent = name;
+		amount.textContent = value;
+		row.append(label, amount);
+		list.append(row);
+	}
+	group.append(heading);
+	if (rows.length) group.append(list);
+	else {
+		const hint = document.createElement("small");
+		hint.textContent = empty;
+		group.append(hint);
+	}
+	sections.append(group);
+}
+function textNode(tag, text) {
+	const node = document.createElement(tag);
+	node.textContent = text;
+	return node;
+}
+function money(n, currency) {
+	if (n === null || !currency) return "Available at checkout";
+	const format = new Intl.NumberFormat(undefined, { style: "currency", currency });
+	return format.format(n / 10 ** format.resolvedOptions().maximumFractionDigits);
+}
+function cadence(unit, count) {
+	return !unit ? "" : count === 1 ? ` / ${unit}` : ` / ${count} ${unit}s`;
+}
+const reasons = {
+	meter_limit_conflict: "An add-on uses a different usage limit scope. Contact support.",
+	multiple_subscriptions: "Contact support to choose a subscription.",
+	externally_managed: "Manage this subscription with your original provider.",
+	pending_change: "Another plan change is pending.",
+	schedule_managed: "A schedule controls this subscription.",
+	subscription_unavailable: "Resolve the current subscription status first.",
+	provider_unavailable: "Online previews are temporarily unavailable.",
+	currency_unavailable: "Unavailable in your billing currency.",
+	price_unavailable: "Online pricing is unavailable.",
+	period_missing: "The renewal date is unavailable.",
+};
+async function checkout(action, fields = {}) {
+	const response = await fetch("/checkout", {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ action, ...fields }),
+		redirect: "error",
+	});
+	if (response.status === 403 && action === "status") return null;
+	if (!response.ok) throw Error("Checkout unavailable");
+	return response.json();
+}
+function checkoutPanel(order) {
+	const panel = document.createElement("section");
+	panel.setAttribute("aria-live", "polite");
+	panel.append(textNode("h2", order.planKey + " subscription"));
+	const descriptions = {
+		open: "Checkout is open until " + new Date(order.expiresAt).toLocaleString() + ".",
+		processing: "Verifying payment and access. Please do not pay again.",
+		creating: "Preparing Stripe Checkout…",
+		activated: "Your subscription was activated.",
+		expired: "Checkout expired. Review your plan to start again.",
+		failed: "Checkout could not be completed. Review your plan to retry.",
+		requires_review: "Contact billing support about this purchase. Please do not pay again.",
+	};
+	panel.append(textNode("p", descriptions[order.status]));
+	for (const action of order.status === "open"
+		? order.canResume
+			? ["resume", "expire"]
+			: ["expire"]
+		: []) {
+		const button = textNode("button", action === "resume" ? "Resume checkout" : "Close checkout");
+		button.type = "button";
+		button.onclick = async () => {
+			const current = generation;
+			button.disabled = true;
+			try {
+				const { checkout: next } = await checkout(action, { id: order.id });
+				if (current !== generation || !button.isConnected) return;
+				if (next.url && action === "resume") location.assign(next.url);
+				else await load();
+			} catch {
+				if (current !== generation) return;
+				notice.textContent = "Refresh to check your purchase before trying again.";
+			} finally {
+				button.disabled = false;
+			}
+		};
+		panel.append(button);
+	}
+	sections.append(panel);
+}
+function comparison(data, canBuy) {
+	const panel = document.createElement("section");
+	panel.className = "comparison";
+	panel.append(textNode("h2", "Compare plans"));
+	sections.append(panel);
+	if (!data) {
+		panel.append(textNode("small", "Pricing is unavailable. Refresh to try again."));
+		return;
+	}
+	if (data.externallyManaged) panel.append(textNode("small", reasons.externally_managed));
+	if (!data.plans.length) {
+		panel.append(textNode("small", "No plans to compare."));
+		return;
+	}
+	const grid = document.createElement("div");
+	grid.className = "offers";
+	panel.append(grid);
+	for (const plan of data.plans) {
+		const card = document.createElement("form");
+		grid.append(card);
+		card.className = plan.current ? "offer current" : "offer";
+		card.append(textNode("h3", plan.name));
+		if (plan.current) card.append(textNode("span", "Current plan"));
+		if (plan.scheduledAt) card.append(textNode("span", `Scheduled for ${date(plan.scheduledAt)}`));
+		const inputs = new Map();
+		for (const line of plan.prices) {
+			const license = line.kind === "licensed";
+			const price =
+				line.unitAmountMinor === null
+					? "Tiered pricing"
+					: money(line.unitAmountMinor, plan.currency);
+			card.append(
+				textNode(
+					"p",
+					price + (license ? " per seat" : "") + cadence(line.interval, line.intervalCount),
+				),
+			);
+			if (license && plan.action !== "none") {
+				const label = textNode("label", line.featureKey.replaceAll("_", " "));
+				const input = document.createElement("input");
+				input.type = "number";
+				input.required = true;
+				input.min = String(line.minimumQuantity);
+				input.max = String(line.maximumQuantity ?? 2147483647);
+				input.value = input.min;
+				inputs.set(line.featureKey, input);
+				label.append(input);
+				card.append(label);
+			}
+		}
+		if (plan.metered) card.append(textNode("small", "Metered usage billed separately."));
+		if (plan.trialAvailable)
+			card.append(
+				textNode(
+					"small",
+					`${plan.trialDays}-day trial${plan.trialRequiresPaymentMethod ? " · Card required" : ""}`,
+				),
+			);
+		if (plan.action === "none") {
+			if (!plan.current && !plan.scheduledAt && plan.reason && plan.reason !== "externally_managed")
+				card.append(textNode("small", reasons[plan.reason]));
+			continue;
+		}
+		const button = textNode(
+			"button",
+			plan.action === "activate" ? "Preview subscription" : `Preview ${plan.action}`,
+		);
+		const output = document.createElement("output");
+		output.setAttribute("aria-live", "polite");
+		card.append(button, output);
+		let attempt = 0;
+		card.oninput = () => {
+			attempt++;
+			output.replaceChildren();
+			button.disabled = false;
+		};
+		card.onsubmit = async (event) => {
+			event.preventDefault();
+			const selected = ++attempt;
+			const quantities = Object.fromEntries(
+				[...inputs].map(([key, input]) => [key, input.valueAsNumber]),
+			);
+			button.disabled = true;
+			output.textContent = "Calculating…";
+			try {
+				const read = await session();
+				const { data: q } = await read("plans/preview", {
+					planKey: plan.planKey,
+					version: plan.version,
+					quantities,
+				});
+				if (selected !== attempt || !card.isConnected) return;
+				output.replaceChildren(
+					textNode(
+						"b",
+						q.checkoutEligible && canBuy
+							? "Starts after Stripe confirmation"
+							: q.effectiveMode === "period_end"
+								? `Starts ${date(q.effectiveAt)}`
+								: "Starts immediately",
+					),
+				);
+				output.append(
+					textNode(
+						"p",
+						q.dueNowMinor === null
+							? "Due today unavailable"
+							: `Due today · ${money(q.dueNowMinor, q.currency)}`,
+					),
+				);
+				if (q.prorationMinor !== null)
+					output.append(
+						textNode(
+							"p",
+							`${q.prorationMinor < 0 ? "Prorated credit" : "Proration"} · ${money(Math.abs(q.prorationMinor), q.currency)}${q.prorationBehavior === "create_prorations" ? " on invoice" : ""}`,
+						),
+					);
+				output.append(
+					textNode(
+						"p",
+						`Recurring · ${money(q.recurringMinor, q.currency)}${cadence(q.interval, q.intervalCount)}`,
+					),
+					textNode("small", "Estimate only. No changes were made."),
+				);
+				if (canBuy && q.checkoutEligible) {
+					const key = crypto.randomUUID();
+					if (q.trialDays)
+						output.append(
+							textNode(
+								"p",
+								q.trialDays +
+									" days free. " +
+									(plan.trialRequiresPaymentMethod
+										? "Card required. "
+										: "Card optional. Without a payment method the subscription will " +
+											plan.trialEndBehavior +
+											". ") +
+									"Billing starts after the trial with a payment method.",
+							),
+						);
+					output.append(
+						textNode("p", "Stripe shows the final total including applicable taxes and credits."),
+					);
+					const proceed = textNode("button", "Continue to Stripe");
+					proceed.type = "button";
+					proceed.onclick = async () => {
+						const current = generation;
+						proceed.disabled = true;
+						button.disabled = true;
+						for (const field of inputs.values()) field.disabled = true;
+						try {
+							const { checkout: order } = await checkout("start", {
+								key,
+								planKey: plan.planKey,
+								version: plan.version,
+								quantities,
+								reviewFingerprint: q.reviewFingerprint,
+							});
+							if (current !== generation || !card.isConnected) return;
+							if (order.url) location.assign(order.url);
+							else await load();
+						} catch {
+							if (current !== generation) return;
+							await load();
+							if (generation !== current + 1) return;
+							notice.textContent =
+								"Check your pending purchase or refresh the offer before trying again.";
+						}
+					};
+					output.append(proceed);
+				}
+			} catch {
+				if (selected === attempt)
+					output.textContent = "Preview unavailable. Refresh your plans and try again.";
+			} finally {
+				if (selected === attempt) button.disabled = false;
+			}
+		};
+	}
+}
+async function load() {
+	const current = ++generation;
+	try {
+		const read = await session();
+		// Fetch the statement after observing activation so its balances include the purchase.
+		const status = await checkout("status").catch(() => undefined);
+		if (current !== generation) return;
+		if (status === undefined) {
+			notice.textContent = "Could not check your purchase. Retrying shortly.";
+			setTimeout(() => {
+				if (generation === current) load();
+			}, 4000);
+			return;
+		}
+		const [{ data: summary }, { data: invoices }, { data: events }, offers] = await Promise.all([
+			read("summary"),
+			read("invoices?limit=5"),
+			read("usage/events?limit=10"),
+			read("plans").catch(() => null),
+		]);
+		if (current !== generation) return;
+		notice.textContent = "";
+		login.hidden = true;
+		el("logout").hidden = el("statement").hidden = false;
+		el("date").textContent = `Updated ${date(summary.generatedAt)}`;
+		sections.replaceChildren();
+		section(
+			"Subscriptions",
+			summary.subscriptions.map((s) => [
+				s.planKey ?? "Plan",
+				s.status +
+					(s.currentPeriodEnd
+						? ` · ${s.cancelAtPeriodEnd ? "ends" : "period ends"} ${date(s.currentPeriodEnd)}`
+						: ""),
+			]),
+			"No subscriptions yet.",
+		);
+		const pending = status?.checkout;
+		if (pending) checkoutPanel(pending);
+		if (!pending || ["activated", "expired", "failed"].includes(pending.status))
+			comparison(offers?.data, !!status);
+		if (["creating", "processing", "open"].includes(pending?.status)) {
+			setTimeout(
+				() => {
+					if (generation === current) load();
+				},
+				pending.status === "open" ? 15000 : 4000,
+			);
+		}
+
+		section(
+			"Balances",
+			summary.balances.map((b) => [
+				b.featureKey,
+				b.unlimited ? "Unlimited" : `${b.available} ${b.unit} available · ${b.held} held`,
+			]),
+			"No metered allowances.",
+		);
+		section(
+			"Entitlements",
+			summary.entitlements.map((e) => [e.key, e.active ? "Active" : "Inactive"]),
+			"No entitlements.",
+		);
+		section(
+			"Recent usage",
+			events.map((e) => [
+				`${date(e.recordedAt)} · ${e.featureKey}`,
+				`${e.quantity} ${e.featureUnit}`,
+			]),
+			"No usage recorded in the last 30 days.",
+		);
+		section(
+			"Recent invoices",
+			invoices.map((i) => [
+				i.number ?? date(i.createdAt),
+				`${i.status} · ${i.totalMinor ?? i.amountPaidMinor} ${i.currency.toUpperCase()} minor units`,
+			]),
+			"No invoices yet.",
+		);
+	} catch {
+		if (current !== generation) return;
+		clear();
+		notice.textContent = "Sign in to see your billing statement.";
+	}
+}
+login.onsubmit = async (event) => {
+	event.preventDefault();
+	const password = el("password").value;
+	login.reset();
+	try {
+		const res = await post("/login", { "x-demo-password": password });
+		if (!res.ok) throw Error();
+		await load();
+	} catch {
+		notice.textContent = "Could not sign in. Check your demo password and connection.";
+	}
+};
+el("check").onsubmit = async (event) => {
+	event.preventDefault();
+	const current = generation;
+	try {
+		const read = await session();
+		const result = await read("usage/check", {
+			featureId: el("feature").value,
+			value: el("units").value || undefined,
+		});
+		if (current === generation)
+			el("verdict").textContent = result.data.allowed
+				? "Available now. No credit was spent."
+				: "Unavailable now. No credit was spent.";
+	} catch {
+		if (current === generation)
+			el("verdict").textContent = "Check the feature ID and refresh your statement.";
+	}
+};
+el("reload").onclick = load;
+el("logout").onclick = async () => {
+	try {
+		const result = await post("/logout");
+		if (!result.ok && result.status !== 401) throw Error();
+		clear();
+		notice.textContent = "Signed out.";
+	} catch {
+		notice.textContent = "Could not sign out. Try again.";
+	}
+};
+load();

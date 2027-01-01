@@ -1,4 +1,5 @@
 import { analytics } from "./analytics.js";
+import { billing } from "./billing.js";
 import { contactBody, directory, editBody, entityMethods, profileResult } from "./customers.js";
 import { invalid } from "./errors.js";
 import { commercial, publicPricing } from "./pricing.js";
@@ -263,6 +264,7 @@ export function createQuotum(options: QuotumOptions): Quotum {
 			const path = `/v1/billing-accounts/${segment(id)}`;
 			return Object.freeze({
 				...usage(id, null),
+				...billing(transport, id, path),
 				usage: analytics(transport, path),
 				commercial: commercial(transport, id, path),
 				schedules: schedules(transport, path),

@@ -162,5 +162,19 @@
   "putV1BillingAccountsByBillingAccountIdAutoTopup": "account.autoTopup.set",
   "putV1BillingAccountsByBillingAccountIdControls": "account.controls.set",
   "putV1BillingAccountsReferralCodes": "account.referrals.code",
-  "putV1CustomerInvoicePreferences": "operator.account.invoices.setPreferences"
+  "putV1CustomerInvoicePreferences": "operator.account.invoices.setPreferences",
+  "listAccountPlans": "account.plans.list",
+  "previewAccountPlan": "account.plans.preview",
+  "createCustomerSession": "account.sessions.create",
+  "refreshCustomerSession": "account.sessions.refresh",
+  "revokeCustomerSession": "account.sessions.revoke",
+  "startPlanCheckout": "account.planCheckouts.start",
+  "getPlanCheckout": "account.planCheckouts.get",
+  "resumePlanCheckout": "account.planCheckouts.resume",
+  "expirePlanCheckout": "account.planCheckouts.expire",
+  "currentPlanCheckout": "account.planCheckouts.current",
+  "setPlanCheckoutPermission": "operator.catalog.setCheckoutPermission",
+  "listPlanCheckoutPermissions": "operator.catalog.listCheckoutPermissions",
+  "inspectPlanCheckout": "operator.account.planCheckouts.inspect",
+  "reconcilePlanCheckout": "operator.account.planCheckouts.reconcile"
 }

@@ -192,7 +192,57 @@ export interface UsageSeriesInput extends AnalyticsFilters {
 export interface UsageEventsInput extends AnalyticsFilters {
 	operation?: UsageEvent["operation"];
 }
+export type CustomerSession = Data<operations["createCustomerSession"]>;
+export type SessionInput = Body<"createCustomerSession">;
+export type BillingSummary = Data<
+	operations["getV1BillingAccountsByBillingAccountIdBillingSummary"]
+>;
+export type Entitlements = Data<operations["getV1BillingAccountsByBillingAccountIdEntitlements"]>;
+export type FeatureBalance = Data<
+	operations["getV1BillingAccountsByBillingAccountIdBalancesByFeatureKey"]
+>;
+type ListInvoices = operations["getV1BillingAccountsByBillingAccountIdInvoices"];
+export type InvoicePage = { items: Data<ListInvoices>; nextCursor: string | null };
+export type InvoiceFilters = NonNullable<ListInvoices["parameters"]["query"]>;
+export type AccountPlans = Data<operations["listAccountPlans"]>;
+export type PlanPreview = Data<operations["previewAccountPlan"]>;
+export type PlanPreviewInput = Body<"previewAccountPlan">;
+export type PlanFilters = Pick<PlanPreviewInput, "currency" | "includePrivatePlans">;
+export type PlanCheckout = Data<operations["getPlanCheckout"]>;
+export type PlanCheckoutInput = Body<"startPlanCheckout">;
 export interface AccountHandle extends UsageHandle {
+	readonly planCheckouts: {
+		start(
+			input: PlanCheckoutInput,
+			actor: string,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<PlanCheckout>;
+		current(actor: string, options?: RequestOptions): Promise<PlanCheckout | null>;
+		get(id: string, actor: string, options?: RequestOptions): Promise<PlanCheckout>;
+		resume(id: string, actor: string, options?: RequestOptions): Promise<PlanCheckout>;
+		expire(id: string, actor: string, options?: RequestOptions): Promise<PlanCheckout>;
+	};
+	readonly plans: {
+		list(filters?: PlanFilters, options?: RequestOptions): Promise<AccountPlans>;
+		preview(input: PlanPreviewInput, options?: RequestOptions): Promise<PlanPreview>;
+	};
+	readonly sessions: {
+		create(input: SessionInput, options?: RequestOptions): Promise<CustomerSession>;
+		refresh(
+			sessionId: string,
+			refreshToken: string,
+			options?: RequestOptions,
+		): Promise<CustomerSession>;
+		revoke(sessionId: string, options?: RequestOptions): Promise<{ revoked: true }>;
+	};
+	billingSummary(options?: RequestOptions): Promise<BillingSummary>;
+	entitlements(options?: RequestOptions): Promise<Entitlements>;
+	readonly balances: { get(featureKey: string, options?: RequestOptions): Promise<FeatureBalance> };
+	readonly invoices: {
+		list(filters?: InvoiceFilters, options?: RequestOptions): Promise<InvoicePage>;
+	};
+
 	readonly usage: {
 		series(input?: UsageSeriesInput, options?: RequestOptions): Promise<UsageSeriesPage>;
 		listEvents(input?: UsageEventsInput, options?: RequestOptions): Promise<UsageEventPage>;
