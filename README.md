@@ -17,7 +17,8 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-The `0.1.0-rc.10` source candidate targets Quotum API v0.54.0 for renewal controls.
+The `0.1.0-rc.11` source candidate targets Quotum API v0.55.0 for account card updates.
+SDK `0.1.0-rc.10` and Quotum API v0.54.0 added renewal controls, seats and purchases.
 SDK `0.1.0-rc.9` and Quotum API v0.53.0 added self-service plan changes.
 API v0.52.0 added first checkout. Quotum v0.51.0 added
 plan comparisons and estimates.
@@ -138,6 +139,35 @@ already have completed. Wait for `activated` before refreshing access or
 balances. Direct `requires_review` to support and avoid starting a replacement.
 A full refund before fulfillment closes a credit pack without granting credits.
 A later refund can change the balance even if the receipt says `activated`.
+
+## Update an account card
+
+Enable **Plans → Customer billing → Card updates** and use a full backend
+credential. Check the signed-in user's billing role and account membership
+on each request. Use the same opaque actor ID throughout.
+
+```ts
+const cards = account.paymentMethods;
+const summary = await cards.summary(managerId);
+const review = await cards.preview({ currency: "usd" }, managerId);
+// Show the current card, overrides and future-charge terms before consent.
+const { currency, reviewFingerprint } = review;
+const setup = await cards.confirm({ currency, reviewFingerprint }, managerId, operationKey);
+```
+
+`hasDefault` with a null `card` denotes a different payment method.
+Show each subscription in `overrides` and flag any additional ones counted
+by `overrideCount`. They keep their separate payment methods.
+Redirect the initiating manager to `setup.url` if present. Keep the URL
+out of logs and storage. Confirm within ten minutes and reuse the exact
+body and key for a retry. Refresh the review if terms changed.
+
+Use `cards.current(managerId)` to find pending work and
+`cards.get(setup.id, managerId)` to check status. Only offer
+`cards.resume(setup.id, managerId)` when `canResume` is true. Wait for
+`completed` and reload the summary even if the return URL claims success.
+This updates the Stripe account default for future charges. Outstanding
+invoices need a separate payment.
 
 ## Cancel or resume renewal
 
@@ -319,7 +349,7 @@ npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting
-`quotumapp-sdk-0.1.0-rc.10.tgz` archive in the backend.
+`quotumapp-sdk-0.1.0-rc.11.tgz` archive in the backend.
 
 ## Upgrading from rc.0 or rc.1
 
@@ -562,8 +592,8 @@ bun run quality
 bun run build
 bun run api:check
 bun run pack:preview
-bun run test:packed ./quotumapp-sdk-0.1.0-rc.10.tgz --node-lts
-bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.10.tgz
+bun run test:packed ./quotumapp-sdk-0.1.0-rc.11.tgz --node-lts
+bun run test:http /path/to/quotum-api ./quotumapp-sdk-0.1.0-rc.11.tgz
 ```
 
 Builds use the committed types and work offline. Contract updates are deliberate:

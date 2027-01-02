@@ -353,6 +353,37 @@ lane("packed public SDK over real HTTP", () => {
   } finally { fixture=previous; }
  });
 
+ it("verifies the customer default and resumes a manager's setup through the packed SDK",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  const name="migration-stripe",customer="cus_"+name;
+  await linkStripeCustomer(context.sql,name);
+  const methods=quotum.account(name).paymentMethods;
+  const previous=fixture;
+  try {
+   fixture=createIntegrationApp(context);
+   await expect(methods.summary("manager")).rejects.toMatchObject({code:"BUYER_BILLING_DISABLED"});
+   await context.repository.buyerBilling.scope(integrationProjectContext()).setPermission({action:"payment_methods",enabled:true},"publisher");
+   Object.assign(fixture.stripe.client,{
+    async retrieveBillingCustomer(id){return {id,livemode:true,invoice_settings:{default_payment_method:null}};},
+    async listCustomerSubscriptions(){return [{id:"sub_migrate_stripe",customer,status:"active",default_source:"legacy",livemode:true}];}
+   });
+   expect(await methods.summary("manager")).toMatchObject({card:null,hasDefault:false,overrideCount:1});
+   const {currency,reviewFingerprint}=await methods.preview({currency:"usd"},"manager");
+   const body={currency,reviewFingerprint};
+   const receipt=await methods.confirm(body,"manager","card-1");
+   expect(receipt.status).toBe("awaiting_customer");
+   expect(receipt.url.startsWith("https://")).toBe(true);
+   expect(await methods.confirm(body,"manager","card-1")).toEqual(receipt);
+   expect(await methods.current("other")).toBeNull();
+   expect(await methods.current("manager")).toEqual({...receipt,url:null});
+   expect(await methods.get(receipt.id,"manager")).toEqual({...receipt,url:null});
+   expect((await methods.resume(receipt.id,"manager")).url).toBe(receipt.url);
+   expect(fixture.stripe.checkoutSessionParams).toHaveLength(1);
+  } finally { fixture=previous; }
+ });
+
  it("pins the buyer, credit pack and paid receipt across retries through the packed SDK",async()=>{
   await resetAndSeedIntegrationData(context.sql);
   await seedPhase3ControlCatalog(context.sql);

@@ -26,6 +26,16 @@ const buyer = "sandbox-buyer";
 // This server has exactly one configured account and buyer. Keep their last
 // confirmation ID across logins, never the hosted payment link.
 const changeIds = new Map();
+const billingManager = process.env.DEMO_BILLING_MANAGER === "true";
+const canUpdateCard = process.env.DEMO_ALLOW_PAYMENT_METHODS === "true";
+const cardCurrency = process.env.DEMO_BILLING_CURRENCY ?? "usd";
+let cardUpdateId;
+
+function managerMay(login, enabled) {
+	// Replace with a fresh membership and billing-role check for this account on every request.
+	return billingManager && enabled && Date.parse(login.pair.expiresAt) > Date.now();
+}
+
 let purchaseId;
 const canPurchase = process.env.DEMO_ALLOW_PURCHASES === "true";
 
@@ -106,6 +116,66 @@ const server = createServer(
 				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
 				return end(200);
 			}
+			if (req.url === "/payment-method") {
+				if (!managerMay(login, canUpdateCard)) return end(403);
+				const request = await readAction(req);
+				const { action, id } = request;
+				if (!action || Object.keys(request).some((k) => k !== "action" && k !== "id"))
+					return end(400);
+				const methods = account.paymentMethods;
+				function respond(data) {
+					if (logins.get(sid) !== login || !managerMay(login, canUpdateCard)) return end(403);
+					return end(200, data);
+				}
+				try {
+					if (action === "status") {
+						const prior = cardUpdateId;
+						let receipt = await methods.current(buyer);
+						if (!receipt && prior) {
+							try {
+								receipt = await methods.get(prior, buyer);
+							} catch (error) {
+								if (error.status !== 404) throw error;
+							}
+						}
+						const summary = await methods.summary(buyer);
+						if (prior !== cardUpdateId) return end(409);
+						cardUpdateId = receipt?.id;
+						return respond({ summary, receipt });
+					}
+					if (action === "preview") {
+						const { currency, reviewFingerprint, ...summary } = await methods.preview(
+							{ currency: cardCurrency },
+							buyer,
+						);
+						const reviewId = randomBytes(16).toString("hex");
+						login.cardReview = {
+							id: reviewId,
+							currency,
+							reviewFingerprint,
+							until: Date.now() + 600000,
+						};
+						return respond({ summary, id: reviewId });
+					}
+					if (typeof id !== "string" || !id) return end(400);
+					if (action === "confirm") {
+						const review = login.cardReview;
+						if (!review || id !== review.id || Date.now() >= review.until) return end(409);
+						const { currency, reviewFingerprint } = review;
+						// Keep the same backend key on a network retry. Never save the Stripe URL.
+						const receipt = await methods.confirm({ currency, reviewFingerprint }, buyer, id);
+						cardUpdateId = receipt.id;
+						return respond(receipt);
+					}
+					if (action === "resume" && id === cardUpdateId)
+						return respond(await methods.resume(id, buyer));
+					return end(400);
+				} catch (error) {
+					if (error.code === "BUYER_BILLING_DISABLED") return end(403);
+					return end(error.status === 409 ? 409 : 502);
+				}
+			}
+
 			if (req.url === "/purchase") {
 				if (!canPurchase || Date.parse(login.pair.expiresAt) <= Date.now()) return end(403);
 				const { action, id, kind, key, version, operationKey } = await readAction(req);

@@ -217,5 +217,13 @@
   "inspectPurchase": "operator.account.purchases.inspect",
   "reconcilePurchase": "operator.account.purchases.reconcile",
   "listPurchasePermissions": "operator.catalog.listPurchasePermissions",
-  "setPurchasePermission": "operator.catalog.setPurchasePermission"
+  "setPurchasePermission": "operator.catalog.setPurchasePermission",
+  "getPaymentMethodSummary": "account.paymentMethods.summary",
+  "previewPaymentMethodUpdate": "account.paymentMethods.preview",
+  "confirmPaymentMethodUpdate": "account.paymentMethods.confirm",
+  "currentPaymentMethodUpdate": "account.paymentMethods.current",
+  "getPaymentMethodUpdate": "account.paymentMethods.get",
+  "resumePaymentMethodUpdate": "account.paymentMethods.resume",
+  "listBuyerBillingPermissions": "operator.catalog.listBuyerBillingPermissions",
+  "setBuyerBillingPermission": "operator.catalog.setBuyerBillingPermission"
 }
