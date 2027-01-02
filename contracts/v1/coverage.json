@@ -193,6 +193,22 @@
   },
   {
     "method": "GET",
+    "path": "/v1/admin/catalog/customer-billing",
+    "operationId": "listBuyerBillingPermissions",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.listBuyerBillingPermissions"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/admin/catalog/customer-billing",
+    "operationId": "setBuyerBillingPermission",
+    "client": "operator",
+    "status": "planned",
+    "methodName": "operator.catalog.setBuyerBillingPermission"
+  },
+  {
+    "method": "GET",
     "path": "/v1/admin/catalog/plan-changes",
     "operationId": "listPlanChangePermissions",
     "client": "operator",
@@ -1110,6 +1126,54 @@
     "client": "application",
     "status": "planned",
     "methodName": "account.licenses.listPools"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/payment-methods",
+    "operationId": "getPaymentMethodSummary",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.paymentMethods.summary"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/payment-methods",
+    "operationId": "confirmPaymentMethodUpdate",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.paymentMethods.confirm"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/payment-methods/{setupId}",
+    "operationId": "getPaymentMethodUpdate",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.paymentMethods.get"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/payment-methods/{setupId}/resume",
+    "operationId": "resumePaymentMethodUpdate",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.paymentMethods.resume"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/billing-accounts/{billingAccountId}/payment-methods/current",
+    "operationId": "currentPaymentMethodUpdate",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.paymentMethods.current"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/payment-methods/preview",
+    "operationId": "previewPaymentMethodUpdate",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.paymentMethods.preview"
   },
   {
     "method": "GET",

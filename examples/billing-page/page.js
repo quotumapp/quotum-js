@@ -195,6 +195,129 @@ function changePanel(change) {
 	if (change.canUndo) changeAction(panel, "Undo downgrade", "undo", change.id);
 	sections.append(panel);
 }
+function paymentMethodPanel(state, existing) {
+	if (state === null) {
+		existing?.remove();
+		return;
+	}
+	const panel = existing ?? document.createElement("section");
+	const content = document.createElement("div");
+	content.className = "billing-actions";
+	content.setAttribute("aria-live", "polite");
+	panel.replaceChildren(textNode("h2", "Payment method"), content);
+	if (!existing) sections.append(panel);
+	if (state === undefined) {
+		content.append(textNode("p", "Card details are unavailable. Refresh to try again."));
+		return;
+	}
+	function method(summary) {
+		const { card, overrides, overrideCount, hasDefault } = summary;
+		content.append(
+			textNode(
+				"strong",
+				card
+					? `${card.brand.toUpperCase()} •••• ${card.last4}`
+					: hasDefault
+						? "Other default payment method"
+						: "No default card",
+			),
+		);
+		if (card)
+			content.append(
+				textNode("small", `Expires ${String(card.expMonth).padStart(2, "0")}/${card.expYear}`),
+			);
+		if (overrideCount) {
+			const plans = overrides.map((s) => s.planKey);
+			const other = overrideCount - plans.length;
+			if (other > 0) plans.push(`${other} other ${other === 1 ? "subscription" : "subscriptions"}`);
+			content.append(
+				textNode(
+					"p",
+					`Separate payment method · ${plans.join(", ")}. Changing the account card leaves these subscriptions unchanged.`,
+				),
+			);
+		}
+	}
+	function control(label, action, id) {
+		const button = textNode("button", label);
+		button.type = "button";
+		content.append(button);
+		button.onclick = async () => {
+			const current = ++generation;
+			content.inert = true;
+			try {
+				const result = await billingRequest("/payment-method", action, { id });
+				if (generation !== current) return;
+				if (action === "preview") {
+					content.replaceChildren(textNode("h3", "Review account card change"));
+					method(result.summary);
+					content.append(
+						textNode(
+							"p",
+							"Stripe will save your new default card for future charges. This step does not pay an outstanding invoice.",
+						),
+					);
+					control("Continue to Stripe", "confirm", result.id);
+					const back = textNode("button", "Cancel");
+					back.className = "secondary";
+					back.type = "button";
+					back.onclick = load;
+					content.append(back);
+					content.querySelector("h3").tabIndex = -1;
+					content.inert = false;
+					content.querySelector("h3").focus();
+				} else if (result.url) {
+					location.assign(result.url);
+				} else await load();
+			} catch {
+				if (current === generation) {
+					content.inert = false;
+					content.replaceChildren(
+						textNode("p", "Refresh to check your card and any pending setup before trying again."),
+					);
+				}
+			}
+		};
+	}
+	method(state.summary);
+	const receipt = state.receipt;
+	if (receipt) {
+		const messages = {
+			creating: "Preparing a secure Stripe setup link.",
+			awaiting_customer: receipt.canResume
+				? `Card setup is open until ${date(receipt.expiresAt)}.`
+				: "Checking whether the setup link expired.",
+			applying_default: "Verifying the new card with Stripe.",
+			needs_attention: "Contact billing support to check the pending setup.",
+			expired: "The setup link expired.",
+			completed: "Card setup completed.",
+		};
+		content.append(textNode("p", messages[receipt.status]));
+		if (receipt.canResume) control("Resume card setup", "resume", receipt.id);
+		if (["creating", "awaiting_customer", "applying_default"].includes(receipt.status)) {
+			// Only read the saved receipt until something changes. A return URL is never proof.
+			async function poll() {
+				if (!content.isConnected || content.inert) return;
+				try {
+					const next = await billingRequest("/payment-method", "poll", { id: receipt.id });
+					if (!content.isConnected || content.inert) return;
+					if (next.status !== receipt.status || next.canResume !== receipt.canResume) {
+						const state = await billingRequest("/payment-method", "status");
+						if (content.isConnected && !content.inert) paymentMethodPanel(state, panel);
+						return;
+					}
+					setTimeout(poll, 4000);
+				} catch {
+					if (content.isConnected && !content.inert) paymentMethodPanel(undefined, panel);
+				}
+			}
+			setTimeout(poll, 4000);
+		}
+		if (!["expired", "completed"].includes(receipt.status)) return;
+	}
+	control(state.summary.hasDefault ? "Update card" : "Add card", "preview");
+}
+
 function purchaseDetails(offer) {
 	const details = document.createElement("div");
 	const credits = offer.credits;
@@ -760,7 +883,8 @@ async function load() {
 	try {
 		const read = await session();
 		// Fetch the statement after observing activation so its balances include the purchase.
-		const [purchases, renewals, status, changes, seats] = await Promise.all([
+		const [cardState, purchases, renewals, status, changes, seats] = await Promise.all([
+			billingRequest("/payment-method", "status").catch(() => undefined),
 			billingRequest("/purchase", "status").catch(() => undefined),
 			billingRequest("/renewal", "status").catch(() => undefined),
 			checkout("status").catch(() => undefined),
@@ -791,6 +915,7 @@ async function load() {
 			]),
 			"No subscriptions yet.",
 		);
+		paymentMethodPanel(cardState);
 		// Status failures must not hide usage and invoices or allow a second mutation.
 		if ([purchases, renewals, status, changes, seats].includes(undefined)) {
 			notice.textContent = "Could not check billing actions. Retrying shortly.";

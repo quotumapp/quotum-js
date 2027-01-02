@@ -208,6 +208,11 @@ export type AccountPlans = Data<operations["listAccountPlans"]>;
 export type PlanPreview = Data<operations["previewAccountPlan"]>;
 export type PlanPreviewInput = Body<"previewAccountPlan">;
 export type PlanFilters = Pick<PlanPreviewInput, "currency" | "includePrivatePlans">;
+export type PaymentMethodSummary = Data<operations["getPaymentMethodSummary"]>;
+export type PaymentMethodReview = Data<operations["previewPaymentMethodUpdate"]>;
+export type PaymentMethodUpdate = Data<operations["getPaymentMethodUpdate"]>;
+export type PaymentMethodInput = Body<"previewPaymentMethodUpdate">;
+export type PaymentMethodConfirmation = Body<"confirmPaymentMethodUpdate">;
 export type Purchase = Data<operations["getPurchase"]>;
 export type PurchaseInput = Body<"previewPurchase">;
 export type PurchaseOffer = Data<operations["listPurchaseOptions"]>[number];
@@ -223,6 +228,24 @@ export type PlanChangeInput = Body<"previewPlanChange">;
 export type PlanCheckout = Data<operations["getPlanCheckout"]>;
 export type PlanCheckoutInput = Body<"startPlanCheckout">;
 export interface AccountHandle extends UsageHandle {
+	/** Trusted application server only. Authorize the billing manager before every call. */
+	readonly paymentMethods: {
+		summary(actor: string, options?: RequestOptions): Promise<PaymentMethodSummary>;
+		preview(
+			input: PaymentMethodInput,
+			actor: string,
+			options?: RequestOptions,
+		): Promise<PaymentMethodReview>;
+		confirm(
+			input: PaymentMethodConfirmation,
+			actor: string,
+			idempotencyKey: string,
+			options?: RequestOptions,
+		): Promise<PaymentMethodUpdate>;
+		current(actor: string, options?: RequestOptions): Promise<PaymentMethodUpdate | null>;
+		get(id: string, actor: string, options?: RequestOptions): Promise<PaymentMethodUpdate>;
+		resume(id: string, actor: string, options?: RequestOptions): Promise<PaymentMethodUpdate>;
+	};
 	readonly purchases: {
 		list(
 			actor: string,

@@ -4,6 +4,22 @@ This local example uses the backend SDK and a plain browser page. It binds to
 `127.0.0.1` and serves one configured sandbox account. The sign-in password and
 in-memory session store are for a single-process demonstration.
 
+## Update the account card
+
+Enable **Plans → Customer billing → Card updates** in sandbox. Set
+`DEMO_BILLING_MANAGER=true` and `DEMO_ALLOW_PAYMENT_METHODS=true` on
+the demo server. `DEMO_BILLING_CURRENCY` defaults to `usd`. Start with
+a known billing account and configure Stripe Checkout to return to
+`/return` on the demo origin. Review the current card and any subscription
+exceptions, then continue to Stripe. Use Stripe test cards only.
+
+The demo keeps the buyer, review and retry key on the server. Returning
+from Stripe reloads the receipt. An unfinished setup offers **Resume card
+setup** across logins. While a setup is pending the example checks the saved
+receipt every four seconds. A completed setup changes the customer default for
+future charges. Existing invoices remain separate. Replace the demo role
+flag with your app's billing-manager authorization for every request.
+
 ## Buy add-ons and credit packs
 
 Set `DEMO_ALLOW_PURCHASES=true` for this single sandbox billing manager.
@@ -55,7 +71,7 @@ Never persist the payment URL.
 
 ## Run locally
 
-Use Node.js 22 or 24, Bun 1.4, and the matching Quotum API v0.54.0 candidate in a sandbox with an
+Use Node.js 22 or 24, Bun 1.4, and the matching Quotum API v0.55.0 in a sandbox with an
 existing billing account. Give the page a trusted certificate with an IP subject
 alternative name for `127.0.0.1`. The API must also use HTTPS and be trusted by Node
 and the browser. For a private development CA, set `NODE_EXTRA_CA_CERTS` to the CA file.

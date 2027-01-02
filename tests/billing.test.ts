@@ -499,3 +499,85 @@ it("pins the offer, actor and quote throughout a self-service credit purchase", 
 		).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
 	}
 });
+
+it("keeps card setup with the initiating manager and rejects unsafe data and unreviewed inputs", async () => {
+	const reviewFingerprint = "a".repeat(64),
+		currency = "usd";
+	const card = { brand: "visa", last4: "4242", expMonth: 3, expYear: 2031 };
+	const summary = {
+		card,
+		hasDefault: true,
+		overrides: [{ subscriptionId: id, planKey: "team" }],
+		overrideCount: 1,
+	};
+	const quote = { ...summary, currency, reviewFingerprint };
+	const url = "https://checkout.stripe.test/session";
+	const receipt = {
+		id,
+		status: "awaiting_customer" as const,
+		canResume: true,
+		url: null,
+		card: null,
+		expiresAt: "2031-02-01T00:00:00Z",
+	};
+	let bad: unknown,
+		calls = 0;
+	const methods = client(async (input, init) => {
+		calls++;
+		const headers = new Headers(init?.headers);
+		expect(headers.get("x-billing-actor")).toBe("manager");
+		const base = "https://api.example.test/v1/billing-accounts/a%2Fb/payment-methods";
+		expect(String(input).startsWith(base)).toBe(true);
+		const suffix = String(input).slice(base.length);
+		if (bad !== undefined) return Response.json({ success: true, data: bad });
+		let data: unknown = receipt;
+		if (!suffix && init?.method === "POST") {
+			expect(JSON.parse(String(init.body))).toEqual({ currency, reviewFingerprint });
+			expect(headers.get("idempotency-key")).toBe("save");
+			data = { ...receipt, url };
+		} else if (!suffix) data = summary;
+		else if (suffix === "/preview") {
+			expect(JSON.parse(String(init?.body))).toEqual({ currency });
+			data = quote;
+		} else if (suffix === "/" + id + "/resume") {
+			expect(init?.method).toBe("POST");
+			data = { ...receipt, url };
+		} else expect(["/current", "/" + id]).toContain(suffix);
+		return Response.json({ success: true, data });
+	}).paymentMethods;
+	expect(() => methods.summary("bad actor")).toThrow();
+	expect(() => methods.preview({ currency: "US" }, "manager")).toThrow();
+	expect(() =>
+		methods.confirm({ currency, reviewFingerprint: "nope" }, "manager", "save"),
+	).toThrow();
+	expect(() => methods.resume("a/b", "manager")).toThrow();
+	expect(calls).toBe(0);
+	expect(await methods.summary("manager")).toEqual(summary);
+	expect(await methods.preview({ currency: "USD" }, "manager")).toEqual(quote);
+	expect(await methods.confirm({ currency, reviewFingerprint }, "manager", "save")).toEqual({
+		...receipt,
+		url,
+	});
+	expect(await methods.current("manager")).toEqual(receipt);
+	expect(await methods.get(id, "manager")).toEqual(receipt);
+	expect((await methods.resume(id, "manager")).url).toBe(url);
+	for (bad of [
+		{ ...summary, url },
+		{ ...summary, card: { ...card, number: "4242" } },
+		{ ...summary, overrideCount: 0 },
+		{ ...summary, card: { ...card, last4: "12345" } },
+	])
+		await expect(methods.summary("manager")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	for (bad of [
+		{ ...receipt, url: "http://unsafe.test" },
+		{ ...receipt, url: "https://buyer@unsafe.test" },
+		{ ...receipt, url, status: "completed" },
+		{ ...receipt, url, canResume: false },
+	]) {
+		await expect(methods.resume(id, "manager")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	}
+	bad = { ...receipt, url };
+	await expect(methods.get(id, "manager")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	bad = null;
+	expect(await methods.current("manager")).toBeNull();
+});

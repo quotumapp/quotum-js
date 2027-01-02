@@ -37,6 +37,8 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | operator.catalogMigrations.publish | operator | planned | `POST /v1/admin/catalog-migrations/publish` |
 | operator.catalog.listBindings | operator | planned | `GET /v1/admin/catalog/bindings` |
 | operator.catalog.adoptBindings | operator | planned | `POST /v1/admin/catalog/bindings/adopt` |
+| operator.catalog.listBuyerBillingPermissions | operator | planned | `GET /v1/admin/catalog/customer-billing` |
+| operator.catalog.setBuyerBillingPermission | operator | planned | `POST /v1/admin/catalog/customer-billing` |
 | operator.catalog.listChangePermissions | operator | planned | `GET /v1/admin/catalog/plan-changes` |
 | operator.catalog.setChangePermission | operator | planned | `POST /v1/admin/catalog/plan-changes` |
 | operator.catalog.preview | operator | planned | `POST /v1/admin/catalog/preview` |
@@ -152,6 +154,12 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.licenses.assign | application | planned | `POST /v1/billing-accounts/{billingAccountId}/license-assignments` |
 | account.licenses.revoke | application | planned | `DELETE /v1/billing-accounts/{billingAccountId}/license-assignments/{assignmentId}` |
 | account.licenses.listPools | application | planned | `GET /v1/billing-accounts/{billingAccountId}/license-pools` |
+| account.paymentMethods.summary | application | preview | `GET /v1/billing-accounts/{billingAccountId}/payment-methods` |
+| account.paymentMethods.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/payment-methods` |
+| account.paymentMethods.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/payment-methods/{setupId}` |
+| account.paymentMethods.resume | application | preview | `POST /v1/billing-accounts/{billingAccountId}/payment-methods/{setupId}/resume` |
+| account.paymentMethods.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/payment-methods/current` |
+| account.paymentMethods.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/payment-methods/preview` |
 | account.paymentSetup.getSession | application | planned | `GET /v1/billing-accounts/{billingAccountId}/payment-setup-sessions/{sessionId}` |
 | account.planChanges.confirm | application | preview | `POST /v1/billing-accounts/{billingAccountId}/plan-changes` |
 | account.planChanges.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/plan-changes/{changeId}` |
