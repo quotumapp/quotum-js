@@ -581,3 +581,88 @@ it("keeps card setup with the initiating manager and rejects unsafe data and unr
 	bad = null;
 	expect(await methods.current("manager")).toBeNull();
 });
+
+it("only exposes explicitly requested invoice PDFs and customer-safe fields", async () => {
+	const row = {
+		id,
+		number: "Q-103",
+		status: "paid",
+		currency: "jpy",
+		amountPaidMinor: 400,
+		totalMinor: 400,
+		amountRemainingMinor: 0,
+		amountDueMinor: 400,
+		createdAt: "2026-03-04T00:00:00.000000Z",
+		paidAt: null,
+		dueAt: null,
+		periodStart: null,
+		periodEnd: null,
+		collectionMethod: "send_invoice",
+	} as const;
+	const detail = {
+		...row,
+		linesTruncated: false,
+		lines: [
+			{
+				description: "Seats",
+				amountMinor: 400,
+				quantity: 4,
+				periodStart: null,
+				periodEnd: null,
+				proration: false,
+			},
+		],
+		canDownloadPdf: true,
+		subtotalMinor: 400,
+		refundedMinor: 0,
+		creditNoteMinor: 0,
+		creditBalanceMinor: null,
+		taxMinor: null,
+		discountMinor: 0,
+	};
+	const page = { items: [row], nextCursor: "next" };
+	const pdf = { url: "https://invoice.stripe.com/i/secure/pdf?s=token" };
+	let override: unknown;
+	const calls: string[] = [];
+	const history = client(async (input, init) => {
+		const path = String(input).split("/self-service/invoices")[1] ?? "";
+		expect(new Headers(init?.headers).get("x-billing-actor")).toBe("manager");
+		calls.push(path);
+		const download = path.endsWith("/pdf");
+		if (download) {
+			expect(init?.method).toBe("POST");
+			expect(JSON.parse(String(init.body))).toEqual({});
+		}
+		return Response.json({
+			success: true,
+			data: override ?? (download ? pdf : path.startsWith("?") ? page : detail),
+		});
+	}).invoices.selfService;
+	expect(() => history.list("not authorized")).toThrow();
+	expect(() => history.list("manager", { limit: 101 })).toThrow();
+	expect(() => history.get("../invoice", "manager")).toThrow();
+	expect(calls).toHaveLength(0);
+	expect(await history.list("manager", { limit: 1, status: "paid", cursor: "abc" })).toEqual(page);
+	expect(await history.get(id, "manager")).toEqual(detail);
+	expect(await history.pdf(id, "manager")).toEqual(pdf);
+	expect(calls).toEqual(["?limit=1&status=paid&cursor=abc", "/" + id, "/" + id + "/pdf"]);
+	for (override of [
+		{ ...detail, hostedInvoiceUrl: pdf.url },
+		{ ...detail, lines: [{ ...detail.lines[0], priceId: "price" }] },
+		{ ...detail, taxMinor: "-1" },
+		{ ...detail, status: "draft" },
+		{ ...detail, id: crypto.randomUUID() },
+	])
+		await expect(history.get(id, "manager")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	for (override of [
+		{ url: "http://invoice.stripe.com/i/secure/pdf" },
+		{ url: "https://invoice.stripe.com.attacker.test/i/secure/pdf" },
+		{ url: "https://invoice.stripe.com/i/secure" },
+		{ ...pdf, metadata: {} },
+	])
+		await expect(history.pdf(id, "manager")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	override = page;
+	await expect(history.list("manager", { status: "open" })).rejects.toMatchObject({
+		code: "PROTOCOL_ERROR",
+	});
+});

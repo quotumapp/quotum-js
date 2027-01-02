@@ -1,3 +1,4 @@
+import { accountBuyerInvoices } from "./buyer-invoices.js";
 import { invalid } from "./errors.js";
 import { accountPaymentMethods } from "./payment-methods.js";
 import { accountPlanChanges, accountSeatChanges } from "./plan-changes.js";
@@ -275,6 +276,7 @@ export function billing(
 			},
 		},
 		invoices: {
+			selfService: accountBuyerInvoices(transport, path),
 			async list(input = {}, options) {
 				knownKeys(input, ["limit", "cursor", "status"]);
 				const limit = input.limit ?? 25;

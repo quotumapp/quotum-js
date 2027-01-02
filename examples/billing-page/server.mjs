@@ -27,6 +27,8 @@ const buyer = "sandbox-buyer";
 // confirmation ID across logins, never the hosted payment link.
 const changeIds = new Map();
 const billingManager = process.env.DEMO_BILLING_MANAGER === "true";
+const canInspectInvoices = process.env.DEMO_ALLOW_INVOICE_HISTORY === "true";
+
 const canUpdateCard = process.env.DEMO_ALLOW_PAYMENT_METHODS === "true";
 const cardCurrency = process.env.DEMO_BILLING_CURRENCY ?? "usd";
 let cardUpdateId;
@@ -116,6 +118,30 @@ const server = createServer(
 				res.setHeader("Set-Cookie", `${cookie}=${cookieFlags}; Max-Age=0`);
 				return end(200);
 			}
+			if (req.url === "/invoice") {
+				if (!managerMay(login, canInspectInvoices)) return end(403);
+				const request = await readAction(req);
+				const { action, id, status, cursor } = request;
+				const history = account.invoices.selfService;
+				const fields = action === "status" ? ["action", "status", "cursor"] : ["action", "id"];
+				if (Object.keys(request).some((k) => !fields.includes(k))) return end(400);
+				function respond(value) {
+					if (logins.get(sid) !== login || !managerMay(login, canInspectInvoices)) return end(403);
+					return end(200, value);
+				}
+				try {
+					if (action === "status")
+						return respond(await history.list(buyer, { limit: 5, status, cursor }));
+					if (!id || typeof id !== "string") return end(400);
+					if (action === "get") return respond(await history.get(id, buyer));
+					if (action === "pdf") return respond(await history.pdf(id, buyer));
+					return end(400);
+				} catch (error) {
+					if (error.code === "BUYER_BILLING_DISABLED") return end(403);
+					return end([400, 404, 409].includes(error.status) ? error.status : 502);
+				}
+			}
+
 			if (req.url === "/payment-method") {
 				if (!managerMay(login, canUpdateCard)) return end(403);
 				const request = await readAction(req);

@@ -247,3 +247,45 @@ input {
 .billing-actions[inert] {
 	opacity: 0.65;
 }
+
+.invoice-history {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.invoice-history select {
+	display: block;
+	width: 100%;
+	margin-top: 8px;
+	color: inherit;
+	background: transparent;
+	font: inherit;
+	border: 1px solid var(--line);
+	padding: 10px;
+}
+.invoice-history button {
+	margin: 4px 8px 4px 0;
+}
+.invoice-history button.secondary,
+.invoice-row {
+	background: transparent;
+	color: inherit;
+}
+.invoice-history .invoice-row {
+	display: block;
+	width: 100%;
+	text-align: left;
+	border: 1px solid var(--line);
+	font-variant-numeric: tabular-nums;
+}
+.invoice-history .invoice-row:hover {
+	background: #e2eee8;
+}
+.invoice-history dl {
+	display: grid;
+	grid-template-columns: 1fr minmax(0, 1.3fr);
+	gap: 8px;
+}
+.invoice-history dd {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}

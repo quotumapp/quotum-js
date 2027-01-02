@@ -140,6 +140,34 @@ balances. Direct `requires_review` to support and avoid starting a replacement.
 A full refund before fulfillment closes a credit pack without granting credits.
 A later refund can change the balance even if the receipt says `activated`.
 
+## Show issued invoices
+
+Enable **Plans → Customer billing → Invoice history** in the project
+environment. Verify the signed-in billing manager and account on your
+server for every call. Use a full backend credential.
+
+```ts
+const invoices = account.invoices.selfService;
+const page = await invoices.list(managerId, { status: "paid", limit: 10 });
+if (page.nextCursor) {
+  await invoices.list(managerId, { status: "paid", limit: 10, cursor: page.nextCursor });
+}
+const detail = await invoices.get(invoiceId, managerId);
+if (detail.canDownloadPdf && requestedByManager) {
+  const { url } = await invoices.pdf(invoiceId, managerId);
+  // Redirect immediately. Never log, persist, prefetch or cache this URL.
+}
+```
+
+Use local invoice UUIDs and the same filter on each page. Supported
+statuses are `open`, `paid`, `void` and `uncollectible`. Treat null amounts
+as unknown. Format minor units in the invoice currency. Preserve provider
+totals and show a warning for `linesTruncated`. Invoice access alone
+permits downloads for paid and void invoices. Get a fresh link on each
+click and handle a changed or unavailable invoice by refreshing.
+Keep the older `GET /invoices/{invoiceId}` merchant response server-side. It
+can include confidential provider references and links.
+
 ## Update an account card
 
 Enable **Plans → Customer billing → Card updates** and use a full backend

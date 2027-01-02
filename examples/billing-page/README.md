@@ -4,6 +4,18 @@ This local example uses the backend SDK and a plain browser page. It binds to
 `127.0.0.1` and serves one configured sandbox account. The sign-in password and
 in-memory session store are for a single-process demonstration.
 
+## View issued invoices
+
+Enable **Plans → Customer billing → Invoice history** in sandbox. Set
+`DEMO_BILLING_MANAGER=true` and `DEMO_ALLOW_INVOICE_HISTORY=true` on
+the demo server. Filter issued invoices by status, page through them and
+inspect line items, credits, taxes and amounts remaining. The demo flags
+incomplete invoices. A PDF click asks the backend to verify and retrieve
+a link for the selected invoice. Keep those links out of logs, caches
+and analytics. Turning this setting off leaves the recent summary.
+Authorize the signed-in manager against the account on every request
+in your own application.
+
 ## Update the account card
 
 Enable **Plans → Customer billing → Card updates** in sandbox. Set
