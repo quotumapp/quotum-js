@@ -6431,6 +6431,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing-accounts/{billingAccountId}/self-service/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/billing-accounts/{billingAccountId}/self-service/invoices
+         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Bearer links require an explicit action and must never be logged or stored.
+         */
+        get: operations["listBuyerInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * GET /v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}
+         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Bearer links require an explicit action and must never be logged or stored.
+         */
+        get: operations["getBuyerInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/pdf
+         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Bearer links require an explicit action and must never be logged or stored.
+         */
+        post: operations["getBuyerInvoicePdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing-accounts/{billingAccountId}/subscription-schedules": {
         parameters: {
             query?: never;
@@ -20749,7 +20809,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods";
+                            action: "payment_methods" | "invoice_history";
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -20792,7 +20852,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action: "payment_methods";
+                    action: "payment_methods" | "invoice_history";
                     enabled: boolean;
                 };
             };
@@ -20809,7 +20869,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods";
+                            action: "payment_methods" | "invoice_history";
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -29841,7 +29901,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods";
+                            action: "payment_methods" | "invoice_history";
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -29878,7 +29938,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action: "payment_methods";
+                    action: "payment_methods" | "invoice_history";
                     enabled: boolean;
                 };
             };
@@ -29899,7 +29959,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods";
+                            action: "payment_methods" | "invoice_history";
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -40013,6 +40073,205 @@ export interface operations {
                             status: "quoted" | "processing" | "payment_required" | "scheduled" | "applied" | "expired" | "cancelled" | "failed" | "requires_review";
                             url: string | null;
                             version: number;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    listBuyerInvoices: {
+        parameters: {
+            query?: {
+                cursor?: components["parameters"]["QueryCursor"];
+                limit?: components["parameters"]["QueryLimit3"];
+                status?: "paid" | "open" | "void" | "uncollectible";
+            };
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                amountDueMinor: number | null;
+                                amountPaidMinor: number | null;
+                                amountRemainingMinor: number | null;
+                                /** @enum {string|null} */
+                                collectionMethod: "charge_automatically" | "send_invoice" | null;
+                                createdAt: string;
+                                currency: string;
+                                dueAt: string | null;
+                                /** Format: uuid */
+                                id: string;
+                                number: string | null;
+                                paidAt: string | null;
+                                periodEnd: string | null;
+                                periodStart: string | null;
+                                /** @enum {string} */
+                                status: "paid" | "open" | "void" | "uncollectible";
+                                totalMinor: number | null;
+                            }[];
+                            nextCursor: string | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getBuyerInvoice: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                invoiceId: components["parameters"]["PathInvoiceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            amountDueMinor: number | null;
+                            amountPaidMinor: number | null;
+                            amountRemainingMinor: number | null;
+                            canDownloadPdf: boolean;
+                            /** @enum {string|null} */
+                            collectionMethod: "charge_automatically" | "send_invoice" | null;
+                            createdAt: string;
+                            creditBalanceMinor: number | null;
+                            creditNoteMinor: number | null;
+                            currency: string;
+                            discountMinor: number | null;
+                            dueAt: string | null;
+                            /** Format: uuid */
+                            id: string;
+                            lines: {
+                                amountMinor: number | null;
+                                description: string | null;
+                                periodEnd: string | null;
+                                periodStart: string | null;
+                                proration: boolean | null;
+                                quantity: number | null;
+                            }[];
+                            linesTruncated: boolean;
+                            number: string | null;
+                            paidAt: string | null;
+                            periodEnd: string | null;
+                            periodStart: string | null;
+                            refundedMinor: number | null;
+                            /** @enum {string} */
+                            status: "paid" | "open" | "void" | "uncollectible";
+                            subtotalMinor: number | null;
+                            taxMinor: number | null;
+                            totalMinor: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getBuyerInvoicePdf: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                invoiceId: components["parameters"]["PathInvoiceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string;
                         };
                         /** @enum {boolean} */
                         success: true;

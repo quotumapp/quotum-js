@@ -195,6 +195,150 @@ function changePanel(change) {
 	if (change.canUndo) changeAction(panel, "Undo downgrade", "undo", change.id);
 	sections.append(panel);
 }
+function invoiceAmount(minor, currency) {
+	if (minor === null || minor === undefined) return "Unavailable";
+	// Stripe accepts two-decimal amounts ending in 00 for these zero-decimal currencies.
+	if (["isk", "ugx"].includes(currency))
+		return new Intl.NumberFormat(undefined, {
+			style: "currency",
+			currency,
+			maximumFractionDigits: 0,
+		}).format(minor / 100);
+	return money(minor, currency);
+}
+function invoiceHistory(first) {
+	const panel = document.createElement("section");
+	const body = document.createElement("div");
+	body.className = "invoice-history";
+	panel.append(textNode("h2", "Invoice history"), body);
+	sections.append(panel);
+	const label = textNode("label", "Status");
+	label.htmlFor = "invoice-status";
+	const select = document.createElement("select");
+	select.id = label.htmlFor;
+	select.append(new Option("All issued invoices", ""));
+	for (const status of ["open", "paid", "void", "uncollectible"])
+		select.append(new Option(status[0].toUpperCase() + status.slice(1), status));
+	const list = document.createElement("div");
+	const detail = document.createElement("div");
+	const message = textNode("p", "");
+	message.setAttribute("role", "status");
+	body.append(label, select, message, list, detail);
+	let serial = 0;
+	const action = (title, run) => {
+		const button = textNode("button", title);
+		button.type = "button";
+		button.onclick = run;
+		return button;
+	};
+	async function request(kind, params, apply) {
+		const current = generation;
+		const attempt = ++serial;
+		body.setAttribute("aria-busy", "true");
+		message.textContent = "Loading…";
+		detail.replaceChildren();
+		try {
+			const result = await billingRequest("/invoice", kind, params);
+			if (!body.isConnected || current !== generation || attempt !== serial) return;
+			if (!result) throw Error();
+			message.textContent = "";
+			apply(result);
+		} catch {
+			if (body.isConnected && current === generation && attempt === serial)
+				message.textContent = "Could not verify this invoice. Refresh to try again.";
+		} finally {
+			if (attempt === serial) {
+				body.removeAttribute("aria-busy");
+				if (current !== generation) message.textContent = "";
+			}
+		}
+	}
+	function show(invoice) {
+		const heading = textNode(
+			"h3",
+			invoice.number ? `Invoice ${invoice.number}` : "Invoice details",
+		);
+		heading.tabIndex = -1;
+		const format = (n) => invoiceAmount(n, invoice.currency);
+		const totals = document.createElement("dl");
+		for (const [name, value] of [
+			["Status", invoice.status],
+			["Issued", date(invoice.createdAt)],
+			["Due", invoice.dueAt ? date(invoice.dueAt) : "—"],
+			["Paid on", invoice.paidAt ? date(invoice.paidAt) : "—"],
+			["Subtotal", format(invoice.subtotalMinor)],
+			["Discounts", format(invoice.discountMinor)],
+			["Billing credits", format(invoice.creditBalanceMinor)],
+			["Tax", format(invoice.taxMinor)],
+			["Invoice total", format(invoice.totalMinor)],
+			["Credit notes", format(invoice.creditNoteMinor)],
+			["Amount due", format(invoice.amountDueMinor)],
+			["Paid", format(invoice.amountPaidMinor)],
+			["Refunded", format(invoice.refundedMinor)],
+			["Remaining", format(invoice.amountRemainingMinor)],
+		])
+			totals.append(textNode("dt", name), textNode("dd", value));
+		detail.replaceChildren(heading, totals, textNode("h4", "Line items"));
+		for (const line of invoice.lines) {
+			const parts = [line.description ?? "Item"];
+			if (line.quantity !== null) parts.push(`Qty ${line.quantity}`);
+			if (line.periodStart && line.periodEnd)
+				parts.push(`${date(line.periodStart)} – ${date(line.periodEnd)}`);
+			if (line.proration) parts.push("Prorated");
+			parts.push(format(line.amountMinor));
+			detail.append(textNode("p", parts.join(" · ")));
+		}
+		if (invoice.linesTruncated)
+			detail.append(
+				textNode(
+					"p",
+					"Only part of this invoice is available here. Check the original invoice for all items.",
+				),
+			);
+		else if (!invoice.lines.length) detail.append(textNode("p", "No line items."));
+		if (invoice.canDownloadPdf)
+			detail.append(
+				action("Download PDF", () =>
+					request("pdf", { id: invoice.id }, ({ url }) => location.assign(url)),
+				),
+			);
+		const close = action("Close details", () => {
+			detail.replaceChildren();
+			select.focus();
+		});
+		close.className = "secondary";
+		detail.append(close);
+		heading.focus();
+	}
+	function display(page, cursors = [undefined]) {
+		const navigate = (next) =>
+			request("status", { status: select.value || undefined, cursor: next.at(-1) }, (result) => {
+				display(result, next);
+				list.querySelector("button")?.focus();
+			});
+		list.replaceChildren();
+		for (const entry of page.items) {
+			const title = entry.number ?? date(entry.createdAt);
+			const line = action(
+				`${title} · ${entry.status} · ${invoiceAmount(entry.totalMinor, entry.currency)}`,
+				() => request("get", { id: entry.id }, show),
+			);
+			line.className = "invoice-row";
+			list.append(line);
+		}
+		if (!page.items.length) message.textContent = "No invoices match this filter.";
+		if (cursors.length > 1)
+			list.append(action("Previous invoices", () => navigate(cursors.slice(0, -1))));
+		if (page.nextCursor)
+			list.append(action("More invoices", () => navigate([...cursors, page.nextCursor])));
+	}
+	select.onchange = () => {
+		list.replaceChildren();
+		request("status", { status: select.value || undefined }, (page) => display(page));
+	};
+	display(first);
+}
+
 function paymentMethodPanel(state, existing) {
 	if (state === null) {
 		existing?.remove();
@@ -883,7 +1027,8 @@ async function load() {
 	try {
 		const read = await session();
 		// Fetch the statement after observing activation so its balances include the purchase.
-		const [cardState, purchases, renewals, status, changes, seats] = await Promise.all([
+		const [history, cardState, purchases, renewals, status, changes, seats] = await Promise.all([
+			billingRequest("/invoice", "status").catch(() => undefined),
 			billingRequest("/payment-method", "status").catch(() => undefined),
 			billingRequest("/purchase", "status").catch(() => undefined),
 			billingRequest("/renewal", "status").catch(() => undefined),
@@ -998,14 +1143,19 @@ async function load() {
 			]),
 			"No usage recorded in the last 30 days.",
 		);
-		section(
-			"Recent invoices",
-			invoices.map((i) => [
-				i.number ?? date(i.createdAt),
-				`${i.status} · ${i.totalMinor ?? i.amountPaidMinor} ${i.currency.toUpperCase()} minor units`,
-			]),
-			"No invoices yet.",
-		);
+		if (history) invoiceHistory(history);
+		else {
+			if (history === undefined)
+				sections.append(textNode("p", "Invoice details are temporarily unavailable."));
+			section(
+				"Recent invoices",
+				invoices.map((i) => [
+					i.number ?? date(i.createdAt),
+					`${i.status} · ${invoiceAmount(i.totalMinor, i.currency)}`,
+				]),
+				"No invoices yet.",
+			);
+		}
 	} catch {
 		if (current !== generation) return;
 		clear();

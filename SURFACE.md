@@ -212,6 +212,9 @@ object. Existing preview signatures are authoritative in [src/types.ts](src/type
 | account.seatChanges.undo | application | preview | `POST /v1/billing-accounts/{billingAccountId}/seat-changes/{changeId}/undo` |
 | account.seatChanges.current | application | preview | `GET /v1/billing-accounts/{billingAccountId}/seat-changes/current` |
 | account.seatChanges.preview | application | preview | `POST /v1/billing-accounts/{billingAccountId}/seat-changes/preview` |
+| account.invoices.selfService.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/self-service/invoices` |
+| account.invoices.selfService.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}` |
+| account.invoices.selfService.pdf | application | preview | `POST /v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/pdf` |
 | account.schedules.list | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules` |
 | account.schedules.get | application | preview | `GET /v1/billing-accounts/{billingAccountId}/subscription-schedules/{scheduleId}` |
 | account.subscriptions.change | application | planned | `POST /v1/billing-accounts/{billingAccountId}/subscriptions/{subscriptionId}/changes` |

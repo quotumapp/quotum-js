@@ -225,5 +225,8 @@
   "getPaymentMethodUpdate": "account.paymentMethods.get",
   "resumePaymentMethodUpdate": "account.paymentMethods.resume",
   "listBuyerBillingPermissions": "operator.catalog.listBuyerBillingPermissions",
-  "setBuyerBillingPermission": "operator.catalog.setBuyerBillingPermission"
+  "setBuyerBillingPermission": "operator.catalog.setBuyerBillingPermission",
+  "listBuyerInvoices": "account.invoices.selfService.list",
+  "getBuyerInvoice": "account.invoices.selfService.get",
+  "getBuyerInvoicePdf": "account.invoices.selfService.pdf"
 }

@@ -202,6 +202,12 @@ export type FeatureBalance = Data<
 	operations["getV1BillingAccountsByBillingAccountIdBalancesByFeatureKey"]
 >;
 type ListInvoices = operations["getV1BillingAccountsByBillingAccountIdInvoices"];
+export type BuyerInvoiceFilters = NonNullable<
+	operations["listBuyerInvoices"]["parameters"]["query"]
+>;
+export type BuyerInvoicePage = Data<operations["listBuyerInvoices"]>;
+export type BuyerInvoice = Data<operations["getBuyerInvoice"]>;
+export type BuyerInvoiceLink = Data<operations["getBuyerInvoicePdf"]>;
 export type InvoicePage = { items: Data<ListInvoices>; nextCursor: string | null };
 export type InvoiceFilters = NonNullable<ListInvoices["parameters"]["query"]>;
 export type AccountPlans = Data<operations["listAccountPlans"]>;
@@ -342,6 +348,16 @@ export interface AccountHandle extends UsageHandle {
 	entitlements(options?: RequestOptions): Promise<Entitlements>;
 	readonly balances: { get(featureKey: string, options?: RequestOptions): Promise<FeatureBalance> };
 	readonly invoices: {
+		/** Only call from a trusted backend after verifying the billing manager for this account. */
+		readonly selfService: {
+			list(
+				actor: string,
+				filters?: BuyerInvoiceFilters,
+				options?: RequestOptions,
+			): Promise<BuyerInvoicePage>;
+			get(id: string, actor: string, options?: RequestOptions): Promise<BuyerInvoice>;
+			pdf(id: string, actor: string, options?: RequestOptions): Promise<BuyerInvoiceLink>;
+		};
 		list(filters?: InvoiceFilters, options?: RequestOptions): Promise<InvoicePage>;
 	};
 

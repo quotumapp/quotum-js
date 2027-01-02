@@ -353,6 +353,34 @@ lane("packed public SDK over real HTTP", () => {
   } finally { fixture=previous; }
  });
 
+ it("uses the account invoice history and requests a fresh Stripe PDF only on demand",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  const name="migration-stripe",customer="cus_"+name;
+  await linkStripeCustomer(context.sql,name);
+  const history=quotum.account(name).invoices.selfService;
+  const previous=fixture;
+  try {
+   fixture=createIntegrationApp(context);
+   await expect(history.list("manager")).rejects.toMatchObject({code:"BUYER_BILLING_DISABLED"});
+   await context.repository.buyerBilling.scope(integrationProjectContext()).setPermission({action:"invoice_history",enabled:true},"publisher");
+   const saved={object:"invoice",id:"in_pdf",status:"paid",customer,livemode:true,currency:"usd",amount_remaining:0,amount_paid:1900,total:1900,invoice_pdf:"https://invoice.stripe.com/i/stale/pdf",lines:{data:[],has_more:false}};
+   const [record]=await context.sql\x60INSERT INTO billing_invoices(project_id,customer_id,external_invoice_id,status,amount_paid,currency,provider_created_at,raw_payload) SELECT project_id,id,'in_pdf','paid',1900,'usd',now(),\${JSON.stringify(saved)}::text::jsonb FROM customers WHERE billing_account_id=\${name} AND project_id=\${integrationProjectContext().projectInstanceId} RETURNING id\x60;
+   let reads=0;
+   const url="https://invoice.stripe.com/i/live/pdf";
+   Object.assign(fixture.stripe.client,{async retrieveBuyerInvoice(id){reads++;return {...saved,id,invoice_pdf:url};}});
+   const {items}=await history.list("manager",{status:"paid",limit:2});
+   expect(items.map(x=>x.id)).toContain(record.id);
+   const detail=await history.get(record.id,"manager");
+   expect(detail).toMatchObject({amountRemainingMinor:0,canDownloadPdf:true,lines:[]});
+   expect(JSON.stringify(detail)).not.toContain("https:");
+   expect(reads).toBe(0);
+   expect(await history.pdf(record.id,"manager")).toEqual({url});
+   expect(reads).toBe(1);
+  }finally{fixture=previous;}
+ });
+
  it("verifies the customer default and resumes a manager's setup through the packed SDK",async()=>{
   await resetAndSeedIntegrationData(context.sql);
   await seedPhase3ControlCatalog(context.sql);
