@@ -195,14 +195,17 @@ function changePanel(change) {
 	if (change.canUndo) changeAction(panel, "Undo downgrade", "undo", change.id);
 	sections.append(panel);
 }
-function paymentMethodPanel(state) {
-	if (state === null) return;
-	const panel = document.createElement("section");
+function paymentMethodPanel(state, existing) {
+	if (state === null) {
+		existing?.remove();
+		return;
+	}
+	const panel = existing ?? document.createElement("section");
 	const content = document.createElement("div");
 	content.className = "billing-actions";
 	content.setAttribute("aria-live", "polite");
-	panel.append(textNode("h2", "Payment method"), content);
-	sections.append(panel);
+	panel.replaceChildren(textNode("h2", "Payment method"), content);
+	if (!existing) sections.append(panel);
 	if (state === undefined) {
 		content.append(textNode("p", "Card details are unavailable. Refresh to try again."));
 		return;
@@ -291,6 +294,25 @@ function paymentMethodPanel(state) {
 		};
 		content.append(textNode("p", messages[receipt.status]));
 		if (receipt.canResume) control("Resume card setup", "resume", receipt.id);
+		if (["creating", "awaiting_customer", "applying_default"].includes(receipt.status)) {
+			// Only read the saved receipt until something changes. A return URL is never proof.
+			async function poll() {
+				if (!content.isConnected || content.inert) return;
+				try {
+					const next = await billingRequest("/payment-method", "poll", { id: receipt.id });
+					if (!content.isConnected || content.inert) return;
+					if (next.status !== receipt.status || next.canResume !== receipt.canResume) {
+						const state = await billingRequest("/payment-method", "status");
+						if (content.isConnected && !content.inert) paymentMethodPanel(state, panel);
+						return;
+					}
+					setTimeout(poll, 4000);
+				} catch {
+					if (content.isConnected && !content.inert) paymentMethodPanel(undefined, panel);
+				}
+			}
+			setTimeout(poll, 4000);
+		}
 		if (!["expired", "completed"].includes(receipt.status)) return;
 	}
 	control(state.summary.hasDefault ? "Update card" : "Add card", "preview");
@@ -894,10 +916,6 @@ async function load() {
 			"No subscriptions yet.",
 		);
 		paymentMethodPanel(cardState);
-		if (["creating", "applying_default"].includes(cardState?.receipt?.status))
-			setTimeout(() => {
-				if (generation === current) load();
-			}, 4000);
 		// Status failures must not hide usage and invoices or allow a second mutation.
 		if ([purchases, renewals, status, changes, seats].includes(undefined)) {
 			notice.textContent = "Could not check billing actions. Retrying shortly.";

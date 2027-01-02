@@ -167,6 +167,8 @@ const server = createServer(
 						cardUpdateId = receipt.id;
 						return respond(receipt);
 					}
+					if (action === "poll" && id === cardUpdateId)
+						return respond(await methods.get(id, buyer));
 					if (action === "resume" && id === cardUpdateId)
 						return respond(await methods.resume(id, buyer));
 					return end(400);
