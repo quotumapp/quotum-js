@@ -357,6 +357,8 @@ export interface AccountHandle extends UsageHandle {
 			): Promise<BuyerInvoicePage>;
 			get(id: string, actor: string, options?: RequestOptions): Promise<BuyerInvoice>;
 			pdf(id: string, actor: string, options?: RequestOptions): Promise<BuyerInvoiceLink>;
+			/** Open Stripe's hosted invoice. This does not initiate a charge or confirm settlement. */
+			pay(id: string, actor: string, options?: RequestOptions): Promise<BuyerInvoiceLink>;
 		};
 		list(filters?: InvoiceFilters, options?: RequestOptions): Promise<InvoicePage>;
 	};

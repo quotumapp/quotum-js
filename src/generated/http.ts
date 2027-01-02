@@ -3721,13 +3721,13 @@ export interface paths {
         };
         /**
          * GET /v1/admin/catalog/customer-billing
-         * @description Set customer billing permissions independently for this project environment. All actions default to off.
+         * @description Invoice payments require invoice history and a configured invoice mirror. Set customer billing permissions for this project environment. All actions default to off.
          */
         get: operations["listBuyerBillingPermissions"];
         put?: never;
         /**
          * POST /v1/admin/catalog/customer-billing
-         * @description Set customer billing permissions independently for this project environment. All actions default to off.
+         * @description Invoice payments require invoice history and a configured invoice mirror. Set customer billing permissions for this project environment. All actions default to off.
          */
         post: operations["setBuyerBillingPermission"];
         delete?: never;
@@ -6440,7 +6440,7 @@ export interface paths {
         };
         /**
          * GET /v1/billing-accounts/{billingAccountId}/self-service/invoices
-         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Bearer links require an explicit action and must never be logged or stored.
+         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Payments require explicit opt-in, a verified outstanding invoice and customer confirmation on Stripe. Bearer links require an explicit action and must never be logged or stored.
          */
         get: operations["listBuyerInvoices"];
         put?: never;
@@ -6460,11 +6460,31 @@ export interface paths {
         };
         /**
          * GET /v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}
-         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Bearer links require an explicit action and must never be logged or stored.
+         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Payments require explicit opt-in, a verified outstanding invoice and customer confirmation on Stripe. Bearer links require an explicit action and must never be logged or stored.
          */
         get: operations["getBuyerInvoice"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/payment-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * POST /v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/payment-link
+         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Payments require explicit opt-in, a verified outstanding invoice and customer confirmation on Stripe. Bearer links require an explicit action and must never be logged or stored.
+         */
+        post: operations["getBuyerInvoicePaymentLink"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6482,7 +6502,7 @@ export interface paths {
         put?: never;
         /**
          * POST /v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/pdf
-         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Bearer links require an explicit action and must never be logged or stored.
+         * @description Trusted backend only. Authorize a billing manager and supply X-Billing-Actor. Issued invoices use minor units and null for unknown amounts. Payments require explicit opt-in, a verified outstanding invoice and customer confirmation on Stripe. Bearer links require an explicit action and must never be logged or stored.
          */
         post: operations["getBuyerInvoicePdf"];
         delete?: never;
@@ -20809,7 +20829,8 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods" | "invoice_history";
+                            action: "payment_methods" | "invoice_history" | "invoice_payments";
+                            available?: boolean;
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -20852,7 +20873,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action: "payment_methods" | "invoice_history";
+                    action: "payment_methods" | "invoice_history" | "invoice_payments";
                     enabled: boolean;
                 };
             };
@@ -20869,7 +20890,8 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods" | "invoice_history";
+                            action: "payment_methods" | "invoice_history" | "invoice_payments";
+                            available?: boolean;
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -29901,7 +29923,8 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods" | "invoice_history";
+                            action: "payment_methods" | "invoice_history" | "invoice_payments";
+                            available?: boolean;
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -29938,7 +29961,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action: "payment_methods" | "invoice_history";
+                    action: "payment_methods" | "invoice_history" | "invoice_payments";
                     enabled: boolean;
                 };
             };
@@ -29959,7 +29982,8 @@ export interface operations {
                     "application/json": {
                         data: {
                             /** @enum {string} */
-                            action: "payment_methods" | "invoice_history";
+                            action: "payment_methods" | "invoice_history" | "invoice_payments";
+                            available?: boolean;
                             enabled: boolean;
                         }[];
                         /** @enum {boolean} */
@@ -40192,6 +40216,7 @@ export interface operations {
                             amountPaidMinor: number | null;
                             amountRemainingMinor: number | null;
                             canDownloadPdf: boolean;
+                            canPay: boolean;
                             /** @enum {string|null} */
                             collectionMethod: "charge_automatically" | "send_invoice" | null;
                             createdAt: string;
@@ -40221,6 +40246,57 @@ export interface operations {
                             subtotalMinor: number | null;
                             taxMinor: number | null;
                             totalMinor: number | null;
+                        };
+                        /** @enum {boolean} */
+                        success: true;
+                    };
+                };
+            };
+            400: components["responses"]["QuotumError400"];
+            401: components["responses"]["QuotumError401"];
+            403: components["responses"]["QuotumError403"];
+            404: components["responses"]["QuotumError404"];
+            409: components["responses"]["QuotumError409"];
+            410: components["responses"]["QuotumError410"];
+            413: components["responses"]["QuotumError413"];
+            415: components["responses"]["QuotumError415"];
+            422: components["responses"]["QuotumError422"];
+            429: components["responses"]["QuotumError429"];
+            500: components["responses"]["QuotumError500"];
+            501: components["responses"]["QuotumError501"];
+            502: components["responses"]["QuotumError502"];
+            503: components["responses"]["QuotumError503"];
+        };
+    };
+    getBuyerInvoicePaymentLink: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Billing-Actor": components["parameters"]["HeaderXBillingActor"];
+            };
+            path: {
+                billingAccountId: components["parameters"]["PathBillingAccountId"];
+                invoiceId: components["parameters"]["PathInvoiceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Successful response */
+            200: {
+                headers: {
+                    /** @description Request identifier, also repeated in the error body as error.requestId. */
+                    "X-Request-Id"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            url: string;
                         };
                         /** @enum {boolean} */
                         success: true;

@@ -296,6 +296,24 @@ function invoiceHistory(first) {
 				),
 			);
 		else if (!invoice.lines.length) detail.append(textNode("p", "No line items."));
+		if (invoice.canPay) {
+			detail.append(
+				textNode(
+					"p",
+					"Review and pay the remaining balance on Stripe. Return here and refresh to check payment status.",
+				),
+				action("Pay invoice", () =>
+					request("pay", { id: invoice.id }, ({ url }) => location.assign(url)),
+				),
+			);
+		} else if (invoice.status === "open" && invoice.amountRemainingMinor > 0) {
+			detail.append(
+				textNode(
+					"p",
+					"Payment is unavailable here. A payment may already be processing. Refresh before trying again.",
+				),
+			);
+		}
 		if (invoice.canDownloadPdf)
 			detail.append(
 				action("Download PDF", () =>

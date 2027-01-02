@@ -33,7 +33,7 @@ const totals = [
 	"creditBalanceMinor",
 	"refundedMinor",
 ];
-const detailFields = [...fields, ...totals, "lines", "linesTruncated", "canDownloadPdf"];
+const detailFields = [...fields, ...totals, "lines", "linesTruncated", "canDownloadPdf", "canPay"];
 const minor = (v: unknown) => v === null || Number.isSafeInteger(v);
 const when = (v: unknown) => v === null || timestamp(v);
 function invoiceId(id: string) {
@@ -66,7 +66,15 @@ function invoice(v: unknown, expected: string): BuyerInvoice {
 		!totals.every((k) => minor(detail[k])) ||
 		typeof detail.linesTruncated !== "boolean" ||
 		typeof detail.canDownloadPdf !== "boolean" ||
-		(detail.canDownloadPdf && detail.status !== "paid" && detail.status !== "void") ||
+		typeof detail.canPay !== "boolean" ||
+		(detail.canPay &&
+			(detail.status !== "open" ||
+				typeof detail.amountRemainingMinor !== "number" ||
+				detail.amountRemainingMinor <= 0)) ||
+		(detail.canDownloadPdf &&
+			detail.status !== "paid" &&
+			detail.status !== "void" &&
+			!detail.canPay) ||
 		!Array.isArray(detail.lines) ||
 		!detail.lines.every(
 			(line) =>
@@ -89,13 +97,17 @@ function invoice(v: unknown, expected: string): BuyerInvoice {
 		protocol();
 	return detail as BuyerInvoice;
 }
-function pdfLink(v: unknown): BuyerInvoiceLink {
+function invoiceLink(v: unknown, pdf: boolean): BuyerInvoiceLink {
 	if (!exact(v, ["url"]) || !string(v.url) || !hostedLink(v.url)) protocol();
 	const url = new URL(v.url);
 	if (
 		!["invoice.stripe.com", "pay.stripe.com"].includes(url.hostname) ||
 		url.port ||
-		!url.pathname.endsWith("/pdf")
+		(pdf
+			? !url.pathname.endsWith("/pdf")
+			: !!url.hash ||
+				!/^\/(?:i|invoice)\/[^/]/u.test(url.pathname) ||
+				url.pathname.endsWith("/pdf"))
 	)
 		protocol();
 	return { url: v.url };
@@ -153,6 +165,19 @@ export function accountBuyerInvoices(
 				options,
 			);
 		},
+		pay(id, actor, options) {
+			return transport.send(
+				{
+					path: `${base}/${invoiceId(id)}/payment-link`,
+					actor: buyer(actor),
+					method: "POST",
+					singleUse: true,
+					body: {},
+					validate: (value) => invoiceLink(value, false),
+				},
+				options,
+			);
+		},
 		pdf(id, actor, options) {
 			return transport.send(
 				{
@@ -161,7 +186,7 @@ export function accountBuyerInvoices(
 					method: "POST",
 					singleUse: true,
 					body: {},
-					validate: pdfLink,
+					validate: (value) => invoiceLink(value, true),
 				},
 				options,
 			);
