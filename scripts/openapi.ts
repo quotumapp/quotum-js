@@ -118,6 +118,7 @@ for (const operation of [
 	"listBuyerInvoices",
 	"getBuyerInvoice",
 	"getBuyerInvoicePdf",
+	"getBuyerInvoicePaymentLink",
 	"confirmPurchase",
 	"currentPurchase",
 	"getPurchase",

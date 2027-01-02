@@ -228,5 +228,6 @@
   "setBuyerBillingPermission": "operator.catalog.setBuyerBillingPermission",
   "listBuyerInvoices": "account.invoices.selfService.list",
   "getBuyerInvoice": "account.invoices.selfService.get",
-  "getBuyerInvoicePdf": "account.invoices.selfService.pdf"
+  "getBuyerInvoicePdf": "account.invoices.selfService.pdf",
+  "getBuyerInvoicePaymentLink": "account.invoices.selfService.pay"
 }

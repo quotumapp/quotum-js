@@ -28,6 +28,7 @@ const buyer = "sandbox-buyer";
 const changeIds = new Map();
 const billingManager = process.env.DEMO_BILLING_MANAGER === "true";
 const canInspectInvoices = process.env.DEMO_ALLOW_INVOICE_HISTORY === "true";
+const canPayInvoices = canInspectInvoices && process.env.DEMO_ALLOW_INVOICE_PAYMENTS === "true";
 
 const canUpdateCard = process.env.DEMO_ALLOW_PAYMENT_METHODS === "true";
 const cardCurrency = process.env.DEMO_BILLING_CURRENCY ?? "usd";
@@ -133,8 +134,25 @@ const server = createServer(
 					if (action === "status")
 						return respond(await history.list(buyer, { limit: 5, status, cursor }));
 					if (!id || typeof id !== "string") return end(400);
-					if (action === "get") return respond(await history.get(id, buyer));
-					if (action === "pdf") return respond(await history.pdf(id, buyer));
+					if (action === "pay") {
+						if (!managerMay(login, canPayInvoices)) return end(403);
+						return respond(await history.pay(id, buyer));
+					}
+					if (action === "get" || action === "pdf") {
+						if (!managerMay(login, canPayInvoices)) {
+							const detail = await history.get(id, buyer);
+							const closed = detail.status === "paid" || detail.status === "void";
+							if (action === "get")
+								return respond({
+									...detail,
+									canPay: false,
+									canDownloadPdf: closed && detail.canDownloadPdf,
+								});
+							if (!closed || !detail.canDownloadPdf || !managerMay(login, canInspectInvoices))
+								return end(403);
+						} else if (action === "get") return respond(await history.get(id, buyer));
+						return respond(await history.pdf(id, buyer));
+					}
 					return end(400);
 				} catch (error) {
 					if (error.code === "BUYER_BILLING_DISABLED") return end(403);

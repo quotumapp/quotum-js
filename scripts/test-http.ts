@@ -381,6 +381,38 @@ lane("packed public SDK over real HTTP", () => {
   }finally{fixture=previous;}
  });
 
+ it("requests a hosted payment for a sent invoice and observes settlement only on refresh",async()=>{
+  await resetAndSeedIntegrationData(context.sql);
+  await seedPhase3ControlCatalog(context.sql);
+  await seedPhase3CatalogMigration(context.sql);
+  const name="migration-stripe",customer="cus_"+name;
+  await linkStripeCustomer(context.sql,name);
+  const history=quotum.account(name).invoices.selfService;
+  const previous=fixture;
+  const pid=integrationProjectContext().projectInstanceId;
+  try {
+   fixture=createIntegrationApp({...context,env:{...context.env,invoiceProjects:[pid]}});
+   const store=context.repository.buyerBilling.scope(integrationProjectContext());
+   await store.setPermission({action:"invoice_history",enabled:true},"publisher",true);
+   const saved={object:"invoice",id:"in_payment",status:"open",customer,livemode:true,currency:"usd",collection_method:"send_invoice",status_transitions:{finalized_at:1700000000},amount_due:1900,amount_remaining:1500,amount_paid:400,total:1900,attempt_count:0,lines:{data:[],has_more:false},payments:{data:[],has_more:false}};
+   const [record]=await context.sql\x60INSERT INTO billing_invoices(project_id,customer_id,external_invoice_id,status,amount_paid,currency,provider_created_at,raw_payload) SELECT project_id,id,'in_payment','open',400,'usd',now(),\${JSON.stringify(saved)}::text::jsonb FROM customers WHERE billing_account_id=\${name} AND project_id=\${pid} RETURNING id\x60;
+   await context.sql\x60INSERT INTO buyer_invoice_payment_signals(project_id,invoice_id,provider_customer_id,sent) SELECT project_id,\${record.id},id,true FROM provider_customers WHERE project_id=\${pid} AND external_customer_id=\${customer}\x60;
+   let reads=0;
+   const url="https://invoice.stripe.com/i/paid";
+   Object.assign(fixture.stripe.client,{async retrieveBuyerInvoice(id){reads++;return {...saved,id,hosted_invoice_url:url};}});
+   await expect(history.pay(record.id,"manager")).rejects.toMatchObject({code:"BUYER_BILLING_DISABLED"});
+   await store.setPermission({action:"invoice_payments",enabled:true},"publisher",true);
+   expect(await history.get(record.id,"manager")).toMatchObject({amountRemainingMinor:1500,canPay:true,canDownloadPdf:false});
+   expect(await history.pay(record.id,"manager")).toEqual({url});
+   expect(await history.get(record.id,"manager")).toMatchObject({status:"open",canPay:true});
+   saved.status="paid";saved.amount_paid=1900;saved.amount_remaining=0;
+   await expect(history.pay(record.id,"manager")).rejects.toMatchObject({code:"INVOICE_LINK_UNAVAILABLE"});
+   expect(reads).toBe(4);
+   await context.sql\x60UPDATE billing_invoices SET status='paid',amount_paid=1900,raw_payload=\${JSON.stringify(saved)}::text::jsonb WHERE id=\${record.id}\x60;
+   expect(await history.get(record.id,"manager")).toMatchObject({status:"paid",canPay:false,amountRemainingMinor:0});
+  }finally{fixture=previous;}
+ });
+
  it("verifies the customer default and resumes a manager's setup through the packed SDK",async()=>{
   await resetAndSeedIntegrationData(context.sql);
   await seedPhase3ControlCatalog(context.sql);

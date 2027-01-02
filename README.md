@@ -4,8 +4,10 @@
 One TypeScript implementation emits ESM JavaScript and declarations, targeting ES2022 with no
 runtime dependencies. Licensed under Apache-2.0.
 
-Use SDK `0.1.0-rc.5` with [Quotum v0.49.0](https://github.com/quotumapp/quotum/releases/tag/v0.49.0)
-for [tracking completed work](#record-completed-work). Upgrade readers to handle the
+Use SDK `0.1.0-rc.11` with Quotum API and workers v0.55.0 for the billing page.
+[Tracking completed work](#record-completed-work) requires at least rc.5 and
+[Quotum v0.49.0](https://github.com/quotumapp/quotum/releases/tag/v0.49.0).
+Upgrade readers to handle the
 `track` operation before sending reports. Older versions can reject a page that contains
 a tracked event. The SDK also supports customer usage analytics, subscription schedules,
 composite changes, dimensional pricing, multi-currency price books, customer management,
@@ -17,12 +19,13 @@ remain [planned](SURFACE.md).
 
 ## Customer billing page preview
 
-The `0.1.0-rc.11` source candidate targets Quotum API v0.55.0 for account card updates.
+SDK `0.1.0-rc.11` targets Quotum API v0.55.0 for account card updates,
+issued invoice details, PDFs and payments on Stripe.
 SDK `0.1.0-rc.10` and Quotum API v0.54.0 added renewal controls, seats and purchases.
 SDK `0.1.0-rc.9` and Quotum API v0.53.0 added self-service plan changes.
 API v0.52.0 added first checkout. Quotum v0.51.0 added
 plan comparisons and estimates.
-Customer sessions require API v0.50.0 or later. Published SDK rc.5 predates these features.
+Customer sessions require API v0.50.0 or later. SDK rc.5 predates these features.
 Run the
 [HTTPS billing page example](examples/billing-page/README.md) to try the flow.
 
@@ -167,6 +170,30 @@ permits downloads for paid and void invoices. Get a fresh link on each
 click and handle a changed or unavailable invoice by refreshing.
 Keep the older `GET /invoices/{invoiceId}` merchant response server-side. It
 can include confidential provider references and links.
+
+## Offer payment on Stripe
+
+With the Stripe invoice mirror configured, enable **Invoice payments** in
+the same environment as **Invoice history**. Recheck account membership
+and billing manager permissions server-side. Show the remaining amount
+and let the manager choose **Pay invoice**.
+
+```ts
+const invoices = account.invoices.selfService;
+const invoice = await invoices.get(invoiceId, managerId);
+if (invoice.canPay && requestedByManager) {
+  const { url } = await invoices.pay(invoice.id, managerId);
+  // Redirect to Stripe immediately with no-store and no-referrer headers.
+}
+```
+
+An issued open invoice requires verified delivery or a failed or
+authentication-required automatic payment. The backend checks the
+outstanding amount and current payment state again before issuing a
+link. An eligible unpaid PDF has the same guard. Never store or log the
+URL. The link opens Stripe's hosted invoice page without initiating a
+charge. Refresh the invoice after Stripe reports settlement. A card
+change, a redirect and query parameters are insufficient proof.
 
 ## Update an account card
 
@@ -370,10 +397,10 @@ both calls. Each environment needs its own review. See the
 ## Installation
 
 The [release workflow](https://github.com/quotumapp/quotum-js/actions/workflows/release.yml)
-publishes previews under `next`. Install the exact version for the tracking API.
+publishes previews under `next`. Pin the version matching API v0.55.0.
 
 ```sh
-npm install --save-exact @quotumapp/sdk@0.1.0-rc.5
+npm install --save-exact @quotumapp/sdk@0.1.0-rc.11
 ```
 
 For local testing, run `bun run pack:preview` in this checkout and install the resulting

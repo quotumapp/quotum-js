@@ -613,6 +613,7 @@ it("only exposes explicitly requested invoice PDFs and customer-safe fields", as
 			},
 		],
 		canDownloadPdf: true,
+		canPay: false,
 		subtotalMinor: 400,
 		refundedMinor: 0,
 		creditNoteMinor: 0,
@@ -629,7 +630,7 @@ it("only exposes explicitly requested invoice PDFs and customer-safe fields", as
 		expect(new Headers(init?.headers).get("x-billing-actor")).toBe("manager");
 		calls.push(path);
 		const download = path.endsWith("/pdf");
-		if (download) {
+		if (download || path.endsWith("/payment-link")) {
 			expect(init?.method).toBe("POST");
 			expect(JSON.parse(String(init.body))).toEqual({});
 		}
@@ -648,6 +649,9 @@ it("only exposes explicitly requested invoice PDFs and customer-safe fields", as
 	expect(calls).toEqual(["?limit=1&status=paid&cursor=abc", "/" + id, "/" + id + "/pdf"]);
 	for (override of [
 		{ ...detail, hostedInvoiceUrl: pdf.url },
+		{ ...detail, canPay: true },
+		{ ...detail, canPay: true, status: "open", amountRemainingMinor: 0 },
+		{ ...detail, canPay: false, status: "open", canDownloadPdf: true },
 		{ ...detail, lines: [{ ...detail.lines[0], priceId: "price" }] },
 		{ ...detail, taxMinor: "-1" },
 		{ ...detail, status: "draft" },
@@ -661,6 +665,24 @@ it("only exposes explicitly requested invoice PDFs and customer-safe fields", as
 		{ ...pdf, metadata: {} },
 	])
 		await expect(history.pdf(id, "manager")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
+	override = { ...detail, status: "open", canPay: true, amountRemainingMinor: 150 };
+	expect(await history.get(id, "manager")).toMatchObject({
+		canPay: true,
+		amountRemainingMinor: 150,
+	});
+	expect(() => history.pay("../secret", "manager")).toThrow();
+	override = { url: "https://invoice.stripe.com/i/secure" };
+	expect(await history.pay(id, "manager")).toEqual({ url: "https://invoice.stripe.com/i/secure" });
+	expect(calls.at(-1)).toBe(`/${id}/payment-link`);
+	for (override of [
+		pdf,
+		{ url: "https://invoice.stripe.com.evil.test/i/secure" },
+		{ url: "https://checkout.stripe.com/i/secure" },
+		{ url: "https://invoice.stripe.com/other" },
+		{ url: "https://buyer@invoice.stripe.com/i/secure" },
+		{ url: "https://invoice.stripe.com/i/secure", metadata: {} },
+	])
+		await expect(history.pay(id, "manager")).rejects.toMatchObject({ code: "PROTOCOL_ERROR" });
 	override = page;
 	await expect(history.list("manager", { status: "open" })).rejects.toMatchObject({
 		code: "PROTOCOL_ERROR",

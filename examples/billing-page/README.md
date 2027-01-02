@@ -16,6 +16,17 @@ and analytics. Turning this setting off leaves the recent summary.
 Authorize the signed-in manager against the account on every request
 in your own application.
 
+## Pay an outstanding invoice
+
+Configure the Stripe invoice mirror, including verified `invoice.sent`,
+`invoice.payment_failed`, `invoice.payment_action_required` and `invoice.paid`
+events. With invoice history enabled, switch on **Invoice payments** in
+sandbox and set `DEMO_ALLOW_INVOICE_PAYMENTS=true` as well. **Pay invoice**
+opens Stripe for an eligible remaining balance. Unpaid PDFs require the
+same permission. Leave a pending payment alone and refresh after settlement.
+The page ignores success parameters. In production, derive both permissions
+from the current signed-in manager and account on every request.
+
 ## Update the account card
 
 Enable **Plans → Customer billing → Card updates** in sandbox. Set

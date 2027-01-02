@@ -1609,6 +1609,14 @@
   },
   {
     "method": "POST",
+    "path": "/v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/payment-link",
+    "operationId": "getBuyerInvoicePaymentLink",
+    "client": "application",
+    "status": "preview",
+    "methodName": "account.invoices.selfService.pay"
+  },
+  {
+    "method": "POST",
     "path": "/v1/billing-accounts/{billingAccountId}/self-service/invoices/{invoiceId}/pdf",
     "operationId": "getBuyerInvoicePdf",
     "client": "application",
